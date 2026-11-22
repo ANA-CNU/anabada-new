@@ -138,6 +138,7 @@ async function assertPageFitsDesktopCanvas(target, name) {
 }
 
 async function checkPublicChrome(target) {
+  const homeWidth = 1200;
   for (const width of [320, 390, 768, 1000, 1440, 1920]) {
     await target.setViewportSize({ width, height: 900 });
     const geometry = await target.evaluate(() => {
@@ -171,8 +172,9 @@ async function checkPublicChrome(target) {
       };
     });
 
-    assert.equal(geometry.frameWidth, 1440);
-    assert.ok(Math.abs(geometry.frameX - Math.max(0, (geometry.viewport - 1440) / 2)) < 1);
+    const frameWidth = Math.min(1440, Math.max(homeWidth, geometry.viewport));
+    assert.equal(geometry.frameWidth, frameWidth);
+    assert.ok(Math.abs(geometry.frameX - Math.max(0, (geometry.viewport - frameWidth) / 2)) < 1);
     assert.equal(geometry.headerWidth, geometry.viewport);
     assert.equal(geometry.footerWidth, geometry.viewport);
     assert.equal(geometry.headerOverflow, geometry.viewport);
@@ -181,7 +183,7 @@ async function checkPublicChrome(target) {
     assert.equal(geometry.rightInView, true);
     assert.ok(Math.abs(geometry.navCenter - geometry.viewport / 2) < 1);
     assert.equal(geometry.windowScroll, 0);
-    assert.equal(geometry.contentScroll, Math.min(240, Math.max(0, 1440 - geometry.viewport)));
+    assert.equal(geometry.contentScroll, Math.min(240, Math.max(0, frameWidth - geometry.viewport)));
     assert.deepEqual(geometry.leftBefore, [0, 0]);
     assert.deepEqual(geometry.leftAfter, geometry.leftBefore);
 
