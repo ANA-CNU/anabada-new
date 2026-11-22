@@ -26,6 +26,7 @@ body.desktop-site:has(.public-shell) {
 .site-content > .desktop-site { position: relative; }
 .public-site .site-content:focus-visible { outline-offset: -3px; }
 .public-site a { text-decoration: none; }
+.public-site .ranking-user-link:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: 4px; }
 .public-site :focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 .site-frame { width: min(var(--frame), calc(100% - 80px)); margin-inline: auto; }
 .site-skip { position: absolute; inset: 8px auto auto 8px; transform: translateY(-160%); z-index: 2; padding: 8px; background: var(--ink); color: var(--paper); }

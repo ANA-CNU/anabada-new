@@ -1,4 +1,10 @@
+:global(.desktop-site):has(> .main) {
+  inline-size: clamp(var(--frame), 100%, var(--desktop-width));
+}
+
 .main {
+  inline-size: var(--frame);
+  margin-inline: auto;
   padding-block: 48px 88px;
   padding-inline: 32px;
 }
@@ -53,4 +59,13 @@
 .sectionHeading { display: flex; justify-content: space-between; gap: 16px; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 16px; margin-bottom: 24px; }
 .sectionHeading h2 { margin: 0; font-size: clamp(28px, 3.6cqw, 48px); line-height: 1.15; letter-spacing: -.06em; font-weight: 650; }
 .sectionHeading a { flex-shrink: 0; }
-.empty { border-bottom: 1px solid var(--line); min-height: 120px; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding-block: 40px;
+  color: var(--muted);
+  text-align: center;
+}
+.empty p { margin: 0; }

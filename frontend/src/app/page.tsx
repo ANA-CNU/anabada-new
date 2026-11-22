@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, FileText } from "lucide-react";
 import Link from "next/link";
 import { z } from "zod";
 import { SquircleSurface } from "@/components/ui/squircle";
@@ -49,7 +49,7 @@ export default async function HomePage() {
 
   return (
     <PublicShell>
-      <main className={`site-frame ${styles.main}`}>
+      <main className={styles.main}>
         <div className={styles.opening}>
           <SquircleSurface asChild radius="hero">
             <section className={styles.cover} aria-labelledby="home-title">
@@ -88,8 +88,9 @@ export default async function HomePage() {
           </header>
           {posts?.length ? <BoardPostCards posts={posts} variant="home" /> : (
             <div className={styles.empty}>
+              {posts && <FileText aria-hidden="true" size={28} strokeWidth={1.5} />}
               <p>{posts ? "아직 게시글이 없습니다." : "게시글을 불러오지 못했습니다."}</p>
-              {posts && <Link className="site-text-link" href="/board/new">첫 글 남기기 <ArrowUpRight aria-hidden="true" size={16} /></Link>}
+              {posts && <Link className="site-button site-button-primary" href="/board/new">첫 글을 작성해 보세요!</Link>}
             </div>
           )}
         </section>

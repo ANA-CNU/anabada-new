@@ -124,11 +124,12 @@ export default function UnifiedRankList({ ranking, initialUpdateTime }: {
               </div>
 
               <div className="min-w-0">
-                <span 
-                  className="text-white font-semibold truncate block"
+                <a
+                  href={`https://solved.ac/u/${encodeURIComponent(u.jungol_name)}`}
+                  className="ranking-user-link block w-fit max-w-full truncate font-semibold text-white"
                 >
                   {u.display_name}
-                </span>
+                </a>
                 <div className="text-xs text-white/60 flex items-center gap-2">
                   <span>티어: {u.tier}</span>
                   <span className="text-white/20">|</span>
