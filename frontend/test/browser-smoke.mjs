@@ -303,8 +303,10 @@ async function checkSSR() {
     for (const [name, editions] of series) {
       const region = contests.getByRole("region", { name, exact: true });
       assert.equal(await region.getByRole("listitem").count(), editions);
+      const cover = region.locator("header");
+      assert.match(await cover.evaluate((element) => getComputedStyle(element).backgroundImage), /radial-gradient\(/u);
       const title = await region.getByRole("heading", { name, exact: true }).boundingBox();
-      const description = await region.locator("header p").boundingBox();
+      const description = await cover.locator("p").boundingBox();
       const firstEdition = await region.getByRole("listitem").first().boundingBox();
       assert.ok(title && description && firstEdition);
       cardPositions.push([title.y, description.y, firstEdition.y]);
