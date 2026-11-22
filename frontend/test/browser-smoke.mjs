@@ -391,6 +391,13 @@ async function checkSSR() {
     const legacyDashboard = await serverPage.request.get(`${baseUrl}/dashboard`, { maxRedirects: 0 });
     assert.equal(legacyDashboard.status(), 308);
     assert.equal(new URL(legacyDashboard.headers().location, baseUrl).pathname, "/");
+    for (const path of ["/unknown-page", "/contest/unknown-page/nested"]) {
+      const unmatchedPage = await serverPage.request.get(`${baseUrl}${path}`, { maxRedirects: 0 });
+      assert.equal(unmatchedPage.status(), 307);
+      assert.equal(new URL(unmatchedPage.headers().location, baseUrl).pathname, "/");
+    }
+    const unmatchedAPI = await serverPage.request.get(`${baseUrl}/api/unknown-endpoint`, { maxRedirects: 0 });
+    assert.equal(unmatchedAPI.status(), 404);
     await serverPage.goto(`${baseUrl}/enter`);
     await serverPage.getByRole("heading", { name: "참여 안내", exact: true }).waitFor();
     assert.equal(await serverPage.locator('a[href="/dashboard"]').count(), 0);
