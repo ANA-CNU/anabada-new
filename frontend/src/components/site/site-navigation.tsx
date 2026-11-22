@@ -38,7 +38,7 @@ function SiteMenu({ trigger, className, active, align, links, children }: {
 }
 
 const contestLinks = [
-  { href: "/contest", label: "대회 아카이브" },
+  { href: "/contest", label: "대회 둘러보기" },
   ...contestSeries.map(({ id, name }) => ({ href: `/contest#contest-series-${id}`, label: name })),
 ];
 

@@ -245,6 +245,15 @@ async function authenticate(target, memberId = 1) {
   await target.addCookies([{ name: "anabada_session", value: `${body}.${signature}`, url: baseUrl, httpOnly: true, sameSite: "Lax" }]);
 }
 
+async function assertImageSize(image, expected) {
+  await image.scrollIntoViewIfNeeded();
+  const size = await image.evaluate(async (element) => {
+    await element.decode();
+    return [element.naturalWidth, element.naturalHeight];
+  });
+  assert.deepEqual(size, expected);
+}
+
 async function checkSSR() {
   const noScripts = await browser.newContext({ javaScriptEnabled: false });
   try {
@@ -327,7 +336,55 @@ async function checkSSR() {
       assert.equal((await serverPage.request.get(`${baseUrl}/contest/${year}`)).status(), 200);
     }
     await contests.getByRole("link", { name: "대회 모두 보기" }).click();
-    await serverPage.getByRole("heading", { name: "대회 아카이브", exact: true }).waitFor();
+    await serverPage.getByRole("heading", { name: "생각하는 프로그래밍 대회", level: 1, exact: true }).waitFor();
+    assert.equal(await serverPage.getByRole("heading", { name: "대회", exact: true }).count(), 0);
+    for (const [name, problems, base, judge, editions] of [
+      ["생각하는 프로그래밍 대회", [[23055, "공사장 표지판", 1440, 1196], [23057, "도전 숫자왕"], [23058, "뒤집기 게임"]], "https://acmicpc.net/problem/", "백준", ["제5회", "제4회", "제3회", "제2회", "제1회"]],
+      ["SW-IT Contest", [[1530, "바보외판원"], [1527, "색각 보정"], [1529, "돌탑 쌓기"]], "https://aoj.anacnu.kr/problems/", "AOJ", ["2026", "2025", "2024", "2023", "2022"]],
+    ]) {
+      const section = serverPage.getByRole("region", { name, exact: true });
+      for (const [id, title, width = 1120, height = 1720] of problems) {
+        const preview = section.getByRole("link", { name: `${title} 문제 보기 (${judge})` });
+        assert.equal(await preview.getAttribute("href"), base + id);
+        await assertImageSize(preview.locator("img"), [width, height]);
+      }
+      assert.deepEqual(await section.getByRole("listitem").locator(":scope > span").allTextContents(), editions);
+    }
+
+    const swIt = serverPage.getByRole("region", { name: "SW-IT Contest", exact: true });
+    const wideProblem = swIt.getByRole("link", { name: "Acquiring SW-IT Corn 문제 보기 (백준)", exact: true });
+    assert.equal(await wideProblem.getAttribute("href"), "https://acmicpc.net/problem/34529");
+    await assertImageSize(wideProblem.locator("img"), [1440, 926]);
+    const portraitProblem = swIt.getByRole("link", { name: "대전 도시철도 2호선 문제 보기 (백준)", exact: true });
+    assert.equal(await portraitProblem.getAttribute("href"), "https://acmicpc.net/problem/32408");
+    await assertImageSize(portraitProblem.locator("img"), [1120, 1720]);
+    assert.equal(await swIt.getByText("Acquiring SW-IT Corn", { exact: true }).count(), 0);
+
+    for (const [caption, width, height] of [
+      ["2026 SW-IT Contest 포스터", 1273, 1800],
+      ["2026 SW-IT Contest 단체 사진", 1440, 900],
+      ["2026 ANAGETDON 포스터", 1440, 2037],
+      ["2026 ANAGETDON 단체 사진", 1084, 584],
+    ]) {
+      await assertImageSize(serverPage.getByRole("img", { name: caption, exact: true }), [width, height]);
+    }
+
+    const anagetdon = serverPage.getByRole("region", { name: "ANAGETDON", exact: true });
+    const preview = anagetdon.getByRole("link", { name: "하이퍼그리드 문제 보기 (AOJ)" });
+    assert.equal(await preview.getAttribute("href"), "https://aoj.anacnu.kr/problems/1309");
+    assert.equal(await preview.locator("img").count(), 5);
+    const frontImage = preview.locator('[data-position="front"] img');
+    await assertImageSize(frontImage, [1120, 1720]);
+    const geometry = await frontImage.evaluate((element) => {
+      const plate = element.parentElement;
+      return {
+        flat: new DOMMatrixReadOnly(getComputedStyle(plate).transform).is2D,
+        depth: parseFloat(getComputedStyle(plate, "::before").width),
+      };
+    });
+    assert.equal(geometry.flat, false);
+    assert.ok(geometry.depth > 0);
+    assert.deepEqual(await anagetdon.getByRole("listitem").locator(":scope > span").allTextContents(), ["2026", "2025", "2024", "2023"]);
     await serverPage.getByRole("link", { name: "2026 ANAGETDON Div. 1 (AOJ)" }).waitFor();
     const legacyDashboard = await serverPage.request.get(`${baseUrl}/dashboard`, { maxRedirects: 0 });
     assert.equal(legacyDashboard.status(), 308);
@@ -711,10 +768,42 @@ try {
   await capture("contest-menu");
   await page.getByRole("link", { name: "생각하는 프로그래밍 대회", exact: true }).click();
   await page.waitForURL(`${baseUrl}/contest#contest-series-thinking`);
+  const swIt = page.getByRole("region", { name: "SW-IT Contest", exact: true });
+  const gallery = swIt.getByRole("figure", { name: "2026 SW-IT Contest 현장 사진" });
+  const previousPhoto = gallery.getByRole("button", { name: "이전 사진" });
+  const nextPhoto = gallery.getByRole("button", { name: "다음 사진" });
+  await previousPhoto.click();
+  await assertImageSize(gallery.getByRole("img", { name: "대회 시상식", exact: true }), [1440, 900]);
+  await nextPhoto.click();
+  await gallery.getByRole("img", { name: "2026 SW-IT Contest 단체 사진", exact: true }).waitFor();
+  await nextPhoto.click();
+  await assertImageSize(gallery.getByRole("img", { name: "대회 시작 안내", exact: true }), [1440, 900]);
+  assert.equal(await gallery.getByRole("img").count(), 1);
+  await previousPhoto.click();
+  const anagetdon = page.getByRole("region", { name: "ANAGETDON", exact: true });
+  for (const [title, id, image] of [
+    ["스택정렬", 1318, "anagetdon-2.webp"],
+    ["적대적인 나이트", 99, "anagetdon-4.webp"],
+    ["튕기는 부메랑", 1324, "anagetdon-5.webp"],
+  ]) {
+    const problem = anagetdon.getByRole("button", { name: title, exact: true });
+    await problem.click();
+    assert.equal(await problem.getAttribute("aria-pressed"), "true");
+    const problemLink = anagetdon.getByRole("link", { name: `${title} 문제 보기 (AOJ)`, exact: true });
+    assert.equal(await problemLink.getAttribute("href"), `https://aoj.anacnu.kr/problems/${id}`);
+    const problemImage = problemLink.locator('[data-position="front"] img');
+    assert.equal(await problemImage.getAttribute("src"), `/images/contests/${image}`);
+    await assertImageSize(problemImage, [1120, 1720]);
+  }
+  await anagetdon.getByRole("button", { name: "하이퍼그리드", exact: true }).click();
+  await page.getByRole("heading", { name: "생각하는 프로그래밍 대회", level: 1, exact: true }).scrollIntoViewIfNeeded();
   await capture("contest-archive");
   await open("/contest/2025", "2025");
   await capture("contest-2025");
-  await open("/contest/2026", "2026");
+  await open("/contest", "SW-IT Contest");
+  await swIt.getByRole("link", { name: "2026 대회 보기" }).click();
+  await page.waitForURL(`${baseUrl}/contest/2026`);
+  await page.getByRole("heading", { name: "2026 대회 현장", exact: true }).waitFor();
   await capture("contest-2026");
   await open("/enter", "참여 안내");
   await capture("membership-guide");

@@ -1,4 +1,5 @@
 import { SquircleSurface } from "@/components/ui/squircle";
+import { swIt2026Edition } from "@/contest/contest-archive";
 import { ArrowUpRight, Check, FileText, ListChecks } from "lucide-react";
 import React from "react";
 
@@ -19,7 +20,7 @@ const ContestLanding: React.FC = () => {
 
           <div className="mt-8 grid gap-4 md:grid-cols-2">
             <SquircleSurface asChild radius="surface"><a
-              href="https://aoj.anacnu.kr/sources/408"
+              href={swIt2026Edition.links[0].href}
               target="_blank"
               rel="noopener noreferrer"
               className="group block border border-white/15 bg-white/5 p-5 transition-colors hover:border-white/35 hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-200"
@@ -35,7 +36,7 @@ const ContestLanding: React.FC = () => {
             </a></SquircleSurface>
 
             <SquircleSurface asChild radius="surface"><a
-              href="/swit-2026-editorial.pdf"
+              href={swIt2026Edition.editorial}
               target="_blank"
               rel="noopener noreferrer"
               className="group block border border-white/15 bg-white/5 p-5 transition-colors hover:border-white/35 hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-200"

@@ -1,7 +1,11 @@
 import Link from "next/link";
 import { PublicShell } from "@/components/site/public-shell";
+import { ContestEventPrint } from "@/contest/ContestEventPrint";
 import { ContestLinkContent } from "@/contest/ContestLinkContent";
+import { SwItPhotoGallery } from "@/contest/SwItPhotoGallery";
+import { swIt2026Edition } from "@/contest/contest-archive";
 import styles from "@/contest/contest-archive.module.css";
+import detail from "./page.module.css";
 
 export const metadata = {
   title: "2026 SW-IT Contest",
@@ -28,21 +32,27 @@ const problems = [
 export default function Contest2026Route() {
   return (
     <PublicShell>
-      <main className={`site-frame ${styles.archive}`}>
-        <Link className="site-text-link" href="/contest"><ContestLinkContent icon="back">대회 아카이브</ContestLinkContent></Link>
-        <header className={styles.detailHero}>
-          <p className={styles.eyebrow}>ANA · 대회 종료</p>
-          <h1><span>2026</span>SW-IT Contest</h1>
-          <p>참여해 주신 모든 분들께 감사드립니다.<br />대회에서 만난 14개 문제를 다시 풀고, 공식 해설로 풀이를 넓혀보세요.</p>
-          <div className={styles.detailActions}>
-            <a href="https://aoj.anacnu.kr/sources/408" target="_blank" rel="noopener noreferrer"><ContestLinkContent size={18}>2026 문제 풀어보기</ContestLinkContent></a>
-            <a href="/swit-2026-editorial.pdf" target="_blank" rel="noopener noreferrer"><ContestLinkContent size={18}>공식 해설 PDF</ContestLinkContent></a>
+      <main className={`site-frame ${detail.archive}`}>
+        <Link className="site-text-link" href="/contest"><ContestLinkContent icon="back">대회 둘러보기</ContestLinkContent></Link>
+        <header className={detail.hero}>
+          <div>
+            <h1><span>2026</span>SW-IT Contest</h1>
+            <p>충남대학교 팀 프로그래밍 대회에서 출제된 14개 문제를 다시 풀고 공식 해설을 확인할 수 있습니다.</p>
+            <div className={detail.actions}>
+              <a className={detail.primaryAction} href={swIt2026Edition.links[0].href} target="_blank" rel="noopener noreferrer"><ContestLinkContent size={18}>2026 문제 풀어보기</ContestLinkContent></a>
+              <a href={swIt2026Edition.editorial} target="_blank" rel="noopener noreferrer"><ContestLinkContent size={18}>공식 해설 PDF</ContestLinkContent></a>
+            </div>
           </div>
+          <ContestEventPrint name="swItPoster" />
         </header>
-        <section className={styles.problems} aria-labelledby="problem-list-title">
+        <section className={detail.gallery} aria-labelledby="event-gallery-title">
+          <h2 id="event-gallery-title">2026 대회 현장</h2>
+          <SwItPhotoGallery />
+        </section>
+        <section className={detail.problems} aria-labelledby="problem-list-title">
           <h2 id="problem-list-title">2026 출제 문제</h2>
           <p>공식 에디토리얼에 수록된 문제와 출제진이 의도한 난이도입니다.</p>
-          <ol className={styles.problemList}>
+          <ol className={detail.problemList}>
             {problems.map(([id, title, difficulty]) => <li key={id}><span>{id}</span><strong>{title}</strong><small>{difficulty}</small></li>)}
           </ol>
         </section>

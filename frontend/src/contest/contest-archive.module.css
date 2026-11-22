@@ -80,28 +80,14 @@
   font-size: 14px;
 }
 .editionActions a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
-.archive { padding-block: 48px 80px; }
-.heading { margin-bottom: 40px; max-width: 800px; }
-.eyebrow { margin: 0 0 20px; color: var(--muted); font-size: 14px; }
-.heading h1 { margin: 0; font-size: clamp(40px, 6cqw, 72px); font-weight: 650; line-height: 1.12; letter-spacing: -.065em; }
-.heading > p:last-child { color: var(--muted); line-height: 1.8; margin-top: 20px; }
+.showcaseSeries {
+  --series-inset: 0px;
+  padding-block: 36px 48px;
+  scroll-margin-block-start: 24px;
+}
+.showcaseSeries .editions { border-top: 1px solid var(--line); }
+.showcaseSeries .edition { min-height: 52px; }
+.showcaseSeries .editionActions { column-gap: 28px; }
 .archiveFooter { margin-top: 32px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px 24px; color: var(--muted); font-size: 14px; }
-.detailHero { padding: clamp(24px, 5cqw, 56px); background: var(--contest-violet, #e2d8f6); color: var(--paper); }
-.detailHero .eyebrow { color: inherit; }
-.detailHero h1 { margin: 0; font-size: clamp(40px, 7cqw, 88px); line-height: 1.05; letter-spacing: -.065em; font-weight: 650; }
-.detailHero h1 span { display: block; }
-.detailHero > p { margin-top: 24px; line-height: 1.8; }
-.detailHero a:focus-visible { outline-color: var(--paper); }
-.detailActions { --contest-action-gap: 12px; display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
-.detailActions a { display: inline-flex; align-items: center; padding: 12px 20px; min-height: 48px; background: var(--paper); color: var(--ink); font-size: 14px; font-weight: 600; }
-.detailActions a:hover { text-decoration: underline; text-underline-offset: 4px; }
-.problems { margin-top: 48px; }
-.problems h2 { margin: 0; font-size: 28px; letter-spacing: -.045em; font-weight: 650; }
-.problems > p { color: var(--muted); margin: 12px 0 24px; font-size: 14px; line-height: 1.7; }
-.problemList { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; }
-.problemList li { display: flex; align-items: baseline; gap: 16px; padding-block: 16px; border-top: 1px solid var(--line); }
-.problemList span { color: var(--muted); width: 20px; font-size: 14px; }
-.problemList strong { font-weight: 500; }
-.problemList small { margin-left: auto; color: var(--muted); font-size: 12px; }
 .historic { padding-block: 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
 .historic p { margin: 4px 0 0; color: var(--muted); font-size: 14px; line-height: 1.6; }

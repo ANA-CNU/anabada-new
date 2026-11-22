@@ -1,0 +1,91 @@
+.archive { padding-block: 48px 80px; }
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 64px;
+  padding: 36px 44px;
+  margin-top: 24px;
+  background: radial-gradient(ellipse at 83% 42%, #4d3222, transparent 70%), var(--surface);
+  border-radius: var(--squircle-radius-panel); /* squircle-exception: exhibition backdrop */
+  corner-shape: squircle;
+}
+
+.hero h1 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 76px;
+  font-weight: 650;
+  letter-spacing: -.065em;
+  line-height: 1.05;
+}
+
+.hero h1 span {
+  display: block;
+  margin-bottom: 4px;
+  color: #efbc83;
+  font-size: 24px;
+  letter-spacing: -.035em;
+}
+
+.hero p {
+  max-width: 36ch;
+  margin: 20px 0 0;
+  color: var(--muted);
+  font-size: 17px;
+  line-height: 1.7;
+}
+
+.actions {
+  --contest-action-gap: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 12px 20px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  border: 1px solid var(--line);
+  border-radius: 999px; /* squircle-exception: contest action capsule */
+  background: transparent;
+}
+
+.actions .primaryAction {
+  border-color: transparent;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.actions a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.gallery {
+  max-width: 960px;
+  margin: 56px auto 0;
+}
+
+.gallery h2 {
+  margin: 0 0 20px;
+  font-size: 28px;
+  font-weight: 650;
+  letter-spacing: -.045em;
+}
+
+.problems { margin-top: 48px; }
+.problems h2 { margin: 0; font-size: 28px; letter-spacing: -.045em; font-weight: 650; }
+.problems > p { color: var(--muted); margin: 12px 0 24px; font-size: 14px; line-height: 1.7; }
+.problemList { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; }
+.problemList li { display: flex; align-items: baseline; gap: 16px; padding-block: 16px; border-top: 1px solid var(--line); }
+.problemList span { color: var(--muted); width: 20px; font-size: 14px; }
+.problemList strong { font-weight: 500; }
+.problemList small { margin-left: auto; color: var(--muted); font-size: 12px; }

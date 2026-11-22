@@ -13,8 +13,8 @@ type ContestEdition = {
   readonly editorial?: string;
 };
 
-type ContestSeries = {
-  readonly id: string;
+export type ContestSeries = {
+  readonly id: "thinking" | "sw-it" | "anagetdon";
   readonly name: string;
   readonly description: string;
   readonly tone: "blue" | "gold" | "lime";
@@ -28,6 +28,18 @@ function bojProblems(category: string): ProblemLink {
 function aojLink(path: string, label: string): ProblemLink {
   return { href: aojOrigin + path, label, judge: "AOJ" };
 }
+
+export const swIt2026Edition = {
+  label: "2026",
+  links: [aojLink("/sources/408", "문제")],
+  editorial: "/swit-2026-editorial.pdf",
+} as const satisfies ContestEdition;
+
+export const swIt2025Edition = {
+  label: "2025",
+  links: [bojProblems("detail/4575")],
+  editorial: "/2025_SW-IT-Contest_edi.pdf",
+} as const satisfies ContestEdition;
 
 export const contestSeries: readonly ContestSeries[] = [
   {
@@ -49,8 +61,8 @@ export const contestSeries: readonly ContestSeries[] = [
     description: "충남대학교 팀 프로그래밍 대회",
     tone: "gold",
     editions: [
-      { label: "2026", links: [aojLink("/sources/408", "문제")], editorial: "/swit-2026-editorial.pdf" },
-      { label: "2025", links: [bojProblems("detail/4575")], editorial: "/2025_SW-IT-Contest_edi.pdf" },
+      swIt2026Edition,
+      swIt2025Edition,
       { label: "2024", links: [bojProblems("detail/4301")], editorial: "/swit-2024-editorial.pdf" },
       { label: "2023", links: [bojProblems("943")], editorial: "/swit-2023-editorial.pdf" },
       { label: "2022", links: [bojProblems("942")] },

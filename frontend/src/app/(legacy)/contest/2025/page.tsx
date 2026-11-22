@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ContestLinkContent } from "@/contest/ContestLinkContent";
 import ContestPage from "@/contest/ContestPage";
+import { swIt2025Edition } from "@/contest/contest-archive";
 import styles from "@/contest/contest-archive.module.css";
 
 export const metadata = {
@@ -14,10 +15,10 @@ export default function Contest2025Route() {
       <div className="public-site" style={{ minHeight: "auto" }}>
         <aside className={`site-frame ${styles.historic}`} aria-label="지난 대회 안내">
           <div>
-            <Link className="site-text-link" href="/contest"><ContestLinkContent icon="back">대회 아카이브</ContestLinkContent></Link>
+            <Link className="site-text-link" href="/contest"><ContestLinkContent icon="back">대회 둘러보기</ContestLinkContent></Link>
             <p>2025년 대회가 종료되었습니다. 아래는 당시 안내이며, 참가 접수는 마감되었습니다.</p>
           </div>
-          <a className="site-text-link" href="/2025_SW-IT-Contest_edi.pdf" target="_blank" rel="noopener noreferrer"><ContestLinkContent>2025 공식 해설 PDF</ContestLinkContent></a>
+          <a className="site-text-link" href={swIt2025Edition.editorial} target="_blank" rel="noopener noreferrer"><ContestLinkContent>2025 공식 해설 PDF</ContestLinkContent></a>
         </aside>
       </div>
       <ContestPage />
