@@ -17,11 +17,11 @@
   padding: var(--series-inset);
   color: #16131b;
 }
-.violet {
+.gold {
   background:
-    radial-gradient(ellipse at 12% 93%, #daccf2, transparent 80%),
-    radial-gradient(ellipse at 92% 8%, #f4ddee, transparent 74%),
-    #eee6f6;
+    radial-gradient(ellipse at 12% 93%, #ecd49c, transparent 80%),
+    radial-gradient(ellipse at 92% 8%, #fff2d0, transparent 74%),
+    #f5e5b9;
 }
 .lime {
   background:
@@ -29,11 +29,11 @@
     radial-gradient(ellipse at 94% 10%, #f7efcf, transparent 75%),
     #eaf1df;
 }
-.peach {
+.blue {
   background:
-    radial-gradient(ellipse at 9% 94%, #f2d0d7, transparent 78%),
-    radial-gradient(ellipse at 90% 8%, #faedcf, transparent 74%),
-    #fae7dc;
+    radial-gradient(ellipse at 9% 94%, #c8dcf6, transparent 78%),
+    radial-gradient(ellipse at 90% 8%, #e4f0ff, transparent 74%),
+    #dbe9fb;
 }
 .seriesCover :is(h2, h3) {
   align-self: start;
@@ -44,6 +44,16 @@
   overflow-wrap: anywhere;
   font-weight: 650;
   letter-spacing: -.06em;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .seriesCover :is(h2, h3) {
+    transform-origin: left center;
+    transition: transform 200ms ease-out;
+  }
+
+  .seriesCover:hover :is(h2, h3) {
+    transform: scale(1.04);
+  }
 }
 .seriesCover p { margin: 0; font-size: 14px; line-height: 1.6; }
 .editions { list-style: none; margin: 14px 0 0; padding: 0; }

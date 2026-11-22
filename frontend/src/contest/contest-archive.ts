@@ -17,7 +17,7 @@ type ContestSeries = {
   readonly id: string;
   readonly name: string;
   readonly description: string;
-  readonly tone: "violet" | "lime" | "peach";
+  readonly tone: "blue" | "gold" | "lime";
   readonly editions: readonly ContestEdition[];
 };
 
@@ -34,7 +34,7 @@ export const contestSeries: readonly ContestSeries[] = [
     id: "thinking",
     name: "생각하는 프로그래밍 대회",
     description: "ANA가 주최한 알고리즘 대회",
-    tone: "peach",
+    tone: "blue",
     editions: [
       { label: "제5회", links: [bojProblems("detail/2793")] },
       { label: "제4회", links: [bojProblems("detail/2327")] },
@@ -47,7 +47,7 @@ export const contestSeries: readonly ContestSeries[] = [
     id: "sw-it",
     name: "SW-IT Contest",
     description: "충남대학교 팀 프로그래밍 대회",
-    tone: "violet",
+    tone: "gold",
     editions: [
       { label: "2026", links: [aojLink("/sources/408", "문제")], editorial: "/swit-2026-editorial.pdf" },
       { label: "2025", links: [bojProblems("detail/4575")], editorial: "/2025_SW-IT-Contest_edi.pdf" },
