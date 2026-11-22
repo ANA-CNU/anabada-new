@@ -430,7 +430,10 @@ async function checkAccountMenu() {
     await authenticate(memberContext, 2);
     const member = await memberContext.newPage();
     await member.goto(`${baseUrl}/board`);
-    await member.getByRole("button", { name: "beta", exact: true }).click();
+    const account = member.getByRole("button", { name: "beta", exact: true });
+    await account.locator('img[src*="/profile-image/beta"]').evaluate((image) => image.decode());
+    assert.equal(await account.evaluate((button) => getComputedStyle(button).backgroundColor), "rgba(0, 0, 0, 0)");
+    await account.click();
     const accountPanel = await member.locator(".site-menu-panel").boundingBox();
     assert.ok(accountPanel && accountPanel.x >= 0 && accountPanel.x + accountPanel.width <= 390);
     assert.equal(await member.getByRole("link", { name: "관리자 대시보드" }).count(), 0);
@@ -446,6 +449,7 @@ async function checkAccountMenu() {
     await member.getByRole("status").getByText("프로필을 저장했습니다.").waitFor();
     await member.reload();
     assert.equal(await member.getByLabel("이름", { exact: true }).inputValue(), "베타 회원");
+    await member.getByRole("button", { name: "베타 회원", exact: true }).waitFor();
     assert.equal(await member.getByLabel("AtCoder 핸들").inputValue(), "beta_atcoder");
     assert.equal(await member.getByLabel("Codeforces 핸들").inputValue(), "beta-cf");
     await capturePage(member, "member-settings-mobile");
@@ -701,7 +705,7 @@ try {
   await open("/login", "게시판으로 이동");
   await capture("signed-in-login");
   await page.goto(`${baseUrl}/board`);
-  await page.getByRole("button", { name: "alpha", exact: true }).click();
+  await page.getByRole("button", { name: "가나다", exact: true }).click();
   const adminDashboardLink = page.getByRole("link", { name: "관리자 대시보드", exact: true });
   await adminDashboardLink.waitFor();
   await captureViewport("admin-appbar", page.getByRole("banner").first());

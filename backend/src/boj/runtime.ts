@@ -115,6 +115,7 @@ export function createBojRuntime(
   }
 
   return {
+    readProfileImageUrl: solvedAc.readProfileImageUrl.bind(solvedAc),
     async runOnce(signal: AbortSignal) {
       const result = await collect(signal);
       if (result) await refresh(signal);

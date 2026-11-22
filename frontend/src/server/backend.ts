@@ -1,7 +1,7 @@
 import "server-only";
 
 function backendUrl(path: string): URL {
-  if (!(path.startsWith("/api/") || path === "/health") || path.includes("\\"))
+  if (!(path.startsWith("/api/") || path.startsWith("/internal/profile-image/") || path === "/health") || path.includes("\\"))
     throw new TypeError("Invalid backend path");
   return new URL(path, process.env.BACKEND_URL ?? "http://127.0.0.1:3000");
 }

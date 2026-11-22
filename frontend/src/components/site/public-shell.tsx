@@ -23,7 +23,7 @@ export async function PublicShell({ children }: Readonly<{ children: ReactNode }
           </Link>
           <SiteNavigation />
           {session ? (
-            <AccountMenu handle={session.handle} userId={session.userId} isAdmin={session.isAdmin} />
+            <AccountMenu handle={session.handle} displayName={session.displayName} userId={session.userId} isAdmin={session.isAdmin} />
           ) : (
             <Link href="/login" className="site-login">
               <span className="site-login-label">로그인</span>

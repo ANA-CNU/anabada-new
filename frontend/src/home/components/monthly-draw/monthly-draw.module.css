@@ -109,7 +109,11 @@ background: rgba(214, 226, 247, .31);
   background: rgba(238, 164, 112, .38);
 }
 .name {
-  overflow-wrap: anywhere;
+  display: flex;
+align-items: center;
+justify-content: center;
+gap: .5rem;
+overflow-wrap: anywhere;
 margin: 0 0 1rem;
 color: #f6f7fb;
 font-size: 1.25rem;

@@ -13,6 +13,7 @@ const v4Profile = z.object({
   handle: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),
   tier: z.number().int().min(0).max(31).nullable(),
   ojAccounts: z.array(z.object({ ojId: z.string(), handle: z.string() })),
+  profileImageUrl: z.string().nullable().optional(),
 });
 const v4Page = z.object({
   problems: z.array(v4Problem),
@@ -68,6 +69,31 @@ export class SolvedAcClient {
     signal: AbortSignal,
     lookupHandle = bojHandle,
   ): Promise<SolvedAcReply<Profile>> {
+    const result = await this.linkedProfile(bojHandle, lookupHandle, signal);
+    if (result.kind !== "resolved") return result;
+    return {
+      kind: "resolved",
+      value: { handle: result.value.handle, tier: result.value.tier ?? 31 },
+    };
+  }
+
+  async profileImageUrl(
+    bojHandle: string,
+    lookupHandle: string,
+    signal: AbortSignal,
+  ): Promise<SolvedAcReply<string | null>> {
+    const result = await this.linkedProfile(bojHandle, lookupHandle, signal);
+    if (result.kind !== "resolved") return result;
+    return result.value.profileImageUrl === undefined
+      ? { kind: "retry", delay: 60 }
+      : { kind: "resolved", value: result.value.profileImageUrl };
+  }
+
+  private async linkedProfile(
+    bojHandle: string,
+    lookupHandle: string,
+    signal: AbortSignal,
+  ): Promise<SolvedAcReply<z.infer<typeof v4Profile>>> {
     const result = await this.read(
       new URL(
         `https://solved.ac/api/v4/users/${encodeURIComponent(lookupHandle)}`,
@@ -84,10 +110,7 @@ export class SolvedAcClient {
       )
     )
       return { kind: "missing" };
-    return {
-      kind: "resolved",
-      value: { handle: result.value.handle, tier: result.value.tier ?? 31 },
-    };
+    return result;
   }
 
   async solvedPage(

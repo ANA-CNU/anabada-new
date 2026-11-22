@@ -116,6 +116,29 @@ test("Given an unrelated BOJ account When looking up a user Then does not admit 
   expect(result).toEqual({ kind: "missing" });
 });
 
+test("Given profile images When reading a linked profile Then distinguishes an image, null, and an omitted field", async () => {
+  const profile = {
+    handle: "solved-alias",
+    tier: 15,
+    ojAccounts: [{ ojId: "boj", handle: "fixture" }],
+  };
+  const imageUrl = "https://static.solved.ac/uploads/profile/fixture.png";
+  for (const profileImageUrl of [imageUrl, null, undefined]) {
+    const client = clientFor({ ...profile, profileImageUrl });
+    expect(
+      await client.profileImageUrl(
+        "fixture",
+        "solved-alias",
+        AbortSignal.timeout(1000),
+      ),
+    ).toEqual(
+      profileImageUrl === undefined
+        ? { kind: "retry", delay: 60 }
+        : { kind: "resolved", value: profileImageUrl },
+    );
+  }
+});
+
 test("Given rate limiting When reading solved problems Then preserves Retry-After", async () => {
   const client = new SolvedAcClient(
     { clientId: "test", clientSecret: "test" },

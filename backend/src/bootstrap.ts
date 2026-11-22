@@ -90,6 +90,7 @@ export async function bootstrap(
         config.ALLOWED_ORIGIN,
       ),
       incidentReporter: reporter,
+      readProfileImageUrl: boj?.readProfileImageUrl,
       clock: dependencies.clock,
       config,
     }),

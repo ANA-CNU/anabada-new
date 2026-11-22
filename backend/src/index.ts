@@ -22,6 +22,7 @@ import { createUserSearchRoutes } from "./api/user/search.js";
 import { createBiasRoutes } from "./api/user_total_bias/Bias.js";
 import { BiasService } from "./api/user_total_bias/bias-service.js";
 import type { AdminAuthorizer } from "./auth.js";
+import { SolvedAcSettlementError } from "./boj/solved-ac-collector.js";
 import type { BackendConfig } from "./config/backend-config.js";
 import type { InternalIncidentReporter } from "./emergency-webhook.js";
 import {
@@ -50,6 +51,11 @@ export type ApplicationDependencies = Readonly<{
   readonly incidentReporter: InternalIncidentReporter;
   readonly clock?: Clock;
   readonly calendar?: KstCalendar;
+  readonly readProfileImageUrl?: (
+    handle: string,
+    solvedHandle: string,
+    signal: AbortSignal,
+  ) => Promise<string | null>;
   readonly config: Pick<BackendConfig, "NODE_ENV" | "ALLOWED_ORIGIN"> &
     Partial<Pick<BackendConfig, "DB_NAME">>;
 }>;
@@ -314,5 +320,35 @@ export function createApplication(dependencies: ApplicationDependencies) {
         authorizer: (request) => authorizer.isAdmin(request),
       }),
     );
+  const readProfileImageUrl = dependencies.readProfileImageUrl;
+  if (readProfileImageUrl) {
+    const handlePattern = /^[A-Za-z0-9_-]{1,64}$/;
+    app.get(
+      "/internal/profile-image/:handle",
+      async ({ params, query, request }) => {
+        const { handle } = params;
+        const { solvedHandle } = query;
+        if (
+          !handlePattern.test(handle) ||
+          typeof solvedHandle !== "string" ||
+          !handlePattern.test(solvedHandle)
+        )
+          return new Response(null, { status: 400 });
+        try {
+          const signal = AbortSignal.any([
+            request.signal,
+            AbortSignal.timeout(15_000),
+          ]);
+          return Response.json({
+            url: await readProfileImageUrl(handle, solvedHandle, signal),
+          });
+        } catch (error) {
+          if (error instanceof SolvedAcSettlementError)
+            return new Response(null, { status: 503 });
+          throw error;
+        }
+      },
+    );
+  }
   return app;
 }

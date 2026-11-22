@@ -42,11 +42,13 @@ body.desktop-site:has(.public-shell) {
 .site-nav a:hover, .site-nav a[aria-current], .site-nav-trigger:hover, .site-nav-trigger:is([data-active=true], [data-state=open]) { color: var(--ink); }
 .site-nav-trigger[data-state=open] svg { transform: rotate(180deg); }
 .site-header-inner > :last-child { justify-self: end; }
-.site-login { min-height: 44px; max-width: 100%; padding: 0 16px; display: inline-flex; align-items: center; gap: 8px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; font-size: 14px; font-weight: 650; white-space: nowrap; cursor: pointer; } /* squircle-exception: capsule control */
+.site-login, .site-account-trigger { min-height: 44px; max-width: 100%; display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-size: 14px; font-weight: 650; white-space: nowrap; cursor: pointer; }
+.site-login { padding: 0 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; } /* squircle-exception: capsule control */
 .site-login:is(:hover, [data-state=open]) { background: var(--surface-hover); }
 .site-login svg { flex: none; }
 .site-login-label { translate: 0 0.5px; }
 .site-account-trigger span { overflow: hidden; text-overflow: ellipsis; }
+.site-account-trigger:is(:hover, [data-state=open]) span { text-decoration: underline; text-underline-offset: 4px; }
 .site-menu-panel[data-slot=popover-content] { width: max-content; min-width: 170px; max-width: min(calc(100dvw - 24px), var(--radix-popover-content-available-width, 100dvw)); padding: 6px; border-color: #33333a; background: #171719; color: #f5f5f6; }
 .site-menu-panel :is(a, button) { display: flex; align-items: center; width: 100%; min-height: 42px; padding: 8px 12px; font-size: 14px; text-align: start; cursor: pointer; }
 .site-menu-panel :is(a, button):is(:hover, :focus-visible) { background: #2a2a2e; outline-offset: -2px; }

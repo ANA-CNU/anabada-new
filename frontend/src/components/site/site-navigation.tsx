@@ -1,12 +1,13 @@
 "use client";
 
-import { ChevronDown, UserRound } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { SquircleSurface } from "@/components/ui/squircle";
 import { contestSeries } from "@/contest/contest-archive";
+import { ProfileAvatar } from "@/home/components/ProfileAvatar";
 
 type MenuLink = { href: string; label: string };
 
@@ -57,7 +58,12 @@ export function SiteNavigation() {
   );
 }
 
-export function AccountMenu({ handle, userId, isAdmin }: { handle: string; userId: number; isAdmin: boolean }) {
+export function AccountMenu({ handle, displayName, userId, isAdmin }: {
+  readonly handle: string;
+  readonly displayName: string;
+  readonly userId: number;
+  readonly isAdmin: boolean;
+}) {
   const links = [
     { href: `/user/${userId}`, label: "내 프로필" },
     { href: "/board/mine", label: "내 글" },
@@ -66,8 +72,8 @@ export function AccountMenu({ handle, userId, isAdmin }: { handle: string; userI
   ];
   return (
     <SiteMenu
-      trigger={<><UserRound aria-hidden="true" size={18} /><span>{handle}</span></>}
-      className="site-login site-account-trigger"
+      trigger={<><ProfileAvatar handle={handle} size={28} /><span>{displayName}</span></>}
+      className="site-account-trigger"
       align="end"
       links={links}
     >

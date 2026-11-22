@@ -116,6 +116,35 @@ export class SolvedAcCollector {
     return tiers;
   }
 
+  async readProfileImageUrl(
+    handle: string,
+    solvedHandle: string,
+    signal: AbortSignal,
+  ): Promise<string | null> {
+    const client = this.client;
+    if (!client) throw new SolvedAcSettlementError("unconfigured");
+    try {
+      const image = await withBojLease(
+        this.database.rawPool,
+        "boj_bada:solved-ac",
+        async () => ({
+          url: await this.readFresh(signal, () =>
+            client.profileImageUrl(handle, solvedHandle, signal),
+          ),
+        }),
+      );
+      if (!image) throw new SolvedAcSettlementError("busy");
+      return image.url;
+    } catch (error) {
+      if (
+        error instanceof SolvedAcSettlementError &&
+        error.reason === "missing"
+      )
+        return null;
+      throw error;
+    }
+  }
+
   private async readFresh<T>(
     signal: AbortSignal,
     request: () => Promise<SolvedAcReply<T>>,

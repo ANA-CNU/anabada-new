@@ -1,5 +1,6 @@
 export type MonthlyDrawEntry = {
   readonly displayName: string
+  readonly handle: string
   readonly rank: number
   readonly solved: number
   readonly score: number
@@ -7,6 +8,7 @@ export type MonthlyDrawEntry = {
 
 type MonthlyDrawApiEntry = {
   readonly display_name: string
+  readonly jungol_name?: unknown
   readonly rank: number
   readonly last_month_solved: number
   readonly last_month_score: number
@@ -35,5 +37,11 @@ export function parseMonthlyDrawResponse(value: unknown): readonly MonthlyDrawEn
   if (!isRecord(value) || value.success !== true || !Array.isArray(value.data) || !value.data.every(isMonthlyDrawEntry)) return null
   const ranks = new Set(value.data.map((entry) => entry.rank))
   if (ranks.size !== value.data.length) return null
-  return value.data.map((entry) => ({ displayName: entry.display_name, rank: entry.rank, solved: entry.last_month_solved, score: entry.last_month_score })).sort((left, right) => left.rank - right.rank)
+  return value.data.map((entry) => ({
+    displayName: entry.display_name,
+    handle: typeof entry.jungol_name === "string" ? entry.jungol_name : entry.display_name,
+    rank: entry.rank,
+    solved: entry.last_month_solved,
+    score: entry.last_month_score,
+  })).sort((left, right) => left.rank - right.rank)
 }

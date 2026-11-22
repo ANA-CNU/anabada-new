@@ -5,6 +5,7 @@ import { SquircleSurface } from "@/components/ui/squircle";
 import { useAnimate, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
 import LastUpdateTime from "./LastUpdateTime";
+import { ProfileAvatar } from "./ProfileAvatar";
 import type { UpdateTime } from "../update-time";
 import type { LatestBiasRanking } from "@/types";
 
@@ -103,7 +104,7 @@ export default function UnifiedRankList({ ranking, initialUpdateTime }: {
           <div key={u.jungol_name} data-ranking-card>
             <SquircleSurface className={rowClass}>
             {/* Left - Rank & Trophy & Username */}
-            <div className="flex items-center gap-4 min-w-0">
+            <div className="flex items-center gap-3 min-w-0">
               <div className={leftSlotClass}>
                 {isTop ? (
                   (!failedTrophyImages[u.rank] && trophy) ? (
@@ -123,6 +124,7 @@ export default function UnifiedRankList({ ranking, initialUpdateTime }: {
                 )}
               </div>
 
+              <ProfileAvatar handle={u.jungol_name} size={36} />
               <div className="min-w-0">
                 <a
                   href={`https://solved.ac/u/${encodeURIComponent(u.jungol_name)}`}
