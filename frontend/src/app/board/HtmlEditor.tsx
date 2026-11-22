@@ -1,13 +1,18 @@
 'use client';
 
-import { EditorContent, useEditor, type Editor } from '@tiptap/react';
+import { EditorContent, InputRule, nodePasteRule, useEditor, type Editor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Image from '@tiptap/extension-image';
+import { BlockMath, InlineMath } from '@tiptap/extension-mathematics';
+import type { NodeType } from '@tiptap/pm/model';
+import { Selection } from '@tiptap/pm/state';
 import {
-  Bold, Code, ImagePlus, Heading2, Heading3, Italic, Link2, List, ListOrdered, Quote, Redo2, Undo2,
+  Bold, Code, ImagePlus, Heading2, Heading3, Italic, Link2, List, ListOrdered, Quote, Redo2, Sigma, Undo2,
 } from 'lucide-react';
-import { useRef, useState, type ComponentProps } from 'react';
+import { useMemo, useRef, useState, type ComponentProps } from 'react';
 import { boardImageId, boardImageTypes, maxBoardImageBytes, maxBoardImages } from '@/lib/board-media';
+import { boardKatexOptions, cleanLatex, findBoardFormulas, maxLatexLength, type BoardFormula } from '@/lib/board-math';
+import { transformBoardMath } from '@/lib/board-math-html';
 import { SquircleSurface } from '@/components/ui/squircle';
 import styles from './board.module.css';
 
@@ -19,11 +24,48 @@ const BoardImage = Image.extend({
   resize: { enabled: true, directions: ['bottom-right'], minWidth: 32, minHeight: 16, alwaysPreserveAspectRatio: true },
 });
 
-const extensions = [BoardImage, StarterKit.configure({
+const baseExtensions = [BoardImage, StarterKit.configure({
   heading: { levels: [2, 3] },
   link: { openOnClick: false },
   codeBlock: { enableTabIndentation: true },
 })];
+
+function mathInputRule(type: NodeType, display: boolean) {
+  return new InputRule({
+    find(text) {
+      for (const formula of findBoardFormulas(text)) {
+        if (formula.display === display && formula.index + formula.source.length === text.length) {
+          return { index: formula.index, text: formula.source, data: { latex: formula.latex } };
+        }
+      }
+      return null;
+    },
+    handler({ state, range, match }) {
+      const latex = cleanLatex(match.data?.latex);
+      if (!latex) return null;
+      state.tr.replaceRangeWith(range.from, range.to, type.create({ latex }));
+    },
+  });
+}
+
+function mathPasteRule(type: NodeType, display: boolean) {
+  return nodePasteRule({
+    type,
+    find: (text) => [...findBoardFormulas(text)]
+      .filter((formula) => formula.display === display)
+      .map(({ index, source, latex }) => ({ index, text: source, data: { latex } })),
+    getAttributes: (match) => ({ latex: match.data?.latex }),
+  });
+}
+
+const BoardInlineMath = InlineMath.extend({
+  addInputRules() { return [mathInputRule(this.type, false)]; },
+  addPasteRules() { return [mathPasteRule(this.type, false)]; },
+});
+const BoardBlockMath = BlockMath.extend({
+  addInputRules() { return [mathInputRule(this.type, true)]; },
+  addPasteRules() { return [mathPasteRule(this.type, true)]; },
+});
 
 const formats = [
   { label: '제목 2', icon: Heading2, active: (e: Editor) => e.isActive('heading', { level: 2 }), run: (e: Editor) => e.chain().focus().toggleHeading({ level: 2 }).run() },
@@ -67,14 +109,34 @@ export function HtmlEditor({ initial, invalid, onUploading }: {
   const [sourceOpen, setSourceOpen] = useState(false);
   const [uploadStatus, setUploadStatus] = useState('');
   const [uploadError, setUploadError] = useState('');
+  const [formula, setFormula] = useState<BoardFormula & { readonly pos?: number }>({ latex: '', display: false });
+  const formulaDialog = useRef<HTMLDialogElement>(null);
   const filePicker = useRef<HTMLInputElement>(null);
   const uploading = useRef(false);
+  const initialContent = useMemo(() => transformBoardMath(initial), [initial]);
+  const extensions = useMemo(() => [
+    ...baseExtensions,
+    BoardInlineMath.configure({
+      katexOptions: boardKatexOptions,
+      onClick: (node, pos) => {
+        setFormula({ latex: node.attrs.latex, display: false, pos });
+        formulaDialog.current?.showModal();
+      },
+    }),
+    BoardBlockMath.configure({
+      katexOptions: { ...boardKatexOptions, displayMode: true },
+      onClick: (node, pos) => {
+        setFormula({ latex: node.attrs.latex, display: true, pos });
+        formulaDialog.current?.showModal();
+      },
+    }),
+  ], []);
   const editor = useEditor({
     extensions,
-    content: initial,
+    content: initialContent,
     immediatelyRender: false,
-    enableInputRules: false,
-    enablePasteRules: false,
+    enableInputRules: ['inlineMath', 'blockMath'],
+    enablePasteRules: ['inlineMath', 'blockMath'],
     shouldRerenderOnTransaction: true,
     editorProps: {
       attributes: {
@@ -158,8 +220,36 @@ export function HtmlEditor({ initial, invalid, onUploading }: {
 
   function showEditor() {
     if (!editor || !sourceOpen) return;
-    editor.commands.setContent(html);
+    editor.commands.setContent(transformBoardMath(html));
     setSourceOpen(false);
+  }
+
+  function applyFormula() {
+    const latex = cleanLatex(formula.latex);
+    if (!editor || !latex) return;
+    const { display, pos } = formula;
+    const commands = editor.chain();
+    if (pos === undefined) {
+      if (display) commands.insertBlockMath({ latex });
+      else commands.insertInlineMath({ latex });
+    } else if (display) {
+      commands.updateBlockMath({ latex, pos });
+    } else {
+      commands.updateInlineMath({ latex, pos });
+    }
+    if (!commands.run()) return;
+    formulaDialog.current?.close();
+    if (pos !== undefined) {
+      editor.commands.command(({ tr }) => {
+        const node = tr.doc.nodeAt(pos);
+        if (!node) return false;
+        const afterFormula = tr.doc.resolve(pos + node.nodeSize);
+        const nextText = Selection.findFrom(afterFormula, 1, true) ?? Selection.findFrom(afterFormula, -1, true);
+        if (nextText) tr.setSelection(nextText);
+        return Boolean(nextText);
+      });
+    }
+    editor.commands.focus();
   }
 
   function setLink() {
@@ -196,6 +286,10 @@ export function HtmlEditor({ initial, invalid, onUploading }: {
         <EditorButton aria-label="이미지 첨부" title="이미지 첨부" disabled={uploading.current} onMouseDown={(event) => event.preventDefault()} onClick={() => filePicker.current?.click()}><ImagePlus aria-hidden="true" size={17} /></EditorButton>
         {editor.isActive('image') && <EditorButton onClick={editImageDescription}>이미지 설명</EditorButton>}
         <EditorButton aria-label="링크" title="링크" aria-pressed={editor.isActive('link')} onMouseDown={(event) => event.preventDefault()} onClick={setLink}><Link2 aria-hidden="true" size={17} /></EditorButton>
+        <EditorButton aria-label="LaTeX 수식" title="LaTeX 수식" onMouseDown={(event) => event.preventDefault()} onClick={() => {
+          setFormula({ latex: '', display: false });
+          formulaDialog.current?.showModal();
+        }}><Sigma aria-hidden="true" size={17} /></EditorButton>
         <EditorButton aria-label="실행 취소" title="실행 취소" disabled={!editor.can().undo()} onClick={() => editor.chain().focus().undo().run()}><Undo2 aria-hidden="true" size={17} /></EditorButton>
         <EditorButton aria-label="다시 실행" title="다시 실행" disabled={!editor.can().redo()} onClick={() => editor.chain().focus().redo().run()}><Redo2 aria-hidden="true" size={17} /></EditorButton>
       </div>}
@@ -209,11 +303,25 @@ export function HtmlEditor({ initial, invalid, onUploading }: {
       queueFiles(Array.from(event.currentTarget.files ?? []));
       event.currentTarget.value = '';
     }} />
-    {!sourceOpen && <p id="image-hint" className={styles.editorHint}>이미지는 붙여넣거나 끌어다 놓을 수 있어요. 오른쪽 아래 모서리를 끌어서 크기를 바꿔 보세요.</p>}
+    {!sourceOpen && <p id="image-hint" className={styles.editorHint}>이미지는 붙여넣거나 끌어다 놓고, 오른쪽 아래 모서리로 크기를 조절할 수 있어요. 수식은 <code>$…$</code> 또는 <code>$$…$$</code>로 입력하거나 수식 버튼을 사용하세요.</p>}
     <div className={styles.uploadFeedback}>
       <p role="status" className={styles.hint}>{uploadStatus}</p>
       {uploadError && <p role="alert" className={styles.fieldError}>{uploadError}</p>}
     </div>
     <input type="hidden" name="body" value={html} />
+    <dialog className={styles.formulaDialog} ref={formulaDialog} aria-labelledby="formula-title">
+      <h2 id="formula-title">LaTeX 수식</h2>
+      {formula.pos === undefined && <div className={styles.formulaModes} role="group" aria-label="수식 배치">
+        <button type="button" className={styles.secondary} aria-pressed={!formula.display} onClick={() => setFormula({ ...formula, display: false })}>문장 안</button>
+        <button type="button" className={styles.secondary} aria-pressed={formula.display} onClick={() => setFormula({ ...formula, display: true })}>별도 줄</button>
+      </div>}
+      <SquircleSurface asChild radius="compact">
+        <textarea aria-label="LaTeX 원문" autoFocus placeholder={'\\frac{a}{b}'} value={formula.latex} maxLength={maxLatexLength} rows={3} spellCheck={false} onChange={(event) => setFormula({ ...formula, latex: event.target.value })} />
+      </SquircleSurface>
+      <div className={styles.formulaActions}>
+        <button type="button" className={styles.secondary} onClick={() => formulaDialog.current?.close()}>취소</button>
+        <button type="button" className={styles.primary} disabled={!cleanLatex(formula.latex)} onClick={applyFormula}>{formula.pos === undefined ? '수식 삽입' : '수식 수정'}</button>
+      </div>
+    </dialog>
   </SquircleSurface>;
 }

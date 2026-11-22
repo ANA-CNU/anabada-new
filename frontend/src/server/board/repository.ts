@@ -30,6 +30,7 @@ interface PostRow extends RowDataPacket {
   readonly created_at: Date | string;
   readonly updated_at: Date | string;
 }
+interface PostDetailRow extends PostRow { readonly author_handle: string | null }
 interface TagRow extends RowDataPacket { readonly post_id: string; readonly tag: string }
 interface CountRow extends RowDataPacket { readonly total: number | string }
 export class BoardError extends Error {
@@ -68,11 +69,14 @@ export async function popularTags(): Promise<readonly { readonly tag: string; re
   const [rows] = await db.query<PopularTag[]>('SELECT tag, COUNT(*) AS total FROM board_post_tag GROUP BY tag ORDER BY total DESC, tag ASC LIMIT 12');
   return rows.map((row) => ({ tag: row.tag, total: Number(row.total) }));
 }
-export async function getPost(id: string): Promise<(Post & { readonly body: string }) | null> {
+export async function getPost(id: string): Promise<(Post & { readonly body: string; readonly authorHandle: string | null }) | null> {
   const connection = await db.getConnection();
   try {
     await connection.beginTransaction();
-    const [rows] = await connection.query<PostRow[]>('SELECT * FROM board_post WHERE id = ? FOR SHARE', [id]);
+    const [rows] = await connection.query<PostDetailRow[]>(
+      'SELECT p.*, u.handle AS author_handle FROM board_post p LEFT JOIN user u ON u.id = p.author_id WHERE p.id = ? FOR SHARE OF p',
+      [id],
+    );
     const row = rows[0];
     if (!row) {
       await connection.commit();
@@ -81,7 +85,7 @@ export async function getPost(id: string): Promise<(Post & { readonly body: stri
     const [tags] = await connection.query<TagRow[]>('SELECT post_id, tag FROM board_post_tag WHERE post_id = ? ORDER BY tag', [id]);
     const body = await readBody(row.body_key);
     await connection.commit();
-    return { ...postFromRow(row, tags), body };
+    return { ...postFromRow(row, tags), authorHandle: row.author_handle, body };
   } catch (error) {
     await connection.rollback();
     throw error;

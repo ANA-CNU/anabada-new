@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { requireSession } from '@/server/auth/session';
 import { deleteDraft, saveDraft, type DraftRef } from '@/server/board/drafts';
 import { BoardError, createPost, deletePost, updatePost } from '@/server/board/repository';
+import { renderPostHtml } from '@/server/board/render-html';
 import { draftInputSchema, postIdSchema, postInputSchema } from '@/server/board/validation';
 
 export type PostFormState = {
@@ -37,7 +38,7 @@ export async function previewPost(formData: FormData) {
   const draft = draftInputSchema.safeParse(formValues(formData));
   if (!draft.success) return { error: '제목이나 본문의 입력 길이를 확인해 주세요.' };
   const tags = [...new Set(draft.data.tags.split(',').map((tag) => tag.trim().toLowerCase()).filter(Boolean))].slice(0, 5);
-  return { content: { title: draft.data.title.trim() || '제목 없는 글', html: draft.data.body, tags } };
+  return { content: { title: draft.data.title.trim() || '제목 없는 글', html: renderPostHtml(draft.data.body), tags } };
 }
 
 export async function publishPost(draft: DraftRef, _previous: PostFormState, formData: FormData): Promise<PostFormState> {

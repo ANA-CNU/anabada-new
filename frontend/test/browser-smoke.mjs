@@ -493,7 +493,7 @@ async function checkBoard() {
   await page.goto(baseUrl + "/board/new");
   await page.locator("#post-title").fill("그래프 탐색 풀이를 공유해요");
   await page.getByRole("button", { name: "HTML", exact: true }).click();
-  await page.getByRole("textbox", { name: "본문 HTML" }).fill("<h2>BFS 방문 처리</h2><p>큐에 넣을 때 <strong>방문 처리</strong>를 했습니다.</p><pre><code>visited[next] = true;</code></pre>");
+  await page.getByRole("textbox", { name: "본문 HTML" }).fill("<h2>BFS 방문 처리</h2><p>큐에 넣을 때 <strong>방문 처리</strong>를 했습니다.</p><pre><code>visited[next] = true;</code></pre><p>복잡도 $O(V+E)$</p>");
   await captureViewport("blog-editor-html", page.getByRole("heading", { name: "글 쓰기", exact: true }));
   await page.getByRole("button", { name: "서식 편집" }).click();
   await page.locator("#post-body h2").getByText("BFS 방문 처리").waitFor();
@@ -503,6 +503,25 @@ async function checkBoard() {
   await page.locator("#post-tags").fill("그래프, bfs");
   await page.getByRole("button", { name: "서식 편집" }).click();
   const formattedBody = page.getByRole("textbox", { name: "본문", exact: true });
+  await formattedBody.locator(".katex").waitFor();
+  await formattedBody.press("Control+End");
+  await page.keyboard.type(" $n^2$");
+  await formattedBody.locator('[data-latex="n^2"] .katex').waitFor();
+  await formattedBody.evaluate((element) => {
+    const clipboard = new DataTransfer();
+    clipboard.setData("text/plain", " $x+y$");
+    element.dispatchEvent(new ClipboardEvent("paste", { clipboardData: clipboard, bubbles: true, cancelable: true }));
+  });
+  await formattedBody.locator('[data-latex="x+y"] .katex').waitFor();
+  await page.getByRole("button", { name: "LaTeX 수식", exact: true }).click();
+  const formula = page.getByRole("dialog", { name: "LaTeX 수식" });
+  await formula.getByRole("button", { name: "별도 줄" }).click();
+  await formula.getByRole("textbox", { name: "LaTeX 원문" }).fill("\\sum_{i=1}^n i");
+  await formula.getByRole("button", { name: "수식 삽입" }).click();
+  await formattedBody.locator(".katex-display").click();
+  await formula.getByRole("textbox", { name: "LaTeX 원문" }).fill("\\sum_{i=1}^n i^2");
+  await formula.getByRole("button", { name: "수식 수정" }).click();
+  await formattedBody.locator(".katex-display").getByText("\\sum_{i=1}^n i^2", { exact: true }).waitFor({ state: "attached" });
   await formattedBody.press("Control+End");
   const imageUpload = waitForApi(page, "/board/media", "POST");
   await formattedBody.evaluate(async (element) => {
@@ -520,7 +539,7 @@ async function checkBoard() {
     element.dispatchEvent(new ClipboardEvent("paste", { clipboardData: clipboard, bubbles: true, cancelable: true }));
   });
   assert.equal((await imageUpload).status(), 201);
-  const image = formattedBody.locator("img");
+  const image = formattedBody.locator('img[src^="/board/media/"]');
   await image.waitFor();
   await image.evaluate((element) => element.decode());
   const mediaUrl = baseUrl + await image.getAttribute("src");
@@ -540,6 +559,7 @@ async function checkBoard() {
     await page.mouse.up();
     await page.getByRole("button", { name: "HTML", exact: true }).click();
     const withImage = await page.getByRole("textbox", { name: "본문 HTML" }).inputValue();
+    assert.match(withImage, /data-latex="\\sum_\{i=1\}\^n i\^2"/u);
     const resizedWidth = Number(withImage.match(/<img[^>]+width="(\d+)"/u)?.[1]);
     assert.ok(resizedWidth > 32 && resizedWidth < 300, "Dragging the handle must persist a smaller image width");
     await page.getByRole("button", { name: "임시저장", exact: true }).click();
@@ -552,10 +572,18 @@ async function checkBoard() {
 
     await page.getByRole("link", { name: "내 글", exact: true }).click();
     await page.getByRole("link", { name: "그래프 탐색 풀이를 공유해요", exact: true }).click();
+    await page.getByRole("button", { name: "HTML", exact: true }).click();
+    const draftSource = page.getByRole("textbox", { name: "본문 HTML" });
+    assert.match(await draftSource.inputValue(), /data-latex="\\sum_\{i=1\}\^n i\^2"/u);
+    await draftSource.fill(await draftSource.inputValue() + '<p onclick="blocked()">검사 문단</p><script>/* blocked */</script>');
     await page.getByRole("button", { name: "미리보기", exact: true }).click();
     const preview = page.getByRole("dialog", { name: "글 미리보기" });
     await preview.getByRole("heading", { name: "그래프 탐색 풀이를 공유해요" }).waitFor();
     const previewBody = await preview.locator("[data-post-body]").innerHTML();
+    const formulas = await preview.locator('[data-post-body] annotation[encoding="application/x-tex"]').allTextContents();
+    assert.deepEqual(formulas.sort(), ["O(V+E)", "\\sum_{i=1}^n i^2", "n^2", "x+y"].sort());
+    assert.equal(await preview.locator("[data-post-body] .katex-display").count(), 1);
+    assert.equal(await preview.locator("[data-post-body] script, [data-post-body] [onclick]").count(), 0);
     assert.equal(Number(await preview.locator("img").getAttribute("width")), resizedWidth);
     await captureViewport("blog-post-preview", preview.getByRole("heading", { name: "그래프 탐색 풀이를 공유해요" }));
     const panel = preview.locator(":scope > [data-squircle-radius]");
@@ -589,6 +617,11 @@ async function checkBoard() {
   await page.getByRole("heading", { name: "BFS 방문 처리" }).waitFor();
   await page.locator("article strong").getByText("방문 처리").waitFor();
   await page.locator("article pre code").getByText("visited[next] = true;").waitFor();
+  const publishedAuthor = page.locator('article header a[href="/user/2"]');
+  await publishedAuthor.getByText("beta", { exact: true }).waitFor();
+  await publishedAuthor.locator('img[src*="/profile-image/beta"]').evaluate((image) => image.decode());
+  const publishedAt = await page.locator("article header time").getAttribute("datetime");
+  assert.ok(Number.isFinite(Date.parse(publishedAt)));
   await capture("board-post");
 
   await page.goto(`${baseUrl}/`);
@@ -621,6 +654,7 @@ async function checkBoard() {
   await page.getByRole("button", { name: "수정한 글 저장" }).click();
   await page.waitForURL(postUrl);
   await page.getByText(/시간 복잡도 O/u).waitFor();
+  assert.equal(await page.locator("article header time").getAttribute("datetime"), publishedAt);
 
   await page.goto(baseUrl + "/board/mine");
   await capture("blog-my-posts");

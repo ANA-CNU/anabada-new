@@ -1,7 +1,9 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { legacyBodyToHtml, postImageIds, sanitizePostHtml } from '../../src/server/board/html.ts';
-import { boardQuerySchema, canManagePost, postInputSchema } from '../../src/server/board/validation.ts';
+import { renderPostHtml } from '../../src/server/board/render-html.ts';
+import { transformBoardMath } from '../../src/lib/board-math-html.ts';
+import { boardQuerySchema, canManagePost, draftInputSchema, postInputSchema } from '../../src/server/board/validation.ts';
 
 describe('board input boundary', () => {
   it('normalizes and deduplicates tags when a member submits mixed whitespace and case', () => {
@@ -68,6 +70,50 @@ describe('board input boundary', () => {
     const query = boardQuerySchema.parse(input);
     // Then
     assert.deepEqual(query, { page: 1, tag: undefined });
+  });
+});
+
+describe('board HTML and LaTeX rendering', () => {
+  it('removes scripts, event handlers, styles and active embeds from drafts and published posts', () => {
+    const body = '<script>blocked</script><svg><text>blocked</text></svg><math><mtext>blocked</mtext></math>' +
+      '<iframe src="/other">blocked</iframe><object data="/other">blocked</object><style>blocked</style>' +
+      '<div onmouseover="blocked()"><p style="color:red">본문 <a href="javascript:void(0)" onclick="blocked()">링크</a></p></div>';
+    const input = { title: 'HTML 검사', body, tags: '' };
+    const expected = '<p>본문 <a>링크</a></p>';
+    assert.equal(draftInputSchema.parse(input).body, expected);
+    assert.equal(postInputSchema.parse(input).body, expected);
+    assert.equal(renderPostHtml(body), expected);
+  });
+
+  it('round-trips editable formula markers and allows a formula-only post', () => {
+    const raw = '<span onclick="blocked()" data-latex="x &lt; 5" data-type="inline-math"></span>';
+    const post = postInputSchema.parse({ title: '수식 풀이', body: raw, tags: '' });
+    assert.equal(post.body, '<span data-type="inline-math" data-latex="x &lt; 5"></span>');
+    assert.equal(post.excerpt, 'x < 5');
+    assert.match(renderPostHtml(post.body), /class="katex"/);
+    assert.match(renderPostHtml(post.body), /<math xmlns="http:\/\/www.w3.org\/1998\/Math\/MathML">/);
+  });
+
+  it('renders inline and display formulas from HTML, preserving currency and code', () => {
+    const body = '<p>값 $x^2$ 또는 \\(y^2\\), 가격 $10 또는 $20</p>' +
+      '<p>$$\\sum_{i=1}^n i$$</p><p>\\[\\sqrt{2}\\]</p>' +
+      '<pre><code>const formula = "$x$";</code></pre><p><code>$y$</code></p>';
+    const rendered = renderPostHtml(body);
+    assert.equal((rendered.match(/class="katex"/g) ?? []).length, 4);
+    assert.equal((rendered.match(/class="katex-display"/g) ?? []).length, 2);
+    assert.match(rendered, /가격 \$10 또는 \$20/);
+    assert.match(rendered, /<pre><code>const formula = "\$x\$";<\/code><\/pre><p><code>\$y\$<\/code><\/p>/);
+    const editable = transformBoardMath(body);
+    assert.equal((editable.match(/data-type="inline-math"/g) ?? []).length, 2);
+    assert.equal((editable.match(/data-type="block-math"/g) ?? []).length, 2);
+  });
+
+  it('blocks HTML attributes, links and external resources from LaTeX commands', () => {
+    const rendered = renderPostHtml(
+      '<p>$\\href{https://outside.invalid}{x}$ $\\includegraphics{https://outside.invalid/a.png}$ $\\htmlClass{external}{x}$</p>',
+    );
+    assert.doesNotMatch(rendered, /<a\b|<img\b|\s(?:href|src)=|class="external"/);
+    assert.equal((rendered.match(/class="katex"/g) ?? []).length, 3);
   });
 });
 

@@ -25,6 +25,7 @@ try {
   assert.ok(post.bodyKey.endsWith(".html"));
   assert.equal((await client.statObject(bucket, post.bodyKey)).metaData["content-type"], "text/html; charset=utf-8");
   assert.equal(post.authorId, 1);
+  assert.equal(post.authorHandle, 'board-owner');
   assert.deepEqual(post.tags, ['graph', 'integration']);
   assert.ok(Number.isFinite(post.createdAt.getTime()));
   pass('Concurrent first publication creates a private bucket, metadata and exact UTF-8 bodies');
@@ -72,6 +73,8 @@ try {
   const edited = await getPost(id);
   assert.ok(edited);
   assert.equal(edited.title, '수정한 제목');
+  assert.equal(edited.authorHandle, post.authorHandle);
+  assert.equal(edited.createdAt.toISOString(), post.createdAt.toISOString());
   assert.equal(edited.body, '<p>수정한 본문</p>');
   assert.deepEqual(edited.tags, ['edited']);
   assert.notEqual(edited.bodyKey, post.bodyKey);

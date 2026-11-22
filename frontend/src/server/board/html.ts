@@ -1,6 +1,7 @@
 import { decodeHTML } from 'entities';
 import sanitizeHtml from 'sanitize-html';
 import { boardImageId } from '../../lib/board-media.ts';
+import { mathMarker } from '../../lib/board-math.ts';
 
 function imageAttributes(attributes: Record<string, string>) {
   const src = attributes.src;
@@ -25,19 +26,40 @@ export function postImageIds(sanitizedHtml: string): string[] {
 }
 
 export function sanitizePostHtml(html: string): string {
+  const mathAttributes: sanitizeHtml.Transformer = (tagName, attributes): sanitizeHtml.Tag => {
+    const formula = mathMarker(tagName, attributes);
+    if (!formula) return { tagName, attribs: {} };
+    return { tagName, attribs: { 'data-type': attributes['data-type'], 'data-latex': formula.latex }, text: '' };
+  };
   return sanitizeHtml(html, {
-    allowedTags: ['p', 'br', 'h2', 'h3', 'strong', 'b', 'em', 'i', 's', 'del', 'u', 'blockquote', 'ul', 'ol', 'li', 'pre', 'code', 'a', 'hr', 'img'],
-    allowedAttributes: { a: ['href'], ol: ['start'], img: ['src', 'alt', 'width', 'height'] },
-    transformTags: { img: (tagName, attributes) => ({ tagName, attribs: imageAttributes(attributes) }) },
-    exclusiveFilter: ({ tag, attribs }) => tag === 'img' && !attribs.src,
+    allowedTags: ['p', 'br', 'h2', 'h3', 'strong', 'b', 'em', 'i', 's', 'del', 'u', 'blockquote', 'ul', 'ol', 'li', 'pre', 'code', 'a', 'hr', 'img', 'span', 'div'],
+    allowedAttributes: {
+      a: ['href'],
+      ol: ['start'],
+      img: ['src', 'alt', 'width', 'height'],
+      span: ['data-type', 'data-latex'],
+      div: ['data-type', 'data-latex'],
+    },
+    transformTags: {
+      img: (tagName, attributes) => ({ tagName, attribs: imageAttributes(attributes) }),
+      span: mathAttributes,
+      div: mathAttributes,
+    },
+    exclusiveFilter: ({ tag, attribs }) => {
+      if ((tag === 'span' || tag === 'div') && !attribs['data-latex']) return 'excludeTag';
+      return tag === 'img' && !attribs.src;
+    },
+    nonTextTags: ['script', 'style', 'textarea', 'option', 'xmp', 'iframe', 'object', 'embed', 'svg', 'math', 'noscript'],
     allowedSchemes: ['http', 'https', 'mailto'],
     allowProtocolRelative: false,
+    nestingLimit: 40,
   });
 }
 
 export function htmlExcerpt(html: string): string {
   const separated = html.replace(/<\/(?:p|h[23]|li|pre|blockquote)>|<(?:br|hr)\s*\/?>/gi, ' ');
-  const text = decodeHTML(sanitizeHtml(separated, { allowedTags: [], allowedAttributes: {} }))
+  const withFormulas = separated.replace(/<(?:span|div) data-type="(?:inline|block)-math" data-latex="([^"]+)">/g, ' $1 ');
+  const text = decodeHTML(sanitizeHtml(withFormulas, { allowedTags: [], allowedAttributes: {} }))
     .replace(/[\u200B-\u200D\uFEFF]/gu, '')
     .replace(/\s+/gu, ' ')
     .trim();
