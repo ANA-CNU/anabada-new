@@ -8,7 +8,7 @@ import { boardQuerySchema } from '@/server/board/validation';
 import { BoardPostCards } from './BoardPostCards';
 import styles from './board.module.css';
 
-export const metadata: Metadata = { title: '블로그 | ANABADA', description: 'ANA 부원들의 전문적인 알고리즘 글을 찾아볼 수 있습니다.' };
+export const metadata: Metadata = { title: '블로그', description: 'ANA 부원들의 전문적인 알고리즘 글을 찾아볼 수 있습니다.' };
 export const dynamic = 'force-dynamic';
 export default async function BoardPage({ searchParams }: { readonly searchParams: Promise<{ readonly page?: string; readonly tag?: string; readonly q?: string }> }) {
   const query = boardQuerySchema.parse(await searchParams);

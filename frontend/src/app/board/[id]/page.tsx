@@ -10,7 +10,7 @@ import { PostContent } from '../PostContent';
 import { DeleteForm } from '../DeleteForm';
 import styles from '../board.module.css';
 
-export const metadata: Metadata = { title: '글 읽기 | ANABADA' };
+export const metadata: Metadata = { title: '글 읽기' };
 const dateFormat = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 export default async function PostPage({ params }: { readonly params: Promise<{ readonly id: string }> }) {
   const parsed = postIdSchema.safeParse((await params).id);

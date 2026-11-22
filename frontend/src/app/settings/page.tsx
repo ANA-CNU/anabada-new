@@ -7,7 +7,7 @@ import { getProfile } from "@/server/auth/profile";
 import { ProfileForm } from "./ProfileForm";
 import styles from "./settings.module.css";
 
-export const metadata: Metadata = { title: "설정 | ANABADA" };
+export const metadata: Metadata = { title: "설정" };
 
 export default async function SettingsPage() {
   const session = await requireSession();

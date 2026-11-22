@@ -4,7 +4,7 @@ import UserProfile from "@/home/components/UserProfile";
 import { loadProfile } from "@/home/server-data";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "사용자 프로필 | ANABADA" };
+export const metadata = { title: "사용자 프로필" };
 
 export default async function UserPage({ params }: { readonly params: Promise<{ id: string }> }) {
   const { id } = await params;

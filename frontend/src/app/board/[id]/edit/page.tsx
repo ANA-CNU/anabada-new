@@ -10,7 +10,7 @@ import { savePost } from '../../actions';
 import { PostForm } from '../../PostForm';
 import styles from '../../board.module.css';
 
-export const metadata: Metadata = { title: '글 수정 | ANABADA' };
+export const metadata: Metadata = { title: '글 수정' };
 export default async function EditPostPage({ params }: { readonly params: Promise<{ readonly id: string }> }) {
   const session = await requireSession();
   const parsed = postIdSchema.safeParse((await params).id);

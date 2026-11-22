@@ -11,7 +11,7 @@ import { publishPost } from '../actions';
 import { PostForm } from '../PostForm';
 import styles from '../board.module.css';
 
-export const metadata: Metadata = { title: '글 쓰기 | ANABADA' };
+export const metadata: Metadata = { title: '글 쓰기' };
 
 export default async function NewPostPage({ searchParams }: {
   readonly searchParams: Promise<{ readonly draft?: string; readonly saved?: string }>;

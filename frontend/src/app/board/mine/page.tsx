@@ -8,7 +8,7 @@ import { boardQuerySchema } from '@/server/board/validation';
 import { DeleteForm } from '../DeleteForm';
 import styles from '../board.module.css';
 
-export const metadata: Metadata = { title: '내 글 | ANABADA' };
+export const metadata: Metadata = { title: '내 글' };
 const dateFormat = new Intl.DateTimeFormat('ko-KR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Seoul' });
 
 export default async function MyPostsPage({ searchParams }: {
