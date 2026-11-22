@@ -4,12 +4,12 @@ import { cn } from "@/lib/utils";
 
 const repository = "https://github.com/ANA-CNU/anabada-new";
 
-const contributors: readonly { readonly name: string; readonly github?: string }[] = [
-  { name: "황현석", github: "https://github.com/hy3ons" },
-  { name: "최민우", github: "https://github.com/Sunkist18" },
-  { name: "안우진", github: "https://github.com/awj1052" },
-  { name: "이준휘" },
-];
+const contributors = [
+  { name: "황현석", entryYear: 22, github: "https://github.com/hy3ons" },
+  { name: "최민우", entryYear: 18, github: "https://github.com/Sunkist18" },
+  { name: "안우진", entryYear: 21, github: "https://github.com/awj1052" },
+  { name: "이준휘", entryYear: 23, github: "https://github.com/JunhwiLee" },
+] as const;
 
 const features = [
   { label: "실시간 기여도 추적", dot: "bg-blue-400" },
@@ -65,18 +65,14 @@ export default function Footer({ className }: { readonly className?: string }) {
               <Users className="size-5" aria-hidden="true" />제작자
             </h2>
             <ul aria-label="제작자 목록" className={footerList}>
-              {contributors.map(({ name, github }) => {
-                const identity = <><Github className="size-4 shrink-0" aria-hidden="true" />{name}</>;
-                return (
-                  <li key={name}>
-                    {github ? (
-                      <a href={github} target="_blank" rel="noopener noreferrer" className={cn(footerLink, footerListRow)}>
-                        {identity}
-                      </a>
-                    ) : <span className={cn("inline-flex", footerListRow)}>{identity}</span>}
-                  </li>
-                );
-              })}
+              {contributors.map(({ name, entryYear, github }) => (
+                <li key={name} className="grid grid-cols-[max-content_1fr] items-center gap-x-3">
+                  <a href={github} target="_blank" rel="noopener noreferrer" className={cn(footerLink, footerListRow)}>
+                    <Github className="size-4 shrink-0" aria-hidden="true" />{name}
+                  </a>
+                  <span className="text-xs text-white/60">컴퓨터융합학부 {entryYear}학번</span>
+                </li>
+              ))}
             </ul>
           </div>
         </div>

@@ -351,8 +351,17 @@ async function checkFooter() {
   const contributors = footer.getByRole("list", { name: "제작자 목록", exact: true });
   const contributorItems = contributors.getByRole("listitem");
   assert.equal(await contributorItems.count(), 4);
-  for (const item of await contributorItems.all()) {
+  const expectedContributors = [
+    ["황현석", "22", "hy3ons"],
+    ["최민우", "18", "Sunkist18"],
+    ["안우진", "21", "awj1052"],
+    ["이준휘", "23", "JunhwiLee"],
+  ];
+  for (const [index, [name, year, handle]] of expectedContributors.entries()) {
+    const item = contributorItems.nth(index);
     assert.equal(await item.locator("svg.lucide-github").count(), 1);
+    assert.equal(await item.getByRole("link", { name, exact: true }).getAttribute("href"), `https://github.com/${handle}`);
+    await item.getByText(`컴퓨터융합학부 ${year}학번`, { exact: true }).waitFor();
   }
   assert.equal(await footer.getByRole("link", { name: "ANA 동아리", exact: true }).getAttribute("href"), "https://anacnu.kr");
   assert.equal(await footer.getByRole("link", { name: "참여 안내", exact: true }).getAttribute("href"), "/enter");
