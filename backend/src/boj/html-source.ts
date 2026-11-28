@@ -230,12 +230,12 @@ export async function parseBojStatus(html: string, expectedHandle: string) {
       !result
     )
       throw new BojHtmlError("invalid_status_row");
-    // Hidden rows still occupy a submission ID in BOJ's pagination.
+    // BOJ can leave a problem link visible on hidden rows that still occupy a submission ID.
     if (
       hidden &&
-      [userCell, problemCell].every(
-        (cell) => cell?.text.trim() === "" && cell.hrefs.length === 0,
-      ) &&
+      userCell?.text.trim() === "" &&
+      userCell.hrefs.length === 0 &&
+      problemCell !== undefined &&
       result.resultClasses.size === 1 &&
       result.resultClasses.has("result-text") &&
       result.text.replaceAll("&nbsp;", "").trim() === ""

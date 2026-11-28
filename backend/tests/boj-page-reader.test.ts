@@ -35,8 +35,8 @@ function submission(id: string, result = "result-ac", handle = "alpha") {
     <td>BOJ</td><td><a data-timestamp="1777205471" title="표시 시각">제출 시각</a></td></tr>`;
 }
 
-function hiddenSubmission(id: string) {
-  return `<tr id="solution-${id}" data-can-view=""><td>${id}</td><td></td><td></td>
+function hiddenSubmission(id: string, problemLink = "") {
+  return `<tr id="solution-${id}" data-can-view=""><td>${id}</td><td></td><td>${problemLink}</td>
     <td class="result"><span class="result-text "><a href="/help/rte">&nbsp;</a></span></td>
     <td>BOJ</td><td><a data-timestamp="1777205471">제출 시각</a></td></tr>`;
 }
@@ -152,7 +152,10 @@ test("passes hidden rows through pagination and settles only visible accepted su
             top === null
               ? status(
                   handle,
-                  [hiddenSubmission("110"), hiddenSubmission("109")],
+                  [
+                    hiddenSubmission("110", '<a href="/problem/1000">1000</a>'),
+                    hiddenSubmission("109"),
+                  ],
                   "108",
                 )
               : status(handle, [
