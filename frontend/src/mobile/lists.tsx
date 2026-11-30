@@ -4,8 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { SquircleSurface } from "@/components/ui/squircle";
 import { ProfileAvatar } from "@/home/components/ProfileAvatar";
-import { formatRelativeTime } from "@/home/components/activity/types";
-import type { MobileRankingEntry, MobileSolve } from "./data";
+import type { MobileRankingEntry } from "./data";
 import styles from "./mobile.module.css";
 
 export const mobileNumber = new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 2 });
@@ -78,35 +77,5 @@ export function RankList({ entries, full = false }: {
         );
       })}
     </ol>
-  </MobileCard>;
-}
-
-export function SolveList({ entries, capturedAt }: {
-  readonly entries: readonly MobileSolve[] | null;
-  readonly capturedAt: number;
-}) {
-  if (!entries?.length) {
-    return <MobileCard><p className={styles.empty}>{entries ? "최근 풀이가 없어요." : "최근 풀이를 불러오지 못했어요."}</p></MobileCard>;
-  }
-
-  return <MobileCard>
-    <ul className={styles.rows}>
-      {entries.map((entry, index) => {
-        const title = entry.problem_name?.trim();
-        return <li key={`${entry.jungol_name}-${entry.problem}-${entry.submitted_at}-${index}`}>
-          <a href={`https://www.acmicpc.net/problem/${entry.problem}`} className={styles.solveRow}>
-            <span className={styles.solveCopy}>
-              <strong>{title || `백준 ${entry.problem}번`}</strong>
-              <span className={styles.solveMeta}>
-                <span className={styles.solveAuthor}>{entry.display_name}</span>
-                {title && <span>#{entry.problem}</span>}
-                <time dateTime={entry.submitted_at}>{formatRelativeTime(entry.submitted_at, capturedAt)}</time>
-              </span>
-            </span>
-            <ChevronRight size={16} aria-hidden="true" />
-          </a>
-        </li>;
-      })}
-    </ul>
   </MobileCard>;
 }

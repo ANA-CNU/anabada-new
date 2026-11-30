@@ -20,13 +20,15 @@ export const createActivityRoutes = (service: RecentSolvedService) =>
         { status: 400 },
       );
     const { page, limit } = parsed.data;
-    const data = await service.recentlySolved(limit, (page - 1) * limit);
+    const rows = await service.recentlySolved(limit + 1, (page - 1) * limit);
+    const data = rows.slice(0, limit);
     return {
       success: true,
       data,
       message: `최근 해결된 문제 페이지 ${page} 조회 성공`,
       summary: {
         count: data.length,
+        has_more: rows.length > limit,
         description: "중복 제거된 최근 해결된 문제 목록",
         order: "해결 시간 기준 내림차순",
       },

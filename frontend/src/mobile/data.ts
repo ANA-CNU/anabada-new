@@ -21,16 +21,31 @@ export async function loadMobileMonthlyDraw() {
   return parseMonthlyDrawResponse(await backendJson<unknown>("/api/ranking/selected-month-board"));
 }
 
+export async function loadRecentSolves(page: number, limit: number) {
+  const response = await backendJson<unknown>(`/api/statistics/recently-solved?page=${page}&limit=${limit}`);
+  const { data, summary } = recentProblemResponse.parse(response);
+  return { entries: data, hasMore: summary?.has_more ?? data.length === limit };
+}
+
+function latestByMember(entries: readonly MobileSolve[], limit: number) {
+  const seen = new Set<string>();
+  return entries.filter((entry) => {
+    if (seen.size >= limit || seen.has(entry.jungol_name)) return false;
+    seen.add(entry.jungol_name);
+    return true;
+  });
+}
+
 export async function loadMobileHome() {
   const [ranking, solves, total] = await Promise.allSettled([
     loadMobileRanking(),
-    backendJson<unknown>("/api/statistics/recently-solved").then((body) => recentProblemResponse.parse(body).data),
+    loadRecentSolves(1, 100),
     backendJson<unknown>("/api/statistics/total-problems").then((body) => totalResponse.parse(body).data.total_problems),
   ]);
 
   return {
     ranking: ranking.status === "fulfilled" ? ranking.value.slice(0, 3) : null,
-    solves: solves.status === "fulfilled" ? solves.value.slice(0, 5) : null,
+    solves: solves.status === "fulfilled" ? latestByMember(solves.value.entries, 8) : null,
     total: total.status === "fulfilled" ? total.value : null,
     capturedAt: Date.now(),
   };

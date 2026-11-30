@@ -9,7 +9,7 @@ const config: NextConfig = {
   async rewrites() {
     const phone = [{ type: "header" as const, key: "x-bada-phone", value: "1" }];
     const pages = [
-      "/", "/enter", "/ranking", "/login", "/settings", "/privacy", "/terms",
+      "/", "/enter", "/ranking", "/activity", "/login", "/settings", "/privacy", "/terms",
       "/contest", "/contest/2025", "/contest/2026", "/board", "/board/new", "/board/mine",
     ];
     const post = "/board/:id([0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12})";

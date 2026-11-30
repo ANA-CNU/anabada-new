@@ -17,8 +17,9 @@ export const recentScoreResponse = z.object({
 export const recentProblemResponse = z.object({
   success: z.literal(true), data: z.array(z.object({
     display_name: z.string(), jungol_name: z.string(), korean_name: z.string().nullable(),
-    problem: z.number(), problem_name: z.string().nullable(), submitted_at: z.string(),
+    problem: z.number(), problem_name: z.string().nullable(), problem_tier: z.number().int().nullish(), submitted_at: z.string(),
   })),
+  summary: z.object({ has_more: z.boolean().optional() }).optional(),
 });
 export const monthlyResponse = z.object({
   success: z.literal(true), data: z.array(identity.extend({ solved: z.number(), total_solved: z.number() })),

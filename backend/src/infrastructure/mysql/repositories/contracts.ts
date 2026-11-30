@@ -82,6 +82,7 @@ export const recentSolvedDtoSchema = z.object({
   korean_name: z.string().nullable(),
   problem: z.number().int().nonnegative(),
   problem_name: z.string().nullable(),
+  problem_tier: z.number().int(),
   submitted_at: utcDate,
 });
 export type RecentSolvedDto = Readonly<z.output<typeof recentSolvedDtoSchema>>;

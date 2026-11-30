@@ -263,10 +263,10 @@
 .textAction:active { opacity: .72; }
 .card { position: relative; background: var(--mobile-card); border: 1px solid var(--mobile-line); }
 .rows > li + li { border-block-start: 1px solid var(--mobile-line); }
-.rankRow, .solveRow { align-items: center; }
-.shell :is(.rankRow, .solveRow, .account):active { background: var(--mobile-press); }
+.shell :is(.rankRow, .account):active { background: var(--mobile-press); }
 .rankRow {
   display: grid;
+  align-items: center;
   grid-template-columns: 28px 28px minmax(0, 1fr) auto;
   column-gap: 8px;
   min-block-size: 68px;
@@ -304,16 +304,6 @@
 .rankDelta { display: inline-flex; flex: none; align-items: center; gap: 3px; color: var(--mobile-negative); font-size: .6875rem; font-weight: 700; }
 .rankDelta[data-up="true"] { color: var(--mobile-positive); }
 .rankDelta[data-up="false"] svg { transform: rotate(180deg); }
-.solveRow { display: flex; gap: 12px; padding: 15px 16px; }
-.solveRow > svg { flex: none; color: var(--mobile-muted); }
-.solveCopy { display: grid; flex: 1; min-inline-size: 0; gap: 6px; }
-.solveCopy > strong { font-size: var(--mobile-body-size); line-height: 1.45; font-weight: 620; }
-.solveMeta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; color: var(--mobile-muted); font-size: .75rem; line-height: 1.5; }
-.solveMeta > :is(time, span) { min-inline-size: 0; }
-.solveMeta time { margin-inline-start: auto; white-space: nowrap; }
-.solveMeta > span:not(.solveAuthor) { white-space: nowrap; }
-.solveAuthor { max-inline-size: 100%; }
-.solveRow:is(:hover, :focus-visible) strong { text-decoration: underline; text-underline-offset: 3px; }
 .empty { padding: 24px 16px; color: var(--mobile-muted); font-size: .875rem; line-height: 1.6; }
 .homeFooter { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; margin-block-start: 12px; }
 .pageHeading { display: grid; gap: 8px; padding-block: 12px 24px; }

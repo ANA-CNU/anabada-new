@@ -46,7 +46,7 @@ export class ActivityRepository {
   ): Promise<readonly RecentSolvedDto[]> {
     return this.database.select(
       operations.recent,
-      `SELECT u.${this.handleColumn} AS display_name, u.${this.handleColumn} AS jungol_name, u.korean_name, p.problem, p.problem_name, p.submitted_at FROM problem p JOIN user u ON p.user_id = u.id WHERE p.repeatation = 0 AND p.verdict = 'accepted' ORDER BY p.submitted_at DESC LIMIT ? OFFSET ?`,
+      `SELECT u.${this.handleColumn} AS display_name, u.${this.handleColumn} AS jungol_name, u.korean_name, p.problem, p.problem_name, p.problem_tier, p.submitted_at FROM problem p JOIN user u ON p.user_id = u.id WHERE p.repeatation = 0 AND p.verdict = 'accepted' ORDER BY p.submitted_at DESC, p.id DESC LIMIT ? OFFSET ?`,
       [limit, offset],
       recentSolvedDtoSchema,
     );

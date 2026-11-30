@@ -2,7 +2,8 @@ import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { SquircleSurface } from "@/components/ui/squircle";
 import { loadMobileHome } from "@/mobile/data";
-import { mobileNumber, RankList, SectionHeading, SolveList } from "@/mobile/lists";
+import { mobileNumber, RankList, SectionHeading } from "@/mobile/lists";
+import { SolveCards } from "@/mobile/solve-cards";
 import styles from "@/mobile/mobile.module.css";
 
 export default async function MobileHomePage() {
@@ -31,8 +32,8 @@ export default async function MobileHomePage() {
       <RankList entries={ranking} />
     </section>
     <section className={styles.section} aria-labelledby="mobile-home-solves">
-      <SectionHeading id="mobile-home-solves" title="최근 풀이" />
-      <SolveList entries={solves} capturedAt={capturedAt} />
+      <SectionHeading id="mobile-home-solves" title="최근 풀이" action={{ href: "/activity", label: "최근 푼 문제 전체 보기" }} />
+      <SolveCards entries={solves} capturedAt={capturedAt} />
     </section>
     <div className={styles.homeFooter}>
       <Link href="/privacy" className={styles.textAction}>개인정보처리방침</Link>
