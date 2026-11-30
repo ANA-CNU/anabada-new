@@ -2,7 +2,7 @@ import { createHmac } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import assert from "node:assert/strict";
 import { join } from "node:path";
-import { chromium } from "playwright";
+import { chromium, devices } from "playwright";
 import { measureIconAlignment, measureIconPair } from "./icon-alignment.mjs";
 
 const baseUrl = process.env.SMOKE_BASE_URL ?? "http://localhost";
@@ -1144,6 +1144,86 @@ try {
   await capturePage(mobilePage, "mobile-admin-bias");
   await selectMobileAdminSection("이벤트 추가", "이벤트 추가");
   await capturePage(mobilePage, "mobile-admin-event-add");
+
+  const phoneContext = await browser.newContext({ ...devices["iPhone 14"], deviceScaleFactor: 1 });
+  try {
+    const phone = await phoneContext.newPage();
+    observePage(phone);
+    const mobileShell = phone.locator("[data-mobile-experience]");
+    const tabs = mobileShell.getByRole("navigation", { name: "주요 메뉴" });
+    const homeResponse = await phone.goto(`${baseUrl}/`);
+    assert.match(homeResponse.headers()["cache-control"], /no-store/);
+    await phone.getByRole("heading", { name: "ANABADA.", exact: true }).waitFor();
+    assert.equal(await phone.locator(".public-shell").count(), 0);
+    assert.equal(await tabs.getByRole("link", { name: "홈" }).getAttribute("aria-current"), "page");
+
+    const indicator = tabs.locator("[data-mobile-tab-indicator]");
+    await indicator.evaluate((node) => {
+      node.addEventListener("transitionrun", (event) => {
+        if (event.propertyName === "transform") node.setAttribute("data-slide-observed", "");
+      });
+    });
+    await tabs.getByRole("link", { name: "랭킹" }).click();
+    await phone.waitForURL(`${baseUrl}/ranking`);
+    await phone.getByRole("heading", { name: "월간 랭킹" }).waitFor();
+    await tabs.locator("[data-mobile-tab-indicator][data-slide-observed]").waitFor();
+    await phone.goBack();
+    await phone.getByRole("heading", { name: "ANABADA.", exact: true }).waitFor();
+
+    await tabs.getByRole("link", { name: "대회" }).click();
+    await phone.waitForURL(`${baseUrl}/contest`);
+    await phone.getByRole("heading", { name: "ANAGETDON" }).waitFor();
+
+    await tabs.getByRole("link", { name: "블로그" }).click();
+    await phone.waitForURL(`${baseUrl}/board`);
+    await phone.getByRole("searchbox", { name: "제목 검색" }).fill("알고리즘");
+    await phone.getByRole("button", { name: "검색", exact: true }).click();
+    await phone.waitForURL((url) => url.pathname === "/board" && url.searchParams.get("q") === "알고리즘");
+    await phone.getByRole("heading", { name: "검색 결과" }).waitFor();
+    assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth), 390);
+    await capturePage(phone, "phone-public-board-search");
+
+    await phone.getByRole("link", { name: "로그인하고 글 쓰기" }).click();
+    await phone.waitForURL(`${baseUrl}/login`);
+    assert.equal(await mobileShell.getByRole("link", { name: "solved.ac로 로그인" }).getAttribute("href"), "/auth/solved-ac");
+    await phone.goto(`${baseUrl}/login?error=cancelled`);
+    await mobileShell.getByRole("alert").getByText("로그인을 취소했습니다.").waitFor();
+
+    for (const path of ["/settings", "/board/new", "/board/mine"]) {
+      await phone.goto(baseUrl + path);
+      await phone.waitForURL(`${baseUrl}/login`);
+      await mobileShell.getByRole("heading", { name: "로그인", exact: true }).waitFor();
+    }
+
+    await tabs.getByRole("link", { name: "대회" }).click();
+    await mobileShell.getByRole("link", { name: "2026 대회 기록" }).click();
+    await phone.waitForURL(`${baseUrl}/contest/2026`);
+    await mobileShell.getByRole("heading", { name: "출제 문제" }).waitFor();
+    await mobileShell.getByRole("link", { name: "2025 SW-IT Contest" }).click();
+    await phone.waitForURL(`${baseUrl}/contest/2025`);
+    await mobileShell.getByRole("heading", { name: "대회 일정" }).waitFor();
+
+    await tabs.getByRole("link", { name: "홈" }).click();
+    await mobileShell.getByRole("link", { name: "이용약관" }).click();
+    await phone.waitForURL(`${baseUrl}/terms`);
+    await mobileShell.getByRole("heading", { name: "이용약관", exact: true }).waitFor();
+
+    await authenticate(phoneContext);
+    await phone.goto(`${baseUrl}/board/new`);
+    await mobileShell.getByRole("heading", { name: "글 쓰기" }).waitFor();
+    await mobileShell.getByRole("link", { name: "내 글", exact: true }).click();
+    await phone.waitForURL(`${baseUrl}/board/mine`);
+    await mobileShell.getByRole("heading", { name: "내 글" }).waitFor();
+    await mobileShell.getByRole("link", { name: "내 계정" }).click();
+    await phone.waitForURL(`${baseUrl}/settings`);
+    await mobileShell.getByRole("heading", { name: "프로필 편집" }).waitFor();
+    await mobileShell.getByRole("link", { name: "내 공개 프로필" }).click();
+    await phone.waitForURL(`${baseUrl}/user/1`);
+    await mobileShell.getByRole("link", { name: "solved.ac 프로필" }).waitFor();
+
+  } finally {
+    await phoneContext.close();
+  }
 
   const misalignedIcons = iconAlignment.filter(({ offset }) => Math.abs(offset) > 0.5);
   assert.equal(misalignedIcons.length, 0, JSON.stringify(misalignedIcons.slice(0, 12), null, 2));

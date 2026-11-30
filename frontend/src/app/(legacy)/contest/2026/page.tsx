@@ -4,6 +4,7 @@ import { ContestEventPrint } from "@/contest/ContestEventPrint";
 import { ContestLinkContent } from "@/contest/ContestLinkContent";
 import { SwItPhotoGallery } from "@/contest/SwItPhotoGallery";
 import { swIt2026Edition } from "@/contest/contest-archive";
+import { swIt2026Problems } from "@/contest/contest-showcase";
 import styles from "@/contest/contest-archive.module.css";
 import detail from "./page.module.css";
 
@@ -11,23 +12,6 @@ export const metadata = {
   title: "2026 SW-IT Contest",
   description: "2026 SW-IT Contest의 14개 문제와 공식 에디토리얼을 확인하세요.",
 };
-
-const problems = [
-  ["A", "스위트팝콘", "Easy"],
-  ["B", "색각 보정", "Easy"],
-  ["C", "조각난 사진", "Medium"],
-  ["D", "돌탑 쌓기", "Medium"],
-  ["E", "바보외판원", "Medium"],
-  ["F", "암호화 통신", "Medium"],
-  ["G", "스위트콘 찾기", "Medium"],
-  ["H", "중심격자점", "Medium"],
-  ["I", "제곱수의 합", "Hard"],
-  ["J", "소수 클러스터", "Hard"],
-  ["K", "해저 탐사", "Hard"],
-  ["L", "물류회사", "Hard"],
-  ["M", "순환소수", "Challenge"],
-  ["N", "마법의 옥수수", "Challenge"],
-] as const;
 
 export default function Contest2026Route() {
   return (
@@ -53,7 +37,7 @@ export default function Contest2026Route() {
           <h2 id="problem-list-title">2026 출제 문제</h2>
           <p>공식 에디토리얼에 수록된 문제와 출제진이 의도한 난이도입니다.</p>
           <ol className={detail.problemList}>
-            {problems.map(([id, title, difficulty]) => <li key={id}><span>{id}</span><strong>{title}</strong><small>{difficulty}</small></li>)}
+            {swIt2026Problems.map(([id, title, difficulty]) => <li key={id}><span>{id}</span><strong>{title}</strong><small>{difficulty}</small></li>)}
           </ol>
         </section>
         <div className={styles.archiveFooter}>

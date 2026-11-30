@@ -1,0 +1,73 @@
+.page { min-inline-size: 0; }
+.section { margin-block-start: 24px; }
+.sectionHeading { display: grid; gap: 6px; margin-block-end: 20px; }
+.sectionHeading h2 { font-size: 1.25rem; line-height: 1.3; font-weight: 680; letter-spacing: -.035em; }
+.sectionHeading p { color: var(--mobile-muted); font-size: .8125rem; line-height: 1.55; }
+
+.loginCard { display: grid; gap: 24px; padding: 24px 20px 20px; background: var(--mobile-card); }
+.loginCard h2 { font-size: 1.5rem; line-height: 1.35; font-weight: 680; letter-spacing: -.04em; }
+.loginCard .providerName { font-size: 2rem; letter-spacing: -.055em; }
+.requirement { color: var(--mobile-muted); font-size: .875rem; line-height: 1.75; text-wrap: pretty; }
+.solvedAction, .primaryLink { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-block-size: 52px; padding: 12px 16px; font-size: .9375rem; font-weight: 700; }
+.solvedAction { background: var(--mobile-positive); color: var(--mobile-cover-ink); }
+.solvedAction:focus-visible { outline-color: var(--mobile-cover-ink); }
+.solvedAction:active { opacity: .84; }
+.primaryLink { padding-inline: 0; }
+.helpLinks { display: grid; margin-block-start: 20px; }
+.helpLinks a, .accountLinks a { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-block-size: 52px; font-size: .875rem; font-weight: 550; }
+.helpLinks a + a, .accountLinks a + a { border-block-start: 1px solid var(--mobile-line); }
+.helpLinks svg, .accountLinks svg { flex: none; color: var(--mobile-muted); }
+.helpLinks a:active, .accountLinks a:active { background: var(--mobile-press); }
+.notice { margin-block-end: 16px; padding: 16px; color: var(--mobile-negative); background: var(--mobile-card); font-size: .875rem; line-height: 1.65; }
+
+.identityCard, .profileCard { background: var(--mobile-card); padding: 20px; }
+.identity { display: flex; align-items: center; gap: 14px; min-inline-size: 0; }
+.identity > div { min-inline-size: 0; }
+.identity h2 { font-size: 1.25rem; font-weight: 680; line-height: 1.35; letter-spacing: -.035em; }
+.identity h1 { font-size: 1.5rem; font-weight: 700; line-height: 1.3; letter-spacing: -.045em; }
+.identity p { margin-block-start: 4px; color: var(--mobile-muted); font-size: .8125rem; line-height: 1.5; }
+.accountLinks { margin-block-start: 20px; padding-block-start: 4px; border-block-start: 1px solid var(--mobile-line); }
+.accountLinks a:last-child { margin-block-end: -8px; }
+.logoutForm { margin-block-start: 24px; border-block-start: 1px solid var(--mobile-line); padding-block-start: 8px; }
+.logoutForm button { display: flex; align-items: center; gap: 10px; min-block-size: 48px; padding-inline: 4px; font-size: .875rem; font-weight: 550; color: var(--mobile-negative); cursor: pointer; }
+.logoutForm button:active { opacity: .7; }
+
+.profileCard { margin-block-start: 8px; }
+.tier { display: block; margin-block-start: 6px; color: var(--mobile-positive); font-size: .75rem; font-weight: 600; }
+.stats, .monthStats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.stats { margin-block: 24px 20px; }
+.stats > div + div, .monthStats > div + div { border-inline-start: 1px solid var(--mobile-line); padding-inline-start: 20px; }
+.stats dt, .monthStats dt { color: var(--mobile-muted); font-size: .8125rem; font-weight: 500; }
+.stats dd, .monthStats dd { margin-block-start: 6px; font-size: 1.75rem; line-height: 1.15; font-weight: 650; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.monthStats { padding: 20px; }
+.profileLink { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-block-size: 48px; margin-block-end: -8px; padding-block-start: 8px; border-block-start: 1px solid var(--mobile-line); font-size: .875rem; font-weight: 550; }
+.profileLink svg, .problemRow > svg { flex: none; color: var(--mobile-muted); }
+.profileLink:active, .problemRow:active { opacity: .7; }
+.problemRow { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-block-size: 68px; padding: 14px 16px; }
+.problemCopy { display: grid; gap: 4px; min-inline-size: 0; }
+.problemCopy strong { font-size: .9375rem; font-weight: 600; line-height: 1.45; letter-spacing: -.02em; }
+.problemCopy small { color: var(--mobile-muted); font-size: .75rem; font-variant-numeric: tabular-nums; }
+.history + .history { border-block-start: 1px solid var(--mobile-line); }
+.history summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-block-size: 56px; padding: 14px 16px; cursor: pointer; list-style: none; font-size: .875rem; font-weight: 550; }
+.history summary::-webkit-details-marker { display: none; }
+.history summary svg { flex: none; color: var(--mobile-muted); }
+.history[open] summary svg { transform: rotate(180deg); }
+.history summary:focus-visible { outline: 2px solid var(--mobile-accent); outline-offset: -3px; }
+.historyRow { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 12px 16px; font-size: .8125rem; line-height: 1.6; }
+.historyRow > :first-child { color: var(--mobile-muted); min-inline-size: 0; }
+.historyRow strong { flex: none; font-size: .875rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.policy { margin-block-start: 8px; font-size: .9375rem; line-height: 1.8; overflow-wrap: anywhere; }
+.policy h1 { margin-block-end: 28px; font-size: 2rem; font-weight: 680; line-height: 1.25; letter-spacing: -.055em; text-wrap: balance; }
+.policy section { padding-block: 24px; color: var(--mobile-muted); border-block-start: 1px solid var(--mobile-line); }
+.policy h2 { margin-block-end: 12px; color: var(--mobile-text); font-size: 1rem; font-weight: 650; line-height: 1.5; letter-spacing: -.025em; }
+.policy :is(p, ul) + :is(p, ul, div) { margin-block-start: 12px; }
+.policy ul { list-style: disc; padding-inline-start: 20px; }
+.policy li + li { margin-block-start: 6px; }
+.policy a { color: var(--mobile-text); text-decoration: underline; text-underline-offset: 4px; }
+
+@media (hover: hover) and (pointer: fine) {
+  .helpLinks a:hover, .accountLinks a:hover, .history summary:hover { background: var(--mobile-press); }
+  .profileLink:hover, .problemRow:hover { opacity: .8; }
+  .solvedAction:hover { opacity: .9; }
+}

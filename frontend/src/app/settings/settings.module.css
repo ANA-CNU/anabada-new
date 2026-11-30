@@ -14,3 +14,13 @@
 .actions button { cursor: pointer; }
 .actions button:disabled { cursor: wait; opacity: .65; }
 .actions p { margin: 0; }
+
+.mobileSettings .form { gap: 20px; }
+.mobileSettings .field { gap: 8px; }
+.mobileSettings .field label { font-size: .8125rem; font-weight: 600; color: var(--mobile-muted); }
+.mobileSettings .field input { min-height: 52px; padding: 12px 14px; font-size: 1rem; border-color: var(--mobile-line); background: var(--mobile-card); border-radius: var(--squircle-radius-compact); corner-shape: squircle; } /* squircle-exception: shared profile input uses the compact token on mobile */
+.mobileSettings .field input:focus-visible { border-color: var(--mobile-accent); }
+.mobileSettings .field .error { font-size: .8125rem; line-height: 1.5; }
+.mobileSettings .actions { gap: 12px; margin-top: 4px; }
+.mobileSettings .actions > button { width: 100%; min-height: 52px; justify-content: center; font-size: .9375rem; }
+.mobileSettings .actions p { font-size: .8125rem; line-height: 1.6; }

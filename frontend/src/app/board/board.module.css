@@ -1,4 +1,4 @@
-.page {
+.page, .mobileWorkspace {
   --board-s1: .25rem;
   --board-s2: .5rem;
   --board-s3: .75rem;
@@ -8,6 +8,8 @@
   --board-s7: 3rem;
   --board-s8: 4rem;
   --board-danger: #f0a7a4;
+}
+.page {
   width: min(100% - var(--board-s8), 1240px);
   margin-inline: auto;
   padding-block: var(--board-s8) 6rem;
@@ -207,3 +209,46 @@ a.articleAuthor:hover span { text-decoration: underline; text-underline-offset: 
 .mineRow { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: var(--board-s3); padding-block: var(--board-s4); border-bottom: 1px solid var(--line); }
 .mineTitle { display: block; padding-block: var(--board-s2); font-weight: 550; }
 .mineTitle:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.mobileWorkspace .page { width: 100%; padding-block: 0; }
+.mobileWorkspace .back { margin-block-end: 12px; font-size: .8125rem; color: var(--mobile-muted); }
+.mobileWorkspace :is(.editorHeader, .mineHeader) { margin-block-end: 24px; }
+.mobileWorkspace :is(.editorHeader, .mineHeader) h1 { font-size: var(--mobile-title-size); font-weight: 680; line-height: 1.2; letter-spacing: -.045em; }
+.mobileWorkspace .form { gap: 24px; }
+.mobileWorkspace .field { gap: 10px; }
+.mobileWorkspace .field label { font-size: .875rem; font-weight: 650; }
+.mobileWorkspace .field > input { min-height: 52px; border-color: var(--mobile-line); padding: 12px 14px; font-size: 1rem; }
+.mobileWorkspace .field > input:focus { border-color: var(--mobile-muted); }
+.mobileWorkspace .editorBar { gap: 8px; padding: 8px; }
+.mobileWorkspace .editorModes { gap: 4px; }
+.mobileWorkspace .editorTools { width: 100%; gap: 2px; padding-top: 8px; border-top: 1px solid var(--mobile-line); }
+.mobileWorkspace .editorBar button { min-width: 44px; min-height: 44px; font-size: .8125rem; }
+.mobileWorkspace .editorModes button { padding-inline: 12px; }
+.mobileWorkspace .editable { min-height: 280px; padding: 14px; font-size: 1rem; }
+.mobileWorkspace :is(.hint, .editorHint) { font-size: .75rem; line-height: 1.6; }
+.mobileWorkspace .formActions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding-top: 0; }
+.mobileWorkspace .formActions > a { justify-self: start; border: 0; padding-inline: 0; }
+.mobileWorkspace .writeActions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.mobileWorkspace .writeActions .primary,
+.mobileWorkspace .writeActions > .secondary:first-child:nth-last-child(2) { grid-column: 1 / -1; }
+.mobileWorkspace :is(.primary, .secondary, .danger) { min-height: 44px; gap: 8px; padding: 10px 14px; font-size: .875rem; font-weight: 650; }
+.mobileWorkspace .mineRow { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding-block: 18px; }
+.mobileWorkspace .mineTitle { display: flex; align-items: center; min-height: 44px; font-size: 1rem; font-weight: 650; line-height: 1.5; }
+.mobileWorkspace .mineRow time { font-size: .75rem; }
+.mobileWorkspace .mineSection + .mineSection { margin-top: 32px; }
+.mobileWorkspace .mineSection h2 { padding-bottom: 14px; font-size: var(--mobile-heading-size); font-weight: 650; }
+.mobileWorkspace .mineSection h2 span { font-size: .875rem; font-weight: 500; }
+.mobileWorkspace .mineSection > p { margin-block: 20px; font-size: .875rem; }
+.mobileWorkspace .ownerActions { flex-wrap: wrap; gap: 8px; }
+.mobileWorkspace .delete summary { min-height: 44px; padding: 10px 12px; font-size: .8125rem; }
+.mobileWorkspace .delete form { margin-block-start: 8px; padding: 14px; }
+.mobileWorkspace .previewPanel { width: min(100%, 560px); }
+.mobileWorkspace :is(.previewBar, .previewArticle) { padding-inline: 16px; }
+.mobileWorkspace .previewBar { gap: 8px; font-size: .8125rem; }
+.mobileWorkspace .previewArticle h1 { font-size: 1.75rem; }
+.mobileWorkspace .previewArticle .articleCover { display: none; }
+.mobileWorkspace .previewArticle .articleHeader:has(.rowTags:empty) { padding-bottom: 20px; }
+.mobileWorkspace .previewArticle .articleHeader:has(.rowTags:empty) h1 { margin-bottom: 0; }
+.mobileWorkspace .previewArticle .rowTags:empty { display: none; }
+.mobileWorkspace .previewArticle .body { padding-block: 24px; font-size: 1rem; line-height: 1.8; }
+.mobileWorkspace .field :is(.source, .formulaDialog textarea) { font-size: 1rem; }
