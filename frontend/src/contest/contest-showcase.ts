@@ -12,6 +12,7 @@ function contestImage(file: string, width: number, height: number) {
 type Judge = keyof typeof problemOrigins;
 
 export type ProblemPreview = ReturnType<typeof contestImage> & {
+  readonly id: number;
   readonly title: string;
   readonly href: string;
   readonly judge: Judge;
@@ -24,7 +25,7 @@ function problemPreview(
   image: string,
   size: readonly [width: number, height: number] = [1120, 1720],
 ): ProblemPreview {
-  return { ...contestImage(image, ...size), title, href: problemOrigins[judge] + id, judge };
+  return { ...contestImage(image, ...size), id, title, href: problemOrigins[judge] + id, judge };
 }
 
 export const thinkingPreviews = [

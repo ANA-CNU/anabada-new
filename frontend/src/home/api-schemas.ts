@@ -39,3 +39,9 @@ export const ranksSchema = z.array(z.object({ board_id: z.number(), created_at: 
 export const summaryResponse = z.object({ data: z.object({
   start_date: z.string(), end_date: z.string(), total_solved: z.number(), total_score: z.number(),
 }) });
+
+const homeEvent = z.object({
+  event_title: z.string(), startDate: z.string(), endDate: z.string(), problems: z.string().nullable(),
+});
+export const homeEventResponse = z.object({ data: z.array(homeEvent) });
+export type HomeEvent = z.infer<typeof homeEvent>;

@@ -195,22 +195,27 @@
 
 :global([data-mobile-experience]) .archiveBack {
   position: relative;
-  min-block-size: 34px;
+  isolation: isolate;
+  justify-content: center;
   min-inline-size: var(--mobile-touch);
-  padding-inline: 8px;
+  padding-inline: 11px;
   border-radius: 999px; /* squircle-exception: compact back capsule */
-  background: var(--mobile-card);
+  line-height: 1.25;
 }
-:global([data-mobile-experience]) .archiveBack::after {
+:global([data-mobile-experience]) .archiveBack::before {
   position: absolute;
-  inset: -5px 0;
+  z-index: -1;
+  inset: 5px 0;
+  border-radius: inherit; /* squircle-exception: inset back capsule */
+  background: var(--mobile-card);
+  pointer-events: none;
   content: "";
 }
 :global([data-mobile-experience]) .archiveBack:is(:hover, :active) {
-  background: var(--mobile-tint);
   text-decoration: none;
   opacity: 1;
 }
+:global([data-mobile-experience]) .archiveBack:is(:hover, :active)::before { background: var(--mobile-tint); }
 .archiveHeader { display: grid; gap: 8px; padding-block: 8px 24px; }
 .archiveHeader h1 { margin: 0; font-size: var(--mobile-title-size, 2.5rem); font-weight: 680; line-height: 1.2; letter-spacing: -.045em; }
 .archiveHeader p { margin: 0; color: var(--muted); font-size: .875rem; line-height: 1.55; }
@@ -319,9 +324,11 @@
 :global([data-mobile-experience]) .pages a {
   position: relative;
   isolation: isolate;
-  padding-inline: 9px;
+  justify-content: center;
+  padding-inline: 11px;
   border-radius: 999px; /* squircle-exception: page navigation capsule */
   font-size: .75rem;
+  line-height: 1.25;
 }
 :global([data-mobile-experience]) .pages a::before {
   position: absolute;

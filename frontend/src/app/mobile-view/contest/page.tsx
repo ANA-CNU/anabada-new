@@ -16,27 +16,52 @@ const posters = {
   anagetdon: showcasePrints.anagetdonPoster,
 } as const;
 
-function EditionList({ series, roundShortcuts = false }: {
-  readonly series: ContestSeries;
-  readonly roundShortcuts?: boolean;
-}) {
+function ThinkingProblemPoster() {
+  const problem = thinkingPreviews[0];
+
   return (
-    <ul className={roundShortcuts ? styles.rounds : styles.editions} aria-label="회차별 문제">
-      {series.editions.map((edition) => (
-        <li key={edition.label}>
-          {!roundShortcuts && <strong>{edition.label}</strong>}
-          <div className={styles.editionActions}>
-            {edition.links.map(({ href, label, judge }) => (
-              <a key={href} href={href} className={styles.editionLink} aria-label={`${series.name} ${edition.label} ${judge} ${label}`}>
-                <span>{roundShortcuts ? edition.label : label}<ArrowUpRight size={11} aria-hidden="true" /></span>
-              </a>
-            ))}
-            {edition.editorial && <a href={edition.editorial} className={`${styles.editionLink} ${styles.editorialLink}`} aria-label={`${series.name} ${edition.label} 해설 PDF`}>
-              <span>해설<FileText size={11} aria-hidden="true" /></span>
-            </a>}
-          </div>
-        </li>
-      ))}
+    <SquircleSurface asChild radius="control">
+      <a className={styles.thinkingPoster} href={problem.href}>
+        <span className={styles.thinkingPosterMeta}>
+          <span>{problem.judge} {problem.id}</span>
+          <ArrowUpRight size={13} aria-hidden="true" />
+        </span>
+        <strong>{problem.title}</strong>
+        <span className={styles.thinkingPosterArt}>
+          <Image
+            src={problem.src}
+            alt=""
+            width={problem.width}
+            height={problem.height}
+            sizes="(max-width: 560px) 92vw, 550px"
+          />
+        </span>
+      </a>
+    </SquircleSurface>
+  );
+}
+
+function EditionList({ series }: { readonly series: ContestSeries }) {
+  return (
+    <ul className={styles.editions} aria-label="회차별 문제">
+      {series.editions.map((edition) => {
+        const displayLabel = edition.year ?? edition.label;
+        return (
+          <li key={edition.label}>
+            <strong>{displayLabel}</strong>
+            <div className={styles.editionActions}>
+              {edition.links.map(({ href, label, judge }) => (
+                <a key={href} href={href} className={styles.editionLink} aria-label={`${series.name} ${displayLabel} ${judge} ${label}`}>
+                  <span>{label}<ArrowUpRight size={11} aria-hidden="true" /></span>
+                </a>
+              ))}
+              {edition.editorial && <a href={edition.editorial} className={`${styles.editionLink} ${styles.editorialLink}`} aria-label={`${series.name} ${displayLabel} 해설 PDF`}>
+                <span>해설<FileText size={11} aria-hidden="true" /></span>
+              </a>}
+            </div>
+          </li>
+        );
+      })}
     </ul>
   );
 }
@@ -44,32 +69,19 @@ function EditionList({ series, roundShortcuts = false }: {
 function ContestCard({ series }: { readonly series: ContestSeries }) {
   const titleId = `mobile-${series.id}-title`;
   const poster = series.id === "thinking" ? null : posters[series.id];
-  const problem = thinkingPreviews[0];
 
   return (
     <SquircleSurface asChild radius="surface">
       <section
         id={`contest-series-${series.id}`}
-        className={poster ? `${styles.card} ${styles.posterCard}` : styles.card}
+        className={`${styles.card} ${styles.posterCard}`}
         aria-labelledby={titleId}
       >
-        {poster ? <>
-          <ContestPoster {...poster} />
-          <div className={styles.details}>
-            <header><h2 id={titleId}>{series.name}</h2><p>{series.description}</p></header>
-            <EditionList series={series} />
-          </div>
-        </> : <>
-          <header className={styles.thinkingHeader}>
-            <div><h2 id={titleId}>{series.name}</h2><p>{series.description}</p></div>
-            <SquircleSurface asChild radius="compact">
-              <a className={styles.thinkingPreview} href={problem.href} aria-label={`${problem.title} 문제 보기 (${problem.judge})`}>
-                <Image src={problem.src} alt="" width={problem.width} height={problem.height} sizes="72px" />
-              </a>
-            </SquircleSurface>
-          </header>
-          <EditionList series={series} roundShortcuts />
-        </>}
+        {poster ? <ContestPoster {...poster} /> : <ThinkingProblemPoster />}
+        <div className={styles.details}>
+          <header><h2 id={titleId}>{series.name}</h2><p>{series.description}</p></header>
+          <EditionList series={series} />
+        </div>
       </section>
     </SquircleSurface>
   );

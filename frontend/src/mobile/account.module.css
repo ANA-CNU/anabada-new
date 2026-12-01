@@ -63,12 +63,14 @@
 .backLink, .profileLink, .logoutButton {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   min-block-size: var(--mobile-touch);
   min-inline-size: var(--mobile-touch);
   padding: 6px 12px;
   font-size: .8125rem;
   font-weight: 600;
+  line-height: 1.25;
 }
 .backLink { background: var(--mobile-card); color: var(--mobile-accent); }
 .profileLink { background: var(--mobile-tint); }

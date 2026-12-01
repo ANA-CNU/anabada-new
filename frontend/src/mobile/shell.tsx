@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { getSession } from "@/server/auth/session";
+import { MobileFooter } from "./footer";
 import styles from "./mobile.module.css";
 import { MobileTabBar } from "./tab-bar";
 
@@ -22,6 +23,7 @@ export async function MobileShell({ children }: { readonly children: ReactNode }
         </Link>
       </header>
       <main id="mobile-content" className={styles.content} tabIndex={-1}>{children}</main>
+      <MobileFooter />
       <MobileTabBar />
     </div>
   );

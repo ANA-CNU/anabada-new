@@ -1,7 +1,9 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { Suspense } from "react";
 import { SquircleSurface } from "@/components/ui/squircle";
 import { loadMobileHome } from "@/mobile/data";
+import { MobileHomeEvents } from "@/mobile/home-events";
 import { mobileNumber, RankList, SectionHeading } from "@/mobile/lists";
 import { SolveCards } from "@/mobile/solve-cards";
 import styles from "@/mobile/mobile.module.css";
@@ -35,9 +37,8 @@ export default async function MobileHomePage() {
       <SectionHeading id="mobile-home-solves" title="최근 풀이" action={{ href: "/activity", label: "최근 푼 문제 전체 보기" }} />
       <SolveCards entries={solves} capturedAt={capturedAt} />
     </section>
-    <nav className={styles.homeFooter} aria-label="사이트 정책">
-      <Link href="/privacy" className={styles.policyShortcut}>개인정보처리방침</Link>
-      <Link href="/terms" className={styles.policyShortcut}>이용약관</Link>
-    </nav>
+    <Suspense fallback={<p className={`${styles.section} ${styles.empty}`} role="status">이벤트를 불러오는 중이에요.</p>}>
+      <MobileHomeEvents />
+    </Suspense>
   </>;
 }

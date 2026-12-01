@@ -9,6 +9,7 @@ type ProblemLink = {
 
 type ContestEdition = {
   readonly label: string;
+  readonly year?: number;
   readonly links: readonly ProblemLink[];
   readonly editorial?: string;
 };
@@ -48,11 +49,11 @@ export const contestSeries: readonly ContestSeries[] = [
     description: "ANA가 주최한 알고리즘 대회",
     tone: "blue",
     editions: [
-      { label: "제5회", links: [bojProblems("detail/2793")] },
-      { label: "제4회", links: [bojProblems("detail/2327")] },
-      { label: "제3회", links: [bojProblems("detail/2023")] },
-      { label: "제2회", links: [bojProblems("detail/1954")] },
-      { label: "제1회", links: [bojProblems("detail/1756")] },
+      { label: "제5회", year: 2021, links: [bojProblems("detail/2793")] },
+      { label: "제4회", year: 2020, links: [bojProblems("detail/2327")] },
+      { label: "제3회", year: 2019, links: [bojProblems("detail/2023")] },
+      { label: "제2회", year: 2018, links: [bojProblems("detail/1954")] },
+      { label: "제1회", year: 2017, links: [bojProblems("detail/1756")] },
     ],
   },
   {

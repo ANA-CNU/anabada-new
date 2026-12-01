@@ -10,7 +10,7 @@ import EventSection from "@/home/components/EventSection";
 import LastMonthRanking from "@/home/components/LastMonthRanking";
 import { parseMonthlyDrawResponse } from "@/home/components/monthly-draw/data";
 import UnifiedRankList from "@/home/components/UnifiedRankList";
-import { loadDashboard } from "@/home/server-data";
+import { loadDashboard, loadHomeEventList } from "@/home/server-data";
 import StatsSection from "@/home/stats/StatsSection";
 import { backendJson } from "@/server/backend";
 import { listPosts } from "@/server/board/repository";
@@ -20,15 +20,11 @@ import styles from "./home.module.css";
 
 export const dynamic = "force-dynamic";
 
-const eventResponse = z.object({ data: z.array(z.object({
-  event_title: z.string(), startDate: z.string(), endDate: z.string(), problems: z.string().nullable(),
-})) });
-
 async function loadEvents() {
   try {
     const [ongoing, past] = await Promise.all([
-      backendJson("/api/events/ongoing").then((body) => eventResponse.parse(body).data),
-      backendJson("/api/events/past").then((body) => eventResponse.parse(body).data),
+      loadHomeEventList("ongoing"),
+      loadHomeEventList("past"),
     ]);
     return { ongoing, past, capturedAt: Date.now() };
   } catch {

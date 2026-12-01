@@ -3,8 +3,13 @@ import { backendJson } from "@/server/backend";
 import { parseUpdateTime, type UpdateTime } from "./update-time";
 import {
   rankingResponse, recentScoreResponse, recentProblemResponse, monthlyResponse,
-  userResponse, scoreSchema, problemsSchema, ranksSchema, summaryResponse,
+  userResponse, scoreSchema, problemsSchema, ranksSchema, summaryResponse, homeEventResponse,
 } from "./api-schemas";
+
+export async function loadHomeEventList(status: "ongoing" | "past") {
+  const response = await backendJson<unknown>(`/api/events/${status}`);
+  return homeEventResponse.parse(response).data;
+}
 
 export async function loadDashboard() {
   const [ranking, scores, recent, monthly, initialUpdateTime] = await Promise.all([
