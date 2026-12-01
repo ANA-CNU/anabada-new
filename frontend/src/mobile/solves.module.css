@@ -30,8 +30,9 @@
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-rows: auto minmax(60px, 1fr) auto;
-  gap: 12px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: 1fr auto;
+  gap: 12px 10px;
   min-block-size: 168px;
   block-size: 100%;
   overflow: hidden;
@@ -45,101 +46,107 @@
     radial-gradient(ellipse at 98% 12%, color-mix(in srgb, var(--tier-ink) 15%, transparent), transparent 65%),
     linear-gradient(130deg, var(--surface), color-mix(in srgb, var(--tier-ink) 9%, var(--paper)));
 }
-.solveCard:active { opacity: .86; }
+.solveCard::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(ellipse at 75% 36%, color-mix(in srgb, var(--tier-ink) 25%, transparent), transparent 73%);
+  opacity: 0;
+  pointer-events: none;
+  content: "";
+}
+@media (hover: hover) and (pointer: fine) {
+  .solveCard:hover::before { opacity: .7; }
+  .solveCard:hover .cardProblem strong { text-decoration: underline; text-underline-offset: 4px; }
+}
+.solveCard:is(:active, :focus-visible)::before,
+.track[data-card-held] > li:not([inert]) > .solveCard::before { opacity: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .solveCard { transition: transform 140ms ease-out; }
+  .solveCard::before { transition: opacity 160ms ease-out; }
+  .solveCard:active,
+  .track[data-card-held] > li:not([inert]) > .solveCard { transform: scale(.978); }
+
+  .track[data-loop-ready] > li > .solveCard {
+    scale: 1 calc(.92 + .08 * var(--slide-prominence, 0));
+  }
+}
 
 .light {
   position: absolute;
-  z-index: -1;
+  z-index: -2;
   inset: 0 0 0 auto;
-  inline-size: 58%;
+  inline-size: 60%;
   pointer-events: none;
   color: var(--tier-ink);
+  mask-image: linear-gradient(to right, transparent, #000 24%);
 }
-.light > svg {
+.solveCard::after {
   position: absolute;
-  inset: 29% 14% auto auto;
-  inline-size: 48px;
+  z-index: -1;
+  inset: auto 0 0;
   block-size: 48px;
-  opacity: .36;
-  transform: rotate(-10deg);
-}
-[data-tier="unrated"] .light { opacity: .15; }
-[data-tier="bronze"] .light {
-  background: radial-gradient(ellipse at 74% 57%, #e2a77526, transparent 63%);
-}
-[data-tier="silver"] .light {
-  background: linear-gradient(128deg, transparent 30%, #c9d1df1f 45%, #c9d1df06 56%, transparent 70%);
-}
-[data-tier="gold"] .light {
-  background:
-    radial-gradient(ellipse at 68% 46%, #ffdc8436, transparent 65%),
-    conic-gradient(from 7deg at 68% 46%, transparent 10deg, #ffdc842e 22deg, transparent 42deg 100deg, #ffdc8424 113deg, transparent 132deg 175deg, #ffdc841d 189deg, transparent 205deg);
-}
-[data-tier="gold"] .light::after {
-  position: absolute;
-  inset: 23% 9% auto auto;
-  inline-size: 66px;
-  block-size: 66px;
-  border: 1px solid #ffdc8442;
-  border-radius: 50%; /* squircle-exception: circular halo artwork */
+  background: linear-gradient(transparent, color-mix(in srgb, var(--paper) 78%, transparent));
+  pointer-events: none;
   content: "";
 }
-[data-tier="platinum"] .light {
-  background:
-    radial-gradient(ellipse at 75% 54%, #75e5cb39, transparent 65%),
-    linear-gradient(150deg, transparent 30%, #75e5cb24 49%, transparent 62%);
-}
-:is([data-tier="diamond"], [data-tier="ruby"]) .light {
-  background: radial-gradient(ellipse at 68% 70%, var(--flame-glow), transparent 64%);
-}
-:is(.solveCard, .tableTier)[data-tier="diamond"] { --flame-glow: #348dff55; --flame-base: #187aff; }
-:is(.solveCard, .tableTier)[data-tier="ruby"] { --flame-glow: #ff264655; --flame-base: #ff274d; }
-:is([data-tier="diamond"], [data-tier="ruby"]) .light::before,
-:is([data-tier="diamond"], [data-tier="ruby"]) .light::after {
-  position: absolute;
-  inset: auto -12px -24px auto;
-  inline-size: 144px;
-  block-size: 144px;
-  background: linear-gradient(18deg, transparent 2%, var(--flame-base) 28%, var(--tier-ink) 76%);
-  clip-path: path("M 3 144 C 29 130 17 106 36 87 C 49 74 45 60 42 48 C 63 60 60 81 55 93 C 77 76 82 51 73 10 C 105 32 112 59 102 85 C 121 76 125 59 122 47 C 145 66 145 113 127 144 Z");
-  opacity: .46;
-  content: "";
-}
-:is([data-tier="diamond"], [data-tier="ruby"]) .light::after {
-  transform: translate(-23px, -4px) rotate(-24deg) scale(.72);
-  opacity: .27;
-}
-:is([data-tier="diamond"], [data-tier="ruby"]) .light > svg { opacity: .46; }
 
-.cardTop, .cardFooter { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.cardTop > svg { flex: none; color: var(--tier-ink); }
 .cardTier, .tableTier {
   color: var(--tier-ink);
   font-size: .75rem;
   font-weight: 670;
   font-variant-numeric: tabular-nums;
 }
-.cardTier { display: inline-flex; align-items: baseline; gap: 5px; }
+.cardTier { display: inline-flex; align-items: baseline; gap: 5px; font-size: .875rem; }
 .cardTier b, .tableTier b { font-weight: 750; }
-.cardProblem { display: grid; align-content: center; justify-items: start; gap: 3px; min-inline-size: 0; }
-.cardProblem small { color: var(--muted); font-size: .6875rem; font-variant-numeric: tabular-nums; }
+.cardProblem { display: grid; align-content: start; gap: 5px; min-inline-size: 0; }
+.cardNumber {
+  align-self: start;
+  justify-self: end;
+  color: var(--ink);
+  font-size: .6875rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
 .cardProblem strong {
   display: -webkit-box;
-  inline-size: 84%;
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-  font-size: var(--mobile-heading-size);
-  line-height: 1.25;
+  font-size: clamp(1.375rem, 6vw, 1.5rem);
+  line-height: 1.2;
   font-weight: 690;
   letter-spacing: -.035em;
   text-wrap: pretty;
 }
-.solveCard:is(:hover, :focus-visible) .cardProblem strong { text-decoration: underline; text-underline-offset: 4px; }
-.cardFooter { color: var(--muted); font-size: .6875rem; }
-.cardFooter > :last-child { flex: none; color: var(--ink); white-space: nowrap; }
-.cardMember { display: flex; align-items: center; gap: 7px; min-inline-size: 0; color: var(--ink); font-size: .75rem; font-weight: 600; }
+.solveCard:focus-visible .cardProblem strong { text-decoration: underline; text-underline-offset: 4px; }
+.cardFooter {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-inline-size: 0;
+}
+.cardMember {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-inline-size: 0;
+  font-size: .9375rem;
+  font-weight: 650;
+}
 .cardMember > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cardTime {
+  flex: none;
+  color: var(--accent);
+  font-size: .6875rem;
+  font-weight: 550;
+  line-height: 1.4;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
 
 .controls {
   position: relative;
@@ -173,24 +180,65 @@
 :global(.site-content > .desktop-site):has(> .desktopArchive) { inline-size: 100%; }
 .desktopArchive { width: min(calc(100% - 48px), 1040px); margin: 32px auto 64px; }
 .archive { color: var(--ink); }
+.archiveBack {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-block-size: var(--mobile-touch);
+  color: var(--mobile-accent);
+  font-size: .8125rem;
+  font-weight: 600;
+}
+.archiveBack svg { flex: none; }
+.archiveBack:hover { text-decoration: underline; text-underline-offset: 3px; }
+.archiveBack:active { opacity: .72; }
+
+:global([data-mobile-experience]) .archiveBack {
+  position: relative;
+  min-block-size: 34px;
+  min-inline-size: var(--mobile-touch);
+  padding-inline: 8px;
+  border-radius: 999px; /* squircle-exception: compact back capsule */
+  background: var(--mobile-card);
+}
+:global([data-mobile-experience]) .archiveBack::after {
+  position: absolute;
+  inset: -5px 0;
+  content: "";
+}
+:global([data-mobile-experience]) .archiveBack:is(:hover, :active) {
+  background: var(--mobile-tint);
+  text-decoration: none;
+  opacity: 1;
+}
 .archiveHeader { display: grid; gap: 8px; padding-block: 8px 24px; }
 .archiveHeader h1 { margin: 0; font-size: var(--mobile-title-size, 2.5rem); font-weight: 680; line-height: 1.2; letter-spacing: -.045em; }
 .archiveHeader p { margin: 0; color: var(--muted); font-size: .875rem; line-height: 1.55; }
 
 .tableSurface { overflow: hidden; border: 1px solid var(--line); background: var(--surface); }
-.table { width: 100%; border-collapse: collapse; table-layout: fixed; white-space: nowrap; }
-.problemColumn { width: 40%; }
-.tierColumn { width: 23%; }
-.memberColumn { width: 23%; }
-.timeColumn { width: 14%; }
-.table th, .table td { padding-inline: 5px; text-align: start; vertical-align: middle; }
-.table :is(th, td):first-child { padding-inline-start: 9px; }
-.table :is(th, td):nth-child(2) { padding-inline: 2px; }
-.table :is(th, td):last-child { padding-inline: 4px 5px; }
-.table th { padding-block: 8px; color: var(--muted); font-size: .6875rem; font-weight: 660; line-height: 1.4; }
+.table {
+  --cell-inset: clamp(6px, 1.8vw, 12px);
+  --edge-inset: clamp(12px, 3.6vw, 20px);
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  white-space: nowrap;
+}
+.problemColumn { width: 37%; }
+.tierColumn { width: 24%; }
+.memberColumn { width: 22%; }
+.timeColumn { width: 17%; }
+@media (max-width: 360px) {
+  :global([data-mobile-experience]) .tierColumn { width: 27%; }
+  :global([data-mobile-experience]) .memberColumn { width: 19%; }
+}
+.table :is(th, td) { padding-inline: var(--cell-inset); text-align: start; vertical-align: middle; }
+.table :is(th, td):first-child { padding-inline-start: var(--edge-inset); }
+.table :is(th, td):last-child { padding-inline-end: var(--edge-inset); }
+.table th { padding-block: 10px; color: var(--muted); font-size: .6875rem; font-weight: 660; line-height: 1.4; }
 .table tbody tr { cursor: pointer; }
 .table tbody tr:is(:hover, :focus-within) { background: var(--surface-hover); }
-.table td { border-block-start: 1px solid var(--line); font-size: .75rem; line-height: 1.45; }
+.table td { padding-block: clamp(2px, .5vw, 4px); border-block-start: 1px solid var(--line); font-size: .75rem; line-height: 1.45; }
 .archiveProblem {
   display: flex;
   align-items: center;
@@ -245,7 +293,6 @@
 .detailFacts dd:has(a) { padding-block: 0; }
 .detailFacts dd a { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 6px; min-block-size: 44px; padding-block: 8px; }
 .detailFacts dd a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.detailFacts dd small { color: var(--muted); font-size: .75rem; }
 .detailFacts svg { flex: none; }
 .detailFacts time { font-variant-numeric: tabular-nums; }
 .detailAction {
@@ -268,13 +315,36 @@
 .pages a:last-child { justify-self: end; }
 .pages a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
+:global([data-mobile-experience]) .pages { margin-block-start: 6px; }
+:global([data-mobile-experience]) .pages a {
+  position: relative;
+  isolation: isolate;
+  padding-inline: 9px;
+  border-radius: 999px; /* squircle-exception: page navigation capsule */
+  font-size: .75rem;
+}
+:global([data-mobile-experience]) .pages a::before {
+  position: absolute;
+  z-index: -1;
+  inset: 6px 0;
+  border-radius: inherit; /* squircle-exception: painted face inherits its capsule shape */
+  background: var(--mobile-tint);
+  content: "";
+}
+:global([data-mobile-experience]) .pages a:is(:hover, :active) { text-decoration: none; }
+:global([data-mobile-experience]) .pages a:is(:hover, :active)::before { background: color-mix(in srgb, var(--mobile-tint), var(--ink) 12%); }
+:global([data-mobile-experience]) .detailPanel .detailAction { --squircle-radius: 22px; }
+
 @media (width >= 700px) {
-  .desktopArchive .problemColumn { width: 37%; }
-  .desktopArchive .timeColumn { width: 17%; }
-  .desktopArchive .table :is(th, td) { padding-inline: 20px; }
+  .desktopArchive .table { --cell-inset: clamp(12px, 1.8vw, 20px); --edge-inset: clamp(16px, 2vw, 28px); }
+  .desktopArchive .problemColumn { width: 36%; }
+  .desktopArchive .timeColumn { width: 18%; }
   .desktopArchive .table :is(td, td.timeCell) { font-size: .9375rem; }
   .desktopArchive .table :is(th, .tableTier) { font-size: .8125rem; }
+  .detailDialog { inset: 0; margin: auto; }
+}
+
+@media (width >= 1000px) {
   .desktopArchive .timeShort { display: none; }
   .desktopArchive .timeFull { display: inline; }
-  .detailDialog { inset: 0; margin: auto; }
 }

@@ -1,4 +1,4 @@
-import { ArrowDownLeft, ArrowLeft, ArrowRight, ChevronRight, Pencil } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronRight, Pencil, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { z } from "zod";
@@ -45,7 +45,7 @@ export default async function MobileBoardPage({ searchParams }: {
         <p>ANA 부원들의 알고리즘 풀이와 기록</p>
       </div>
       <div className={blog.actions}>
-        {session && <Link href="/board/mine" className={styles.textAction}>내 글</Link>}
+        {session && <Link href="/board/mine" className={blog.secondary}>내 글</Link>}
         <Link href={session ? "/board/new" : "/login"} className={blog.primary}>
           <Pencil size={15} aria-hidden="true" /> {session ? "글 쓰기" : "로그인하고 글 쓰기"}
         </Link>
@@ -72,16 +72,16 @@ export default async function MobileBoardPage({ searchParams }: {
           ))}
         </ul> : <div className={blog.empty}>
           <p>{result ? (hasSearch ? "조건에 맞는 글이 없어요." : "아직 작성된 글이 없어요.") : "글을 불러오지 못했어요."}</p>
-          {result ? <Link href={hasSearch ? "/board" : session ? "/board/new" : "/login"} className={styles.textAction}>
+          {result ? <Link href={hasSearch ? "/board" : session ? "/board/new" : "/login"} className={hasSearch ? blog.secondary : blog.primary}>
             {hasSearch ? "검색 초기화" : "첫 글 쓰기"}<ChevronRight size={15} aria-hidden="true" />
-          </Link> : <a href={boardHref(query.tag, query.page)} className={styles.textAction}>다시 불러오기</a>}
+          </Link> : <a href={boardHref(query.tag, query.page)} className={blog.secondary}>다시 불러오기</a>}
         </div>}
       </MobileCard>
-      {result && result.posts.length > 0 && hasSearch && <Link href="/board" prefetch={false} className={styles.textAction}><ArrowDownLeft size={15} aria-hidden="true" /> 검색 초기화</Link>}
+      {result && result.posts.length > 0 && hasSearch && <Link href="/board" prefetch={false} className={`${blog.secondary} ${blog.resetSearch}`}><RotateCcw size={15} aria-hidden="true" /> 검색 초기화</Link>}
       {result && result.pages > 1 && <nav className={blog.pagination} aria-label="게시글 페이지 이동">
-        {result.page > 1 ? <Link href={boardHref(query.tag, result.page - 1)} prefetch={false} className={styles.textAction}><ArrowLeft size={15} aria-hidden="true" /> 이전</Link> : <span />}
+        {result.page > 1 ? <Link href={boardHref(query.tag, result.page - 1)} prefetch={false} className={blog.secondary}><ArrowLeft size={15} aria-hidden="true" /> 이전</Link> : <span />}
         <span>{result.page} / {result.pages}</span>
-        {result.page < result.pages ? <Link href={boardHref(query.tag, result.page + 1)} prefetch={false} className={styles.textAction}>다음 <ArrowRight size={15} aria-hidden="true" /></Link> : <span />}
+        {result.page < result.pages ? <Link href={boardHref(query.tag, result.page + 1)} prefetch={false} className={blog.secondary}>다음 <ArrowRight size={15} aria-hidden="true" /></Link> : <span />}
       </nav>}
     </section>
   </>;

@@ -26,9 +26,10 @@ function TabIcon({ icon: Icon }: { readonly icon: ComponentType<LucideProps> }) 
 
 export function MobileTabBar() {
   const segment = useSelectedLayoutSegment();
-  const matchingIndex = tabs.findIndex((tab) => tab.segment === segment);
+  const section = segment === "user" ? "ranking" : segment;
+  const matchingIndex = tabs.findIndex((tab) => tab.segment === section);
   const activeIndex = Math.max(0, matchingIndex);
-  const current = matchingIndex === -1 ? "location" : "page";
+  const current = matchingIndex === -1 || section !== segment ? "location" : "page";
   const trackStyle: CSSProperties & { readonly "--mobile-tab-index": number } =
     { "--mobile-tab-index": activeIndex };
 

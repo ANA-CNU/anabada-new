@@ -27,12 +27,12 @@ function EditionList({ series, roundShortcuts = false }: {
           {!roundShortcuts && <strong>{edition.label}</strong>}
           <div className={styles.editionActions}>
             {edition.links.map(({ href, label, judge }) => (
-              <a key={href} href={href} aria-label={`${series.name} ${edition.label} ${judge} ${label}`}>
-                {roundShortcuts ? edition.label : label}<ArrowUpRight size={11} aria-hidden="true" />
+              <a key={href} href={href} className={styles.editionLink} aria-label={`${series.name} ${edition.label} ${judge} ${label}`}>
+                <span>{roundShortcuts ? edition.label : label}<ArrowUpRight size={11} aria-hidden="true" /></span>
               </a>
             ))}
-            {edition.editorial && <a href={edition.editorial} aria-label={`${series.name} ${edition.label} 해설 PDF`}>
-              해설<FileText size={11} aria-hidden="true" />
+            {edition.editorial && <a href={edition.editorial} className={`${styles.editionLink} ${styles.editorialLink}`} aria-label={`${series.name} ${edition.label} 해설 PDF`}>
+              <span>해설<FileText size={11} aria-hidden="true" /></span>
             </a>}
           </div>
         </li>
@@ -86,14 +86,16 @@ export default function MobileContestPage() {
     </div>
     <section className={styles.records} aria-labelledby="mobile-contest-records">
       <div className={styles.sectionHeader}><h2 id="mobile-contest-records">대회 기록</h2></div>
-      <nav className={styles.recordLinks} aria-label="SW-IT Contest 대회 기록">
-        <Link href="/contest/2026">2026 대회 기록 <ChevronRight size={16} aria-hidden="true" /></Link>
-        <Link href="/contest/2025">2025 대회 기록 <ChevronRight size={16} aria-hidden="true" /></Link>
-      </nav>
+      <SquircleSurface asChild radius="control">
+        <nav className={`${styles.card} ${styles.recordLinks}`} aria-label="SW-IT Contest 대회 기록">
+          <Link href="/contest/2026" className={styles.recordLink}>2026 대회 기록 <ChevronRight size={16} aria-hidden="true" /></Link>
+          <Link href="/contest/2025" className={styles.recordLink}>2025 대회 기록 <ChevronRight size={16} aria-hidden="true" /></Link>
+        </nav>
+      </SquircleSurface>
     </section>
     <div className={styles.externalLinks}>
-      <a href={aojOrigin + "/contests"} className={shared.textAction}>AOJ 대회 목록 <ArrowUpRight size={14} aria-hidden="true" /></a>
-      <a href={bojContestArchive} className={shared.textAction}>백준 대회 목록 <ArrowUpRight size={14} aria-hidden="true" /></a>
+      <a href={aojOrigin + "/contests"} className={styles.contextLink}><span>AOJ 대회 목록 <ArrowUpRight size={14} aria-hidden="true" /></span></a>
+      <a href={bojContestArchive} className={styles.contextLink}><span>백준 대회 목록 <ArrowUpRight size={14} aria-hidden="true" /></span></a>
     </div>
   </>;
 }

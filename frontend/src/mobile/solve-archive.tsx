@@ -3,7 +3,6 @@ import Link from "next/link";
 import { SquircleSurface } from "@/components/ui/squircle";
 import { loadRecentSolves } from "./data";
 import { SolveArchiveTable } from "./solve-archive-table";
-import shared from "./mobile.module.css";
 import styles from "./solves.module.css";
 
 const pageSize = 20;
@@ -23,10 +22,10 @@ export async function SolveArchive({ searchParams }: SolveArchiveProps) {
   const result = await loadRecentSolves(page, pageSize).catch(() => null);
 
   return <div className={styles.archive}>
-    <Link href="/" className={shared.textAction} prefetch={false}><ArrowLeft size={15} aria-hidden="true" /> 홈</Link>
+    <Link href="/" className={styles.archiveBack} prefetch={false}><ArrowLeft size={15} aria-hidden="true" /> 홈</Link>
     <header className={styles.archiveHeader}>
       <h1>최근 푼 문제</h1>
-      <p>ANA 회원들이 푼 백준 문제를 최근 순으로 모았어요.</p>
+      <p>ANA 회원들이 최근에 푼 문제들입니다.</p>
     </header>
     {result?.entries.length ? (
       <SolveArchiveTable entries={result.entries} capturedAt={Date.now()} />

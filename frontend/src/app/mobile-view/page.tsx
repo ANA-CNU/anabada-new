@@ -18,7 +18,7 @@ export default async function MobileHomePage() {
         </div>
       </section>
     </SquircleSurface>
-    <SquircleSurface asChild radius="control">
+    <SquircleSurface asChild radius="surface">
       <Link href="/enter" prefetch={false} className={styles.joinBanner}>
         <span className={styles.joinBannerCopy}>
           <strong>같이 참여해 보세요!</strong>
@@ -35,9 +35,9 @@ export default async function MobileHomePage() {
       <SectionHeading id="mobile-home-solves" title="최근 풀이" action={{ href: "/activity", label: "최근 푼 문제 전체 보기" }} />
       <SolveCards entries={solves} capturedAt={capturedAt} />
     </section>
-    <div className={styles.homeFooter}>
-      <Link href="/privacy" className={styles.textAction}>개인정보처리방침</Link>
-      <Link href="/terms" className={styles.textAction}>이용약관</Link>
-    </div>
+    <nav className={styles.homeFooter} aria-label="사이트 정책">
+      <Link href="/privacy" className={styles.policyShortcut}>개인정보처리방침</Link>
+      <Link href="/terms" className={styles.policyShortcut}>이용약관</Link>
+    </nav>
   </>;
 }

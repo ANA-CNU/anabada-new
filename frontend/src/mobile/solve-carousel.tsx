@@ -14,15 +14,35 @@ function subscribeToMotion(onChange: () => void) {
   return () => media.removeEventListener("change", onChange);
 }
 
+function subscribeToPageVisibility(onChange: () => void) {
+  document.addEventListener("visibilitychange", onChange);
+  return () => document.removeEventListener("visibilitychange", onChange);
+}
+
 function centerOffset(track: HTMLOListElement, index: number) {
   const slide = track.children.item(index);
   if (!(slide instanceof HTMLElement)) return track.scrollLeft;
   return slide.offsetLeft + (slide.offsetWidth - track.clientWidth) / 2;
 }
 
+function slidePosition(track: HTMLOListElement) {
+  const start = centerOffset(track, 0);
+  const stride = centerOffset(track, 1) - start;
+  return stride > 0 ? (track.scrollLeft - start) / stride : 0;
+}
+
 function nearestSlide(track: HTMLOListElement) {
-  const stride = centerOffset(track, 1) - centerOffset(track, 0);
-  return Math.max(0, Math.min(track.children.length - 1, Math.round(track.scrollLeft / stride)));
+  return Math.max(0, Math.min(track.children.length - 1, Math.round(slidePosition(track))));
+}
+
+function updateSlideProminence(track: HTMLOListElement) {
+  const position = slidePosition(track);
+  for (const [index, slide] of Array.from(track.children).entries()) {
+    if (slide instanceof HTMLElement) {
+      const prominence = Math.max(0, 1 - Math.abs(index - position));
+      slide.style.setProperty("--slide-prominence", String(prominence));
+    }
+  }
 }
 
 export function SolveCarousel({ cards }: {
@@ -37,17 +57,23 @@ export function SolveCarousel({ cards }: {
   const [hovered, setHovered] = useState(false);
   const [rotationRequested, setRotationRequested] = useState(true);
   const reducedMotion = useSyncExternalStore(subscribeToMotion, () => window.matchMedia(motionQuery).matches, () => false);
+  const pageVisible = useSyncExternalStore(subscribeToPageVisibility, () => !document.hidden, () => false);
   const trackId = useId();
   const count = cards.length;
   const looping = count > 1;
-  const rotating = looping && rotationRequested && !reducedMotion && !hovered && visible;
+  const artPlaying = visible && pageVisible && !reducedMotion;
+  const rotating = looping && rotationRequested && artPlaying && !hovered;
 
   useLayoutEffect(() => {
     const track = trackRef.current;
     if (!track || !looping) return;
     track.dataset.loopReady = "true";
     track.scrollLeft = centerOffset(track, 1);
+    updateSlideProminence(track);
+    const observer = new ResizeObserver(() => updateSlideProminence(track));
+    observer.observe(track);
     return () => {
+      observer.disconnect();
       clearTimeout(settleTimer.current);
       settleTimer.current = undefined;
     };
@@ -55,17 +81,17 @@ export function SolveCarousel({ cards }: {
 
   useEffect(() => {
     const track = trackRef.current;
-    if (!track || !looping) return;
+    if (!track) return;
     const observer = new IntersectionObserver(([entry]) => setVisible((entry?.intersectionRatio ?? 0) >= 0.6), { threshold: 0.6 });
     observer.observe(track);
     return () => observer.disconnect();
-  }, [looping]);
+  }, []);
 
   useEffect(() => {
     if (!rotating) return;
     const rotation = setInterval(() => {
       const track = trackRef.current;
-      if (!track || touching.current || settleTimer.current || document.hidden || performance.now() - lastManual.current < rotationDelay) return;
+      if (!track || touching.current || settleTimer.current || performance.now() - lastManual.current < rotationDelay) return;
       track.scrollTo({ left: centerOffset(track, nearestSlide(track) + 1), behavior: "smooth" });
     }, rotationDelay);
     return () => clearInterval(rotation);
@@ -80,17 +106,22 @@ export function SolveCarousel({ cards }: {
 
   function releaseTouch() {
     touching.current = false;
+    trackRef.current?.removeAttribute("data-card-held");
     lastManual.current = performance.now();
   }
 
   function settle() {
     const track = trackRef.current;
     if (!track || !looping) return;
+    updateSlideProminence(track);
     clearTimeout(settleTimer.current);
     settleTimer.current = setTimeout(() => {
       const index = nearestSlide(track);
       const realIndex = index === 0 ? count : index === count + 1 ? 1 : index;
-      if (realIndex !== index) track.scrollLeft = centerOffset(track, realIndex);
+      if (realIndex !== index) {
+        track.scrollLeft = centerOffset(track, realIndex);
+        updateSlideProminence(track);
+      }
       setActive(realIndex - 1);
       settleTimer.current = undefined;
     }, settleDelay);
@@ -117,12 +148,24 @@ export function SolveCarousel({ cards }: {
         onPointerDown={(event) => {
           touching.current = event.pointerType === "touch";
           lastManual.current = performance.now();
+          if (touching.current && event.target instanceof Element && event.target.closest(`.${styles.solveCard}`)) {
+            event.currentTarget.dataset.cardHeld = "";
+          }
         }}
         onPointerUp={releaseTouch}
         onPointerCancel={releaseTouch}
       >
         {looping && <li aria-hidden="true" inert data-loop-copy>{cards.at(-1)?.content}</li>}
-        {cards.map(({ id, content }, index) => <li key={id} inert={index !== active} aria-hidden={index !== active || undefined}>{content}</li>)}
+        {cards.map(({ id, content }, index) => (
+          <li
+            key={id}
+            inert={index !== active}
+            aria-hidden={index !== active || undefined}
+            data-solve-art-playing={index === active && artPlaying ? "" : undefined}
+          >
+            {content}
+          </li>
+        ))}
         {looping && <li aria-hidden="true" inert data-loop-copy>{cards[0]?.content}</li>}
       </ol>
       {looping && <div className={styles.controls}>

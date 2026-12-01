@@ -16,8 +16,8 @@ export async function MobileShell({ children }: { readonly children: ReactNode }
         <Link href="/" prefetch={false} className={styles.brand} aria-label="BADA 홈">
           <Image src="/images/bada-logo.webp" width={224} height={61} alt="" unoptimized />
         </Link>
-        <Link href={session ? "/settings" : "/login"} className={styles.account}>
-          <UserRound aria-hidden="true" size={17} />
+        <Link href={session ? "/settings" : "/login"} className={styles.accountAction}>
+          <UserRound aria-hidden="true" size={15} />
           <span>{session ? "내 계정" : "로그인"}</span>
         </Link>
       </header>

@@ -61,7 +61,7 @@ export function SolveArchiveTable({ entries, capturedAt }: {
                 <span className={styles.truncate}>{tier.label}</span>
                 {tier.step && <b>{tier.step}</b>}
               </span></td>
-              <td><span className={styles.truncate}>{entry.display_name}</span></td>
+              <td><span className={styles.truncate}>{entry.jungol_name}</span></td>
               <td className={styles.timeCell}>{time.dateTime === null ? time.short : <time dateTime={time.dateTime}>
                 <span className={styles.timeShort}>{time.short}</span>
                 <span className={styles.timeFull}>{time.full}</span>
@@ -102,8 +102,7 @@ function SolveDetail({ entry, titleId, today }: {
       <dl className={styles.detailFacts}>
         <div><dt>난이도</dt><dd className={styles.tableTier} data-tier={tier.family}>{tier.label}{tier.step && <> <b>{tier.step}</b></>}</dd></div>
         <div><dt>해결자</dt><dd><a href={`https://solved.ac/u/${encodeURIComponent(entry.jungol_name)}`}>
-          {entry.display_name}
-          {entry.display_name !== entry.jungol_name && <small>{entry.jungol_name}</small>}
+          {entry.jungol_name}
           <ArrowUpRight size={14} aria-hidden="true" />
         </a></dd></div>
         <div><dt>풀이 시각</dt><dd>{time.dateTime === null ? time.full : <time dateTime={time.dateTime}>{time.full} KST</time>}</dd></div>

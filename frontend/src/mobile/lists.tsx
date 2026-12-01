@@ -23,8 +23,8 @@ export function SectionHeading({ id, title, action }: {
   return (
     <div className={styles.sectionHeading}>
       <h2 id={id}>{title}</h2>
-      {action && <Link href={action.href} prefetch={false} className={styles.textAction}>
-        {action.label}<ChevronRight size={15} aria-hidden="true" />
+      {action && <Link href={action.href} prefetch={false} className={styles.headingAction}>
+        {action.label}<ChevronRight size={13} aria-hidden="true" />
       </Link>}
     </div>
   );

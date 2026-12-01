@@ -13,7 +13,7 @@ export default function MobileBoardError({ reset }: { readonly reset: () => void
     </header>
     <div className={blog.actions}>
       <button type="button" className={blog.primary} onClick={reset}>다시 불러오기<RotateCw size={16} aria-hidden="true" /></button>
-      <Link href="/" className={styles.textAction}><ArrowLeft size={15} aria-hidden="true" />홈으로</Link>
+      <Link href="/" className={blog.quiet}><ArrowLeft size={15} aria-hidden="true" />홈으로</Link>
     </div>
   </section>;
 }

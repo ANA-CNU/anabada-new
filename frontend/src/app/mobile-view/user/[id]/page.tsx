@@ -23,7 +23,9 @@ export default async function MobileUserPage({ params }: { readonly params: Prom
   const monthly = activity.monthly;
 
   return <div className={styles.page}>
-    <Link href="/ranking" className={mobile.textAction}><ArrowLeft size={16} aria-hidden="true" /> 랭킹</Link>
+    <SquircleSurface asChild radius="compact">
+      <Link href="/ranking" className={styles.backLink}><ArrowLeft size={16} aria-hidden="true" /> 랭킹</Link>
+    </SquircleSurface>
     <SquircleSurface className={styles.profileCard} radius="surface">
         <div className={styles.identity}>
           <ProfileAvatar handle={user.jungol_name} size={54} />
@@ -37,9 +39,11 @@ export default async function MobileUserPage({ params }: { readonly params: Prom
           <div><dt>누적 풀이</dt><dd>{mobileNumber.format(user.corrects)}</dd></div>
           <div><dt>정답률</dt><dd>{calculateAccuracy(user.corrects, user.submissions)}%</dd></div>
         </dl>
-        <a className={styles.profileLink} href={`https://solved.ac/u/${encodeURIComponent(user.jungol_name)}`}>
-          solved.ac 프로필 <ArrowUpRight size={15} aria-hidden="true" />
-        </a>
+        <SquircleSurface asChild radius="compact">
+          <a className={styles.profileLink} href={`https://solved.ac/u/${encodeURIComponent(user.jungol_name)}`}>
+            solved.ac 프로필 <ArrowUpRight size={15} aria-hidden="true" />
+          </a>
+        </SquircleSurface>
     </SquircleSurface>
     <section className={styles.section} aria-labelledby="mobile-user-month">
       <SectionHeading id="mobile-user-month" title="이번 달" />

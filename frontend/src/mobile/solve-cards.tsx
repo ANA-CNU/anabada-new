@@ -1,4 +1,4 @@
-import { ArrowUpRight, Gem, Sparkles } from "lucide-react";
+import Image from "next/image";
 import { SquircleSurface } from "@/components/ui/squircle";
 import { formatRelativeTime } from "@/home/components/activity/types";
 import { ProfileAvatar } from "@/home/components/ProfileAvatar";
@@ -8,6 +8,19 @@ import { SolveCarousel } from "./solve-carousel";
 import { problemTier, problemTitle, solveTime } from "./solve-details";
 import styles from "./solves.module.css";
 import shared from "./mobile.module.css";
+import flames from "./solve-art-flames.module.css";
+import luminous from "./solve-art-luminous.module.css";
+import metals from "./solve-art-metals.module.css";
+
+const tierArt = {
+  bronze: { src: "/images/solve-art/bronze.webp" },
+  silver: { src: "/images/solve-art/silver.webp" },
+  gold: { className: luminous.art },
+  platinum: { src: "/images/solve-art/platinum.webp" },
+  diamond: { className: flames.art },
+  ruby: { className: flames.art },
+  unrated: { src: "/images/solve-art/unrated.webp" },
+} satisfies Record<ReturnType<typeof problemTier>["family"], { readonly src: string } | { readonly className: string }>;
 
 export function SolveCards({ entries, capturedAt }: {
   readonly entries: readonly MobileSolve[] | null;
@@ -19,26 +32,34 @@ export function SolveCards({ entries, capturedAt }: {
 
   return <SolveCarousel key={entries.map((entry) => entry.jungol_name).join(",")} cards={entries.map((entry) => {
     const tier = problemTier(entry.problem_tier);
-    const time = solveTime(entry);
-    const Ornament = tier.family === "gold" ? Sparkles : Gem;
+    const art = tierArt[tier.family];
+    const solvedAt = solveTime(entry);
     return {
       id: entry.jungol_name,
       content: <SquircleSurface asChild radius="surface">
         <a className={styles.solveCard} data-tier={tier.family} href={`https://www.acmicpc.net/problem/${entry.problem}`}>
-          <span className={styles.light} aria-hidden="true"><Ornament strokeWidth={1} /></span>
-          <span className={styles.cardTop}>
-            <span className={styles.cardTier}><span>{tier.label}</span>{tier.step && <b>{tier.step}</b>}</span>
-            <ArrowUpRight size={17} aria-hidden="true" />
+          <span className={`${styles.light} ${"src" in art ? metals.art : art.className}`} data-art-tier={tier.family} aria-hidden="true">
+            {"src" in art ? (
+              <Image src={art.src} alt="" width={512} height={512} unoptimized draggable={false} />
+            ) : <>
+              <span data-art-layer="primary" />
+              <span data-art-layer="secondary" />
+              <span data-art-layer="detail" />
+            </>}
           </span>
           <span className={styles.cardProblem}>
-            {entry.problem_name?.trim() && <small>백준 #{entry.problem}</small>}
+            <span className={styles.cardTier}><span>{tier.label}</span>{tier.step && <b>{tier.step}</b>}</span>
             <strong>{problemTitle(entry)}</strong>
           </span>
+          <small className={styles.cardNumber}>#{entry.problem}</small>
           <span className={styles.cardFooter}>
-            <span className={styles.cardMember}><ProfileAvatar handle={entry.jungol_name} size={24} /><span>{entry.display_name}</span></span>
-            {time === null
-              ? <span>시각 미상</span>
-              : <time dateTime={entry.submitted_at}>{formatRelativeTime(entry.submitted_at, capturedAt)}</time>}
+            <span className={styles.cardMember}>
+              <ProfileAvatar handle={entry.jungol_name} size={32} />
+              <span>{entry.display_name}</span>
+            </span>
+            {solvedAt === null
+              ? <span className={styles.cardTime}>시각 미상</span>
+              : <time className={styles.cardTime} dateTime={entry.submitted_at}>{formatRelativeTime(entry.submitted_at, capturedAt)}</time>}
           </span>
         </a>
       </SquircleSurface>,

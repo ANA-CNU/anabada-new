@@ -1,0 +1,66 @@
+.art > [data-art-layer] {
+  position: absolute;
+}
+
+.art[data-art-tier="gold"] {
+  --sunlight: color-mix(in srgb, var(--tier-ink) 64%, white);
+  background:
+    radial-gradient(ellipse at 73% 42%, color-mix(in srgb, var(--tier-ink) 20%, transparent), transparent 63%),
+    radial-gradient(ellipse at 91% 49%, color-mix(in srgb, var(--tier-ink) 7%, transparent), transparent 71%);
+}
+
+.art[data-art-tier="gold"] > [data-art-layer] {
+  inset-block-start: 43%;
+  inset-inline-start: 71%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+}
+
+.art[data-art-tier="gold"] > [data-art-layer="primary"] {
+  inline-size: 104px;
+  background:
+    radial-gradient(circle, transparent 53%, color-mix(in srgb, var(--tier-ink) 45%, transparent) 54%,
+      transparent 56%, transparent 65%, color-mix(in srgb, var(--tier-ink) 22%, transparent) 66%, transparent 68%),
+    repeating-conic-gradient(from 0deg, transparent 0 14deg, color-mix(in srgb, var(--tier-ink) 36%, transparent) 15deg 16deg,
+      transparent 17deg 30deg);
+  mask-image: radial-gradient(circle, transparent 50%, black 52% 68%, transparent 71%);
+}
+
+.art[data-art-tier="gold"] > [data-art-layer="secondary"] {
+  inline-size: 168px;
+  background: conic-gradient(from 12deg, transparent 0 28deg,
+    color-mix(in srgb, var(--sunlight) 30%, transparent) 38deg, transparent 47deg 74deg,
+    color-mix(in srgb, var(--tier-ink) 35%, transparent) 88deg, transparent 104deg 115deg,
+    color-mix(in srgb, var(--sunlight) 24%, transparent) 123deg, transparent 133deg 226deg,
+    color-mix(in srgb, var(--tier-ink) 19%, transparent) 244deg, transparent 255deg 360deg);
+  mask-image: radial-gradient(circle, transparent 20%, black 35%, transparent 67%);
+  opacity: .8;
+}
+
+.art[data-art-tier="gold"] > [data-art-layer="detail"] {
+  inline-size: 57px;
+  background:
+    radial-gradient(circle at 43% 52%, color-mix(in srgb, var(--tier-ink) 12%, var(--paper)) 43%, transparent 45%),
+    radial-gradient(circle at 50% 50%, transparent 40%, color-mix(in srgb, var(--sunlight) 68%, transparent) 51%,
+      color-mix(in srgb, var(--tier-ink) 24%, transparent) 55%, transparent 62%);
+}
+
+.art[data-art-tier="gold"] > [data-art-layer="detail"]::after {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 77% 24%, var(--sunlight), transparent 12%);
+  content: "";
+  opacity: .66;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-solve-art-playing] .art[data-art-tier="gold"] > [data-art-layer="secondary"] {
+    animation: haloGather 1.4s cubic-bezier(.24, .7, .2, 1);
+  }
+}
+
+@keyframes haloGather {
+  0% { transform: scale(.92) rotate(-13deg); opacity: .47; }
+  52% { opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: .8; }
+}

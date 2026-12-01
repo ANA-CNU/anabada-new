@@ -74,8 +74,8 @@ export function BoardToolbar({ query, tag, oldestFirst, tags }: {
           <fieldset className={styles.sortOptions}>
             <legend>게시일 순</legend>
             <div>
-              <label><input type="radio" name="sort" value="newest" defaultChecked={!oldestFirst} /> 최신순</label>
-              <label><input type="radio" name="sort" value="oldest" defaultChecked={oldestFirst} /> 오래된순</label>
+              <label className={styles.filterOption}><input type="radio" name="sort" value="newest" defaultChecked={!oldestFirst} /> 최신순</label>
+              <label className={styles.filterOption}><input type="radio" name="sort" value="oldest" defaultChecked={oldestFirst} /> 오래된순</label>
             </div>
           </fieldset>
           <div className={styles.tagFilter}>
@@ -96,6 +96,7 @@ export function BoardToolbar({ query, tag, oldestFirst, tags }: {
                 <button
                   key={name}
                   type="button"
+                  className={styles.filterOption}
                   aria-pressed={name === normalizedTag}
                   onClick={() => setTagQuery(name === normalizedTag ? "" : name)}
                 >

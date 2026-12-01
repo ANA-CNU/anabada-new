@@ -25,8 +25,8 @@ export default async function MobileSettingsPage() {
         <div><h2>{session.displayName}</h2><p>@{session.handle}</p></div>
       </div>
       <nav aria-label="내 계정 메뉴" className={styles.accountLinks}>
-        <Link href={`/user/${session.userId}`}><span>내 공개 프로필</span><ChevronRight size={17} aria-hidden="true" /></Link>
-        <Link href="/board/mine"><span>내 글</span><ChevronRight size={17} aria-hidden="true" /></Link>
+        <Link href={`/user/${session.userId}`} className={styles.shortcut}><span>내 공개 프로필</span><ChevronRight size={17} aria-hidden="true" /></Link>
+        <Link href="/board/mine" className={styles.shortcut}><span>내 글</span><ChevronRight size={17} aria-hidden="true" /></Link>
       </nav>
     </SquircleSurface>
     <section className={styles.section} aria-labelledby="mobile-profile-settings">
@@ -37,7 +37,9 @@ export default async function MobileSettingsPage() {
       <div className={formStyles.mobileSettings}><ProfileForm profile={profile} /></div>
     </section>
     <form method="post" action="/auth/logout" className={styles.logoutForm}>
-      <button type="submit"><LogOut size={17} aria-hidden="true" /> 로그아웃</button>
+      <SquircleSurface asChild radius="compact">
+        <button type="submit" className={styles.logoutButton}><LogOut size={16} aria-hidden="true" /> 로그아웃</button>
+      </SquircleSurface>
     </form>
   </div>;
 }

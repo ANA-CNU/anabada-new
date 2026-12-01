@@ -1,12 +1,12 @@
-.heading { gap: 10px; }
+.heading { gap: 8px; }
 .joinAction {
   display: inline-flex;
   align-items: center;
   justify-self: start;
-  gap: 8px;
+  gap: 6px;
   min-block-size: var(--mobile-touch);
-  margin-block-start: 4px;
-  padding: 10px 16px;
+  margin-block-start: 2px;
+  padding: 6px 12px;
   border-radius: 999px; /* squircle-exception: capsule link */
   background: var(--mobile-text);
   color: var(--mobile-canvas);
@@ -42,9 +42,10 @@
 .step h3 { margin-block: 3px 4px; font-size: .9375rem; line-height: 1.4; font-weight: 650; }
 .step p, .rules { color: var(--mobile-muted); font-size: .875rem; line-height: 1.65; }
 .rules { padding: 15px 14px; }
-.contactRow { display: flex; align-items: center; gap: 11px; min-block-size: 62px; padding: 12px 14px; }
+.contactRow { display: flex; align-items: center; gap: 11px; min-block-size: 52px; padding: 8px 14px; }
 .contactRow svg { color: var(--mobile-muted); }
 .contactRow > span { display: grid; gap: 3px; flex: 1; min-inline-size: 0; }
 .contactRow strong { font-size: .875rem; font-weight: 650; }
 .contactRow small { color: var(--mobile-muted); font-size: .8125rem; overflow-wrap: anywhere; }
+a.contactRow:active { background: var(--mobile-press); }
 a.contactRow:is(:hover, :focus-visible) small { text-decoration: underline; text-underline-offset: 3px; }

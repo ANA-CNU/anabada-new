@@ -45,9 +45,9 @@ export function ContestPoster({ src, alt, width, height }: {
       <SquircleSurface className={styles.posterViewer} radius="surface">
         <header className={styles.viewerHeader}>
           <h2 id={titleId}>{alt}</h2>
-          <a href={src} aria-label={`${alt} 원본 보기`}>원본</a>
+          <a href={src} className={styles.viewerAction} aria-label={`${alt} 원본 보기`}><span>원본</span></a>
           <form method="dialog">
-            <button type="submit" aria-label="포스터 닫기" autoFocus><X size={20} aria-hidden="true" /></button>
+            <button type="submit" className={styles.viewerAction} aria-label="포스터 닫기" autoFocus><span><X size={20} aria-hidden="true" /></span></button>
           </form>
         </header>
         <SquircleSurface asChild radius="control">
