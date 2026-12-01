@@ -3,16 +3,20 @@ import { resolve } from "node:path";
 import { loadEnvironment } from "./env.mjs";
 import { createSeedSql } from "./seed.mjs";
 import { install, root, run, verifyLocalDocker } from "./commands.mjs";
+import { createPerformanceSeedSql, performanceStage, inspectFixtureSql, verifyFixture } from "./performance-stage.mjs";
 
-function composeFor(mode, values) {
-  const options = { env: { ...process.env, ...values, COMPOSE_BAKE: "false" } };
+function composeFor(mode, values, performance) {
+  const external = performance ? { SOLVED_AC_CLIENT_ID: "", SOLVED_AC_CLIENT_SECRET: "", WEBHOOK_URL: "", NEXT_PUBLIC_KAKAO_MAP_API_KEY: "" } : {};
+  const options = { env: { ...process.env, ...values, ...external, COMPOSE_BAKE: "false" } };
+  const project = performance ? performanceStage.project : `anabada-local-${mode}`;
+  const envFile = performance ? performanceStage.envFile : `.env.${mode}`;
   return (args, settings) => run("docker", [
-    "compose", "--project-name", `anabada-local-${mode}`, "--env-file", `.env.${mode}`,
+    "compose", "--project-name", project, "--env-file", envFile,
     "-f", `docker-compose.${mode}.yaml`, ...args,
   ], { ...options, ...settings });
 }
 
-function provision(compose) {
+function provision(compose, performance) {
   compose(["up", "-d", "--wait", "--wait-timeout", "120", "anabada-mysql", "minio"]);
   compose(["run", "--build", "--rm", "database-migrator"]);
   const query = (sql) => compose([
@@ -20,6 +24,12 @@ function provision(compose) {
     'export MYSQL_PWD="$MYSQL_ROOT_PASSWORD"; exec mysql --default-character-set=utf8mb4 -uroot -N',
   ], { input: sql, capture: true });
   if (!query("SHOW TABLES FROM anabada LIKE 'local_fixture_state';\n")) query(createSeedSql());
+  if (performance) {
+    const fixture = query(inspectFixtureSql);
+    if (!fixture.startsWith(`${performanceStage.fixture}\t`)) query(createPerformanceSeedSql());
+    verifyFixture(query(inspectFixtureSql));
+    console.log(`Performance fixture ready (${performanceStage.fixture})`);
+  }
 }
 
 async function dev(values) {
@@ -77,17 +87,20 @@ async function dev(values) {
 }
 
 async function main() {
-  const action = process.argv[2];
+  const [action, ...args] = process.argv.slice(2);
   verifyLocalDocker();
   if (!["dev", "stage", "dev:stop", "stage:stop"].includes(action)) throw new Error("Unknown local workflow");
   const [mode, operation] = action.split(":");
-  const values = loadEnvironment(resolve(root, `.env.${mode}`), mode);
-  const compose = composeFor(mode, values);
+  const performance = mode === "stage" && args.length === 2 && args[0] === "--dataset" && args[1] === "perf";
+  if (args.length > 0 && !performance) throw new Error("Use --dataset perf with stage or stage:stop.");
+  const envFile = performance ? performanceStage.envFile : `.env.${mode}`;
+  const values = loadEnvironment(resolve(root, envFile), mode);
+  const compose = composeFor(mode, values, performance);
   if (operation === "stop") {
     compose(["stop"]);
     return;
   }
-  provision(compose);
+  provision(compose, performance);
   if (mode === "dev") await dev(values);
   else {
     compose(["up", "-d", "--build", "--wait", "--wait-timeout", "180"]);

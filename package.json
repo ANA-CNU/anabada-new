@@ -17,6 +17,7 @@
     "test:browser:install": "node scripts/local/verify.mjs install-browser",
     "test:infra": "node --test scripts/local/*.test.mjs",
     "test:integration": "node scripts/local/verify.mjs integration",
+    "test:load": "node scripts/performance/run.mjs",
     "test:local-auth": "node scripts/local/test-auth.mjs"
   }
 }
