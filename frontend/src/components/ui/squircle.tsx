@@ -1,7 +1,7 @@
 "use client"
 
 import { Slot } from "@radix-ui/react-slot"
-import { useLayoutEffect, useRef, type ComponentProps, type Ref } from "react"
+import { Children, isValidElement, useLayoutEffect, useRef, type ComponentProps, type Ref } from "react"
 import { cn } from "@/lib/utils"
 import { attachSquircle } from "./squircle-effects"
 
@@ -19,6 +19,7 @@ export function SquircleSurface({
   radius = "surface",
   corners = "all",
   className,
+  children,
   ref,
   ...props
 }: SquircleSurfaceProps) {
@@ -41,6 +42,9 @@ export function SquircleSurface({
   }, [radius, corners])
 
   const Component = asChild ? Slot : "div"
+  // React Flight can wrap a server-rendered child in a lazy payload during development.
+  const slotChildren = asChild && !isValidElement(children) ? Children.toArray(children) : null
+  const content = slotChildren?.length === 1 ? slotChildren[0] : children
   return (
     <Component
       {...props}
@@ -52,6 +56,8 @@ export function SquircleSurface({
         if (typeof ref === "function") return ref(element)
         if (ref) ref.current = element
       }}
-    />
+    >
+      {content}
+    </Component>
   )
 }
