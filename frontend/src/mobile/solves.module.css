@@ -26,6 +26,12 @@
 .track:not([data-loop-ready]) > [data-loop-copy]:first-child { display: none; }
 .carousel[data-single="true"] .track { padding-inline: 0; }
 
+.slide {
+  position: relative;
+  display: grid;
+  block-size: 100%;
+}
+
 .solveCard {
   position: relative;
   isolation: isolate;
@@ -60,19 +66,20 @@
   .solveCard:hover .cardProblem strong { text-decoration: underline; text-underline-offset: 4px; }
 }
 .solveCard:is(:active, :focus-visible)::before,
-.track[data-card-held] > li:not([inert]) > .solveCard::before { opacity: 1; }
+.track[data-card-held] > li:not([inert]) .solveCard::before { opacity: 1; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .solveCard { transition: transform 140ms ease-out; }
+  .slide { transition: transform 140ms ease-out; }
   .solveCard::before { transition: opacity 160ms ease-out; }
-  .solveCard:active,
-  .track[data-card-held] > li:not([inert]) > .solveCard { transform: scale(.978); }
+  .slide:has(> .solveCard:active),
+  .track[data-card-held] > li:not([inert]) > .slide { transform: scale(.978); }
 
-  .track[data-loop-ready] > li > .solveCard {
+  /* The card and its SVG effects share the same transform. */
+  .track[data-loop-ready] .slide {
     scale: 1 calc(.92 + .08 * var(--slide-prominence, 0));
   }
 
-  .track[data-loop-ready] > li > .solveCard > .light {
+  .track[data-loop-ready] .solveCard > .light {
     opacity: calc(.42 + .58 * var(--slide-prominence, 0));
   }
 }
