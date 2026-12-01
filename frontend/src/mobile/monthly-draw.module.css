@@ -45,8 +45,9 @@
 .row {
   min-block-size: 54px;
   padding-block: 8px;
+  transition: background-color var(--mobile-feedback-time) ease-out;
 }
-.row:active { background: var(--mobile-press); }
+.row:is(:active, [data-mobile-pressed]) { background: var(--mobile-press); }
 @media (hover: hover) and (pointer: fine) {
   .row:hover { background: var(--mobile-press); }
 }
@@ -102,3 +103,11 @@
   font-size: .625rem;
   font-weight: 550;
 }
+
+.panel { block-size: calc(2.25rem + 7 * 3.375rem + 8px); }
+.panel .columns { min-block-size: 2.25rem; }
+.panel .row { min-block-size: 3.375rem; }
+.results .skeletonRow { grid-template-columns: var(--draw-columns); }
+.skeletonRow > :nth-child(3) { inline-size: 1.3rem; justify-self: end; }
+.skeletonRow > :nth-child(4) { inline-size: 2rem; justify-self: end; }
+.skeletonRow .skeletonAvatar { inline-size: var(--draw-avatar); flex: none; }

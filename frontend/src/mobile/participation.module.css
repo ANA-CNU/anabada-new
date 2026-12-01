@@ -14,7 +14,16 @@
   font-weight: 680;
 }
 .heading .joinAction:focus-visible { outline-color: var(--mobile-canvas); }
-.joinAction:active { background: var(--mobile-accent); }
+.joinAction {
+  transition: background-color var(--mobile-feedback-time) ease-out,
+    scale var(--mobile-press-time) var(--mobile-settle);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .joinAction:is(:active, [data-mobile-pressed]) { scale: .97; }
+}
+
+.joinAction:is(:active, [data-mobile-pressed]) { background: var(--mobile-accent); }
 .joinAction svg, .contactRow svg { flex: none; }
 
 .prizes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -47,5 +56,6 @@
 .contactRow > span { display: grid; gap: 3px; flex: 1; min-inline-size: 0; }
 .contactRow strong { font-size: .875rem; font-weight: 650; }
 .contactRow small { color: var(--mobile-muted); font-size: .8125rem; overflow-wrap: anywhere; }
-a.contactRow:active { background: var(--mobile-press); }
+a.contactRow { transition: background-color var(--mobile-feedback-time) ease-out; }
+a.contactRow:is(:active, [data-mobile-pressed]) { background: var(--mobile-press); }
 a.contactRow:is(:hover, :focus-visible) small { text-decoration: underline; text-underline-offset: 3px; }

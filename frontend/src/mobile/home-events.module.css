@@ -73,15 +73,18 @@
   inset: 4px 0;
   border-radius: 999px; /* squircle-exception: inset pill for short event controls */
   background: var(--mobile-tint);
+  transition: background-color var(--mobile-feedback-time) ease-out,
+    scale var(--mobile-press-time) var(--mobile-settle);
   pointer-events: none;
   content: "";
 }
-.problems a:active::before { background: var(--mobile-press); }
+.problems a:is(:active, [data-mobile-pressed])::before { background: var(--mobile-press); }
 @media (hover: hover) and (pointer: fine) {
   .problems a:hover::before { background: var(--mobile-press); }
   .pastEvent summary:hover { background: var(--mobile-press); }
 }
 
+.pastEvent { composes: disclosure from "./motion.module.css"; }
 .pastEvent summary {
   display: flex;
   align-items: center;
@@ -90,11 +93,19 @@
   padding: 10px 14px;
   cursor: pointer;
   list-style: none;
+  transition: background-color var(--mobile-feedback-time) ease-out;
 }
 .pastEvent summary::-webkit-details-marker { display: none; }
-.pastEvent summary svg { flex: none; color: var(--mobile-muted); }
+.pastEvent summary svg {
+  flex: none;
+  color: var(--mobile-muted);
+  transition: transform var(--mobile-feedback-time) var(--mobile-settle);
+}
 .pastEvent[open] > summary svg { transform: rotate(180deg); }
-.pastEvent summary:active, .pastEvent[open] summary { background: var(--mobile-press); }
+.pastEvent summary:is(:active, [data-mobile-pressed]), .pastEvent[open] summary { background: var(--mobile-press); }
+@media (prefers-reduced-motion: no-preference) {
+  .problems a:is(:active, [data-mobile-pressed])::before { scale: .94; }
+}
+
 .pastProblems { padding: 6px 14px 10px; }
-.noProblems, .message { color: var(--mobile-muted); font-size: var(--mobile-meta-size); line-height: 1.5; }
-.message { padding: 14px; }
+.noProblems { color: var(--mobile-muted); font-size: var(--mobile-meta-size); line-height: 1.5; }

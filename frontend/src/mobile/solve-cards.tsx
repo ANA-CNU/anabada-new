@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { Suspense } from "react";
 import { SquircleSurface } from "@/components/ui/squircle";
 import { formatRelativeTime } from "@/home/components/activity/types";
 import { ProfileAvatar } from "@/home/components/ProfileAvatar";
@@ -22,12 +23,44 @@ const tierArt = {
   unrated: { src: "/images/solve-art/unrated.webp" },
 } satisfies Record<ReturnType<typeof problemTier>["family"], { readonly src: string } | { readonly className: string }>;
 
-export function SolveCards({ entries, capturedAt }: {
-  readonly entries: readonly MobileSolve[] | null;
-  readonly capturedAt: number;
-}) {
+export function HomeSolvePanel({ data }: { readonly data: Promise<readonly MobileSolve[] | null> }) {
+  return <div className={styles.solvePanel}>
+    <Suspense fallback={<SolveSkeleton />}>
+      <SolveCards data={data} />
+    </Suspense>
+  </div>;
+}
+
+function SolveSkeleton() {
+  return <div data-mobile-loading="solves" className={styles.carousel} role="status">
+    <span className="sr-only">최근 풀이를 불러오는 중이에요.</span>
+    <div className={styles.track} aria-hidden="true">
+      <SquircleSurface className={`${styles.solveCard} ${styles.solveSkeleton}`} radius="surface">
+        <div className={styles.cardProblem}>
+          <span className={`${shared.skeletonMark} ${styles.tierPlaceholder}`} />
+          <span className={`${shared.skeletonMark} ${styles.titlePlaceholder}`} />
+        </div>
+        <span className={`${shared.skeletonMark} ${styles.numberPlaceholder}`} />
+        <div className={styles.cardFooter}>
+          <div className={styles.cardMember}>
+            <span className={`${shared.skeletonMark} ${styles.avatarPlaceholder}`} />
+            <span className={`${shared.skeletonMark} ${styles.memberPlaceholder}`} />
+          </div>
+          <span className={`${shared.skeletonMark} ${styles.numberPlaceholder}`} />
+        </div>
+      </SquircleSurface>
+    </div>
+    <div className={styles.controls} aria-hidden="true">
+      <span className={`${shared.skeletonMark} ${styles.memberPlaceholder}`} />
+    </div>
+  </div>;
+}
+
+async function SolveCards({ data }: { readonly data: Promise<readonly MobileSolve[] | null> }) {
+  const entries = await data;
+  const capturedAt = Date.now();
   if (!entries?.length) {
-    return <MobileCard><p className={shared.empty}>{entries ? "최근 풀이가 없어요." : "최근 풀이를 불러오지 못했어요."}</p></MobileCard>;
+    return <MobileCard className={styles.solveEmpty}><p className={shared.empty}>{entries ? "최근 풀이가 없어요." : "최근 풀이를 불러오지 못했어요."}</p></MobileCard>;
   }
 
   return <SolveCarousel key={entries.map((entry) => entry.jungol_name).join(",")} cards={entries.map((entry) => {

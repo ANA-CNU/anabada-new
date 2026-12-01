@@ -1,36 +1,51 @@
 "use client";
 
 import { ArrowUpRight, ChevronRight, X } from "lucide-react";
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { SquircleSurface } from "@/components/ui/squircle";
 import type { MobileSolve } from "./data";
-import { problemTier, problemTitle, solveTime } from "./solve-details";
+import { formatRelativeSolveTime, problemTier, problemTitle, solveTime } from "./solve-details";
 import styles from "./solves.module.css";
 
 const day = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" });
 const clock = new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 
-function formatSolveTime(entry: MobileSolve, today: string) {
+function formatSolveTime(entry: MobileSolve, today: string, relativeAt?: number) {
   const time = solveTime(entry);
   if (time === null) return { dateTime: null, full: "시각 미상", short: "미상" };
   const date = day.format(time);
   const hours = clock.format(time);
+  const short = date === today ? hours : date.slice(5).replace("-", "/");
   return {
     dateTime: entry.submitted_at,
     full: `${date} ${hours}`,
-    short: date === today ? hours : date.slice(5).replace("-", "/"),
+    short: relativeAt === undefined ? short : formatRelativeSolveTime(time, relativeAt),
   };
 }
 
-export function SolveArchiveTable({ entries, capturedAt }: {
+export function SolveArchiveTable({ entries, capturedAt, relativeTime = false }: {
   readonly entries: readonly MobileSolve[];
   readonly capturedAt: number;
+  readonly relativeTime?: boolean;
 }) {
+  const [liveTime, setLiveTime] = useState(capturedAt);
   const [selected, setSelected] = useState<MobileSolve | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const dialogId = useId();
   const titleId = `${dialogId}-title`;
   const today = day.format(capturedAt);
+  const relativeAt = relativeTime ? Math.max(capturedAt, liveTime) : undefined;
+
+  useEffect(() => {
+    if (!relativeTime) return;
+    const refresh = () => setLiveTime(Date.now());
+    const timer = window.setInterval(refresh, 15_000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [relativeTime]);
 
   useLayoutEffect(() => {
     if (selected) dialog.current?.showModal();
@@ -38,13 +53,13 @@ export function SolveArchiveTable({ entries, capturedAt }: {
 
   return <>
     <SquircleSurface className={styles.tableSurface} radius="control">
-      <table className={styles.table}>
+      <table className={relativeTime ? `${styles.table} ${styles.relativeTimeTable}` : styles.table}>
         <caption className="sr-only">최근 해결한 백준 문제, 난이도, 해결자 및 한국 시간 기준 풀이 시각</caption>
         <colgroup><col className={styles.problemColumn} /><col className={styles.tierColumn} /><col className={styles.memberColumn} /><col className={styles.timeColumn} /></colgroup>
         <thead><tr><th scope="col">문제</th><th scope="col">난이도</th><th scope="col">해결자</th><th scope="col">시각</th></tr></thead>
         <tbody>{entries.map((entry, index) => {
           const tier = problemTier(entry.problem_tier);
-          const time = formatSolveTime(entry, today);
+          const time = formatSolveTime(entry, today, relativeAt);
           const title = problemTitle(entry);
           return (
             <tr key={`${entry.jungol_name}-${entry.problem}-${index}`} onClick={(event) => {
@@ -62,7 +77,7 @@ export function SolveArchiveTable({ entries, capturedAt }: {
                 {tier.step && <b>{tier.step}</b>}
               </span></td>
               <td><span className={styles.truncate}>{entry.jungol_name}</span></td>
-              <td className={styles.timeCell}>{time.dateTime === null ? time.short : <time dateTime={time.dateTime}>
+              <td className={styles.timeCell}>{time.dateTime === null ? time.short : <time dateTime={time.dateTime} title={relativeTime ? `${time.full} KST` : undefined}>
                 <span className={styles.timeShort}>{time.short}</span>
                 <span className={styles.timeFull}>{time.full}</span>
               </time>}</td>

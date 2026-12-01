@@ -29,6 +29,10 @@
   --mobile-body-size: .9375rem;
   --mobile-meta-size: .8125rem;
   --mobile-touch: 44px;
+  --mobile-feedback-time: 135ms;
+  --mobile-press-time: 90ms;
+  --mobile-overlay-time: 210ms;
+  --mobile-settle: cubic-bezier(.22, .78, .22, 1);
   --mobile-tab-height: 64px;
   --mobile-width: 560px;
   --paper: var(--mobile-canvas);
@@ -118,7 +122,12 @@
   content: "";
 }
 
-.accountAction:is(:hover, :active)::before { background: color-mix(in srgb, var(--mobile-tint), var(--mobile-text) 12%); }
+.accountAction::before, .headingAction::before {
+  transition: background-color var(--mobile-feedback-time) ease-out,
+    scale var(--mobile-press-time) var(--mobile-settle);
+}
+
+.accountAction:is(:active, [data-mobile-pressed])::before { background: color-mix(in srgb, var(--mobile-tint), var(--mobile-text) 12%); }
 
 .content {
   flex: 1;
@@ -159,7 +168,7 @@
   inline-size: 25%;
   block-size: var(--tab-icon-height);
   transform: translateX(calc(100% * var(--mobile-tab-destination, var(--mobile-tab-index))));
-  transition: transform 280ms cubic-bezier(.22, .78, .22, 1);
+  transition: transform 280ms var(--mobile-settle);
   pointer-events: none;
 }
 
@@ -200,9 +209,17 @@
 .tabTrack:not(:has([data-pending])) a[aria-current] .tabIcon,
 .tabIcon[data-pending] { color: var(--mobile-text); }
 
-.tabs a:active > :last-child { opacity: .72; }
+.tabIcon svg { transition: scale var(--mobile-press-time) var(--mobile-settle); }
+.tabs a:is(:active, [data-mobile-pressed]) > :last-child { opacity: .72; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .tabs a:is(:active, [data-mobile-pressed]) .tabIcon svg { scale: .88; }
+  :is(.accountAction, .headingAction):is(:active, [data-mobile-pressed])::before { scale: .95; }
+  .joinBanner:is(:active, [data-mobile-pressed]) { scale: .98; }
+}
 
 @media (prefers-reduced-motion: reduce) {
+  .shell { --mobile-feedback-time: 0ms; --mobile-press-time: 0ms; }
   .tabIndicator, .tabs a { transition: none; }
 }
 
@@ -249,6 +266,8 @@
   padding: 9px 14px;
   background: var(--mobile-text);
   color: var(--mobile-cover-ink);
+  transition: background-color var(--mobile-feedback-time) ease-out,
+    scale var(--mobile-press-time) var(--mobile-settle);
 }
 
 .joinBannerCopy { display: grid; gap: 2px; min-inline-size: 0; }
@@ -256,7 +275,7 @@
 .joinBannerCopy small { color: #50505a; font-size: .75rem; line-height: 1.5; font-variant-numeric: tabular-nums; }
 .joinBanner svg { flex: none; }
 
-.joinBanner:active { background: var(--mobile-accent); }
+.joinBanner:is(:active, [data-mobile-pressed]) { background: var(--mobile-accent); }
 .shell .joinBanner:focus-visible { outline-color: var(--mobile-cover-ink); }
 
 .section { margin-block-start: var(--mobile-section-gap); }
@@ -301,10 +320,15 @@
 
 .headingAction span { min-inline-size: 0; }
 .headingAction svg { flex: none; color: var(--mobile-muted); }
-.headingAction:is(:hover, :active)::before { background: color-mix(in srgb, var(--mobile-tint), var(--mobile-text) 12%); }
+.headingAction:is(:active, [data-mobile-pressed])::before { background: color-mix(in srgb, var(--mobile-tint), var(--mobile-text) 12%); }
+@media (hover: hover) and (pointer: fine) {
+  :is(.accountAction, .headingAction):hover::before {
+    background: color-mix(in srgb, var(--mobile-tint), var(--mobile-text) 12%);
+  }
+}
 .card { position: relative; background: var(--mobile-card); border: 1px solid var(--mobile-line); }
 .rows > li + li { border-block-start: 1px solid var(--mobile-line); }
-.shell .rankRow:active { background: var(--mobile-press); }
+.shell .rankRow:is(:active, [data-mobile-pressed]) { background: var(--mobile-press); }
 .rankRow {
   display: grid;
   align-items: center;
@@ -312,6 +336,7 @@
   column-gap: 8px;
   min-block-size: 68px;
   padding: 12px 14px;
+  transition: background-color var(--mobile-feedback-time) ease-out;
 }
 .rankRowFull { grid-template-columns: 28px 32px minmax(0, 1fr) auto; padding-block: 14px; }
 .rankRowFull .rowCopy { margin-inline-start: 4px; }
@@ -351,6 +376,10 @@
   color: var(--mobile-muted);
   font-size: .75rem;
   line-height: 1.4;
+}
+@media (scripting: enabled) {
+  /* Reveal the footer only after the home event section's position is known. */
+  .shell:has(> .content > [data-mobile-events-pending]) > .footer { display: none; }
 }
 .footerInner {
   container-type: inline-size;
@@ -395,7 +424,8 @@
 .footerAboutLinks a { font-weight: 600; }
 .footerContributorLinks a { min-block-size: 26px; padding-block: 2px; }
 .footer :is(a, h2) svg { display: block; flex: none; }
-.footer a:is(:hover, :active) { color: var(--mobile-text); text-decoration: underline; }
+.footer a { transition: color var(--mobile-feedback-time) ease-out; }
+.footer a:is(:hover, :active, [data-mobile-pressed]) { color: var(--mobile-text); text-decoration: underline; }
 .footerMeta,
 .footerLegal {
   display: flex;
@@ -435,3 +465,65 @@
 .pageHeading h1 { font-size: var(--mobile-title-size); line-height: 1.2; font-weight: 680; letter-spacing: -.045em; }
 .pageHeading p { color: var(--mobile-muted); font-size: .875rem; line-height: 1.55; }
 .pageHeading .pageEyebrow { font-size: var(--mobile-meta-size); font-weight: 550; font-variant-numeric: tabular-nums; }
+
+/* Keep streamed list content inside the same footprint as its server fallback. */
+.rankPanel {
+  --rank-row-size: 4.25rem;
+  --rank-trophy-size: 2rem;
+  block-size: calc(3 * var(--rank-row-size) + 4px);
+  padding-inline: 4px;
+}
+.rankPanelFull {
+  --rank-row-size: 4.75rem;
+  --rank-trophy-size: 1.75rem;
+  block-size: calc(7 * var(--rank-row-size) + 8px);
+  padding-inline: 0;
+}
+.rankScroll, .streamScroll {
+  min-block-size: 0;
+  block-size: 100%;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--mobile-line) transparent;
+}
+.rankScroll:focus-visible, .streamScroll:focus-visible {
+  outline: 2px solid var(--mobile-accent);
+  outline-offset: -2px;
+}
+.rankPanel .rankRow {
+  grid-template-columns: var(--rank-trophy-size) 28px minmax(0, 1fr) auto;
+  min-block-size: var(--rank-row-size);
+}
+.rankPanelFull .rankRowFull {
+  grid-template-columns: var(--rank-trophy-size) 32px minmax(0, 1fr) auto;
+}
+.rankPanel .rankNumber img {
+  inline-size: var(--rank-trophy-size);
+  block-size: var(--rank-trophy-size);
+}
+
+.skeletonMark {
+  display: block;
+  inline-size: var(--skeleton-width, 100%);
+  block-size: var(--skeleton-height, .625rem);
+  border-radius: 999px; /* squircle-exception: short skeleton strokes and circular marks */
+  background: color-mix(in srgb, var(--mobile-muted) 19%, var(--mobile-card));
+}
+.rankSkeletonOrdinal { inline-size: 1.25rem; justify-self: center; }
+.rankSkeletonAvatar { inline-size: 100%; aspect-ratio: 1; block-size: auto; }
+.rankSkeletonName { inline-size: min(80%, 6.5rem); }
+.rankSkeletonCounts { inline-size: min(90%, 8.5rem); block-size: .5rem; }
+.rankSkeletonScore { inline-size: 3rem; }
+.totalSkeleton {
+  display: inline-block;
+  inline-size: 3.25em;
+  block-size: .7em;
+  background: rgb(24 21 33 / 19%);
+}
+.joinBannerCopy small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.accountAction { inline-size: 5.25rem; }

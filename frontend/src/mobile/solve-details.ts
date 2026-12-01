@@ -28,3 +28,10 @@ export function solveTime(entry: MobileSolve) {
   const timestamp = Date.parse(entry.submitted_at);
   return Number.isFinite(timestamp) && timestamp > legacyTimestamp ? timestamp : null;
 }
+
+export function formatRelativeSolveTime(timestamp: number, now: number) {
+  const minutes = Math.floor((now - timestamp) / 60_000);
+  if (minutes < 1) return "방금 전";
+  if (minutes <= 300) return `${minutes}분 전`;
+  return `${Math.floor(minutes / 60)}시간 전`;
+}

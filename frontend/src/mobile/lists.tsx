@@ -1,6 +1,7 @@
 import { ChevronRight, Triangle } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
 import type { ReactNode } from "react";
 import { SquircleSurface } from "@/components/ui/squircle";
 import { ProfileAvatar } from "@/home/components/ProfileAvatar";
@@ -11,8 +12,11 @@ export const mobileNumber = new Intl.NumberFormat("ko-KR", { maximumFractionDigi
 export const mobileDate = new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", dateStyle: "medium" });
 export const mobileMonth = new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", year: "numeric", month: "long" });
 
-export function MobileCard({ children }: { readonly children: ReactNode }) {
-  return <SquircleSurface className={styles.card} radius="control">{children}</SquircleSurface>;
+export function MobileCard({ children, className = "" }: {
+  readonly children: ReactNode;
+  readonly className?: string;
+}) {
+  return <SquircleSurface className={`${styles.card} ${className}`} radius="control">{children}</SquircleSurface>;
 }
 
 export function SectionHeading({ id, title, action }: {
@@ -36,15 +40,49 @@ const trophyImages: Readonly<Partial<Record<number, string>>> = {
   3: "/bronze_tropy.png",
 };
 
-export function RankList({ entries, full = false }: {
-  readonly entries: readonly MobileRankingEntry[] | null;
+export function RankingPanel({ data, full = false }: {
+  readonly data: Promise<readonly MobileRankingEntry[] | null>;
   readonly full?: boolean;
 }) {
+  return <MobileCard className={full ? `${styles.rankPanel} ${styles.rankPanelFull}` : styles.rankPanel}>
+    <Suspense fallback={<RankingSkeleton full={full} />}>
+      <RankList data={data} full={full} />
+    </Suspense>
+  </MobileCard>;
+}
+
+const previewRankCount = 3;
+const visibleRankCount = 7;
+
+function RankingSkeleton({ full }: { readonly full: boolean }) {
+  return <div data-mobile-loading="ranking" role="status">
+    <span className="sr-only">랭킹을 불러오는 중이에요.</span>
+    <ol className={styles.rows} aria-hidden="true">
+      {Array.from({ length: full ? visibleRankCount : previewRankCount }, (_, index) => (
+        <li key={index} className={full ? `${styles.rankRow} ${styles.rankRowFull}` : styles.rankRow}>
+          <span className={`${styles.skeletonMark} ${styles.rankSkeletonOrdinal}`} />
+          <span className={`${styles.skeletonMark} ${styles.rankSkeletonAvatar}`} />
+          <span className={styles.rowCopy}>
+            <span className={`${styles.skeletonMark} ${styles.rankSkeletonName}`} />
+            {full && <span className={`${styles.skeletonMark} ${styles.rankSkeletonCounts}`} />}
+          </span>
+          <span className={`${styles.skeletonMark} ${styles.rankSkeletonScore}`} />
+        </li>
+      ))}
+    </ol>
+  </div>;
+}
+
+async function RankList({ data, full }: {
+  readonly data: Promise<readonly MobileRankingEntry[] | null>;
+  readonly full: boolean;
+}) {
+  const entries = await data;
   if (!entries?.length) {
-    return <MobileCard><p className={styles.empty}>{entries ? "아직 집계된 순위가 없어요." : "랭킹을 불러오지 못했어요."}</p></MobileCard>;
+    return <p className={styles.empty}>{entries ? "아직 집계된 순위가 없어요." : "랭킹을 불러오지 못했어요."}</p>;
   }
 
-  return <MobileCard>
+  return <div className={styles.rankScroll} tabIndex={full ? 0 : undefined} role={full ? "region" : undefined} aria-label={full ? "월간 순위 목록" : undefined}>
     <ol className={styles.rows}>
       {entries.map((entry) => {
         const trophy = trophyImages[entry.rank];
@@ -77,5 +115,5 @@ export function RankList({ entries, full = false }: {
         );
       })}
     </ol>
-  </MobileCard>;
+  </div>;
 }

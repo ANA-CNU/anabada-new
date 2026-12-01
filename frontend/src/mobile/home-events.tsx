@@ -77,30 +77,33 @@ function PastEvent({ event }: { readonly event: HomeEvent }) {
 }
 
 export async function MobileHomeEvents() {
-  const [ongoing, past] = await Promise.allSettled([loadHomeEventList("ongoing"), loadHomeEventList("past")]);
+  const [ongoing, past] = await Promise.allSettled([
+    loadHomeEventList("ongoing"),
+    loadHomeEventList("past"),
+  ]);
 
   return <>
-    <section className={shared.section} aria-labelledby="mobile-home-events">
-      <SectionHeading id="mobile-home-events" title="진행 중인 이벤트" />
-      {ongoing.status === "fulfilled" && ongoing.value.length > 0
-        ? <ul className={styles.ongoingList}>{ongoing.value.map((event, index) => (
-          <li key={`${event.event_title}-${event.startDate}-${index}`}><OngoingEvent event={event} /></li>
-        ))}</ul>
-        : <MobileCard><p className={styles.message}>{ongoing.status === "fulfilled"
-          ? "진행 중인 이벤트가 없어요."
-          : "진행 중인 이벤트를 불러오지 못했어요."}</p></MobileCard>}
-    </section>
-    <section className={shared.section} aria-labelledby="mobile-home-past-events">
-      <SectionHeading id="mobile-home-past-events" title="지난 이벤트" />
-      <MobileCard>
-        {past.status === "fulfilled" && past.value.length > 0
-          ? <ul className={shared.rows}>{past.value.map((event, index) => (
-            <li key={`${event.event_title}-${event.startDate}-${index}`}><PastEvent event={event} /></li>
-          ))}</ul>
-          : <p className={styles.message}>{past.status === "fulfilled"
-            ? "지난 이벤트가 없어요."
-            : "지난 이벤트를 불러오지 못했어요."}</p>}
-      </MobileCard>
-    </section>
+    {ongoing.status === "fulfilled" && ongoing.value.length > 0 && (
+      <section className={shared.section} aria-labelledby="mobile-home-events">
+        <SectionHeading id="mobile-home-events" title="진행 중인 이벤트" />
+        <ul className={styles.ongoingList}>
+          {ongoing.value.map((event, index) => (
+            <li key={`${event.event_title}-${event.startDate}-${index}`}><OngoingEvent event={event} /></li>
+          ))}
+        </ul>
+      </section>
+    )}
+    {past.status === "fulfilled" && past.value.length > 0 && (
+      <section className={shared.section} aria-labelledby="mobile-home-past-events">
+        <SectionHeading id="mobile-home-past-events" title="지난 이벤트" />
+        <MobileCard>
+          <ul className={shared.rows}>
+            {past.value.map((event, index) => (
+              <li key={`${event.event_title}-${event.startDate}-${index}`}><PastEvent event={event} /></li>
+            ))}
+          </ul>
+        </MobileCard>
+      </section>
+    )}
   </>;
 }

@@ -36,17 +36,12 @@ function latestByMember(entries: readonly MobileSolve[], limit: number) {
   });
 }
 
-export async function loadMobileHome() {
-  const [ranking, solves, total] = await Promise.allSettled([
-    loadMobileRanking(),
-    loadRecentSolves(1, 100),
-    backendJson<unknown>("/api/statistics/total-problems").then((body) => totalResponse.parse(body).data.total_problems),
-  ]);
-
+export function loadMobileHome() {
   return {
-    ranking: ranking.status === "fulfilled" ? ranking.value.slice(0, 3) : null,
-    solves: solves.status === "fulfilled" ? latestByMember(solves.value.entries, 8) : null,
-    total: total.status === "fulfilled" ? total.value : null,
-    capturedAt: Date.now(),
+    ranking: loadMobileRanking().then((entries) => entries.slice(0, 3)).catch(() => null),
+    solves: loadRecentSolves(1, 100).then(({ entries }) => latestByMember(entries, 8)).catch(() => null),
+    total: backendJson<unknown>("/api/statistics/total-problems")
+      .then((body) => totalResponse.parse(body).data.total_problems)
+      .catch(() => null),
   };
 }

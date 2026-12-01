@@ -23,7 +23,16 @@
 .mobileSettings .field input:focus-visible { border-color: var(--mobile-accent); }
 .mobileSettings .field .error { font-size: .8125rem; line-height: 1.5; }
 .mobileSettings .actions { gap: 8px 12px; }
-.mobileSettings .actions > button { min-block-size: var(--mobile-touch); padding: 8px 16px; font-size: .875rem; }
+.mobileSettings .actions > button {
+  min-block-size: var(--mobile-touch);
+  padding: 8px 16px;
+  font-size: .875rem;
+  transition: background-color var(--mobile-feedback-time) ease-out,
+    scale var(--mobile-press-time) var(--mobile-settle);
+}
 .mobileSettings .actions > button:focus-visible { outline-color: var(--mobile-canvas); }
-.mobileSettings .actions > button:active:enabled { background: var(--mobile-accent); }
+.mobileSettings .actions > button:enabled:is(:active, [data-mobile-pressed]) { background: var(--mobile-accent); }
+@media (prefers-reduced-motion: no-preference) {
+  .mobileSettings .actions > button:enabled:is(:active, [data-mobile-pressed]) { scale: .98; }
+}
 .mobileSettings .actions p { font-size: .8125rem; line-height: 1.6; }

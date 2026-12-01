@@ -21,7 +21,8 @@
 .solvedAction { background: var(--mobile-positive); color: var(--mobile-cover-ink); }
 .accountAction { background: var(--mobile-text); color: var(--mobile-canvas); }
 .page :is(.solvedAction, .accountAction):focus-visible { outline-color: var(--mobile-cover-ink); }
-:is(.solvedAction, .accountAction):active { opacity: .8; }
+:is(.solvedAction, .accountAction, .problemRow) { transition: opacity var(--mobile-feedback-time) ease-out; }
+:is(.solvedAction, .accountAction):is(:active, [data-mobile-pressed]) { opacity: .8; }
 
 .helpLinks { margin-block-start: 12px; background: var(--mobile-card); }
 .accountLinks { margin-block-start: 12px; border-block-start: 1px solid var(--mobile-line); }
@@ -38,7 +39,7 @@
 .shortcut + .shortcut { border-block-start: 1px solid var(--mobile-line); }
 .shortcut svg { color: var(--mobile-muted); }
 .page .shortcut:focus-visible { outline-offset: -5px; }
-.shortcut:active { background: var(--mobile-press); }
+.shortcut:is(:active, [data-mobile-pressed]) { background: var(--mobile-press); }
 .notice { margin-block-end: 16px; padding: 16px; color: var(--mobile-negative); background: var(--mobile-card); font-size: .875rem; line-height: 1.65; }
 
 .identityCard, .profileCard { background: var(--mobile-card); }
@@ -75,20 +76,39 @@
 .backLink { background: var(--mobile-card); color: var(--mobile-accent); }
 .profileLink { background: var(--mobile-tint); }
 :is(.solvedAction, .accountAction, .shortcut, .backLink, .profileLink, .logoutButton) svg { flex: none; }
-:is(.backLink, .profileLink, .logoutButton):active { background: var(--mobile-press); }
+:is(.backLink, .profileLink, .logoutButton):is(:active, [data-mobile-pressed]) { background: var(--mobile-press); }
 .problemRow > svg { flex: none; color: var(--mobile-muted); }
-.problemRow:active { opacity: .7; }
+.problemRow:is(:active, [data-mobile-pressed]) { opacity: .7; }
 .problemRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-block-size: 56px; padding: 8px 16px; }
 .problemCopy { display: grid; gap: 4px; min-inline-size: 0; }
 .problemCopy strong { font-size: .9375rem; font-weight: 600; line-height: 1.45; letter-spacing: -.02em; }
 .problemCopy small { color: var(--mobile-muted); font-size: .75rem; font-variant-numeric: tabular-nums; }
+.history { composes: disclosure from "./motion.module.css"; }
 .history + .history { border-block-start: 1px solid var(--mobile-line); }
 .history summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-block-size: 48px; padding: 8px 16px; cursor: pointer; list-style: none; font-size: .875rem; font-weight: 550; }
 .history summary::-webkit-details-marker { display: none; }
-.history summary svg { flex: none; color: var(--mobile-muted); }
+.history summary svg {
+  flex: none;
+  color: var(--mobile-muted);
+  transition: transform var(--mobile-feedback-time) var(--mobile-settle);
+}
 .history[open] summary svg { transform: rotate(180deg); }
 .history summary:focus-visible { outline: 2px solid var(--mobile-accent); outline-offset: -3px; }
-.history summary:active { background: var(--mobile-press); }
+:is(.shortcut, .backLink, .profileLink, .logoutButton, .history summary) {
+  transition: background-color var(--mobile-feedback-time) ease-out;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.solvedAction, .accountAction, .backLink, .profileLink, .logoutButton) {
+    transition: background-color var(--mobile-feedback-time) ease-out,
+      opacity var(--mobile-feedback-time) ease-out,
+      scale var(--mobile-press-time) var(--mobile-settle);
+  }
+
+  :is(.solvedAction, .accountAction, .backLink, .profileLink, .logoutButton):is(:active, [data-mobile-pressed]) { scale: .98; }
+}
+
+.history summary:is(:active, [data-mobile-pressed]) { background: var(--mobile-press); }
 .historyRow { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 12px 16px; font-size: .8125rem; line-height: 1.6; }
 .historyRow > :first-child { color: var(--mobile-muted); min-inline-size: 0; }
 .historyRow strong { flex: none; font-size: .875rem; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -104,6 +124,6 @@
 
 @media (hover: hover) and (pointer: fine) {
   :is(.shortcut, .backLink, .profileLink, .logoutButton):hover, .history summary:hover { background: var(--mobile-press); }
-  .problemRow:hover:not(:active) { opacity: .8; }
-  :is(.solvedAction, .accountAction):hover:not(:active) { opacity: .9; }
+  .problemRow:hover:not(:active, [data-mobile-pressed]) { opacity: .8; }
+  :is(.solvedAction, .accountAction):hover:not(:active, [data-mobile-pressed]) { opacity: .9; }
 }
