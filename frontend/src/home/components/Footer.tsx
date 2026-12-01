@@ -1,15 +1,7 @@
 import { Code, Github, ListChecks, Users } from "lucide-react";
 import Link from "next/link";
+import { copyrightYear, footerContributors, footerLinks } from "@/components/site/footer-data";
 import { cn } from "@/lib/utils";
-
-const repository = "https://github.com/ANA-CNU/anabada-new";
-
-const contributors = [
-  { name: "황현석", entryYear: 22, github: "https://github.com/hy3ons" },
-  { name: "최민우", entryYear: 18, github: "https://github.com/Sunkist18" },
-  { name: "안우진", entryYear: 21, github: "https://github.com/awj1052" },
-  { name: "이준휘", entryYear: 23, github: "https://github.com/JunhwiLee" },
-] as const;
 
 const features = [
   { label: "실시간 기여도 추적", dot: "bg-blue-400" },
@@ -22,7 +14,6 @@ const footerLink = "inline-flex min-h-11 items-center text-white/70 hover:text-w
 const footerTitle = "flex min-h-10 items-center gap-2 text-base font-semibold";
 const footerList = "mt-2 text-sm leading-5 text-white/70";
 const footerListRow = "min-h-7 items-center gap-2";
-const copyrightYear = new Intl.DateTimeFormat("en", { year: "numeric", timeZone: "Asia/Seoul" });
 
 export default function Footer({ className }: { readonly className?: string }) {
   return (
@@ -40,9 +31,9 @@ export default function Footer({ className }: { readonly className?: string }) {
             </p>
             <nav aria-label="하단 메뉴" className="mt-2 flex flex-wrap gap-x-4 text-sm">
               <Link href="/enter" className={footerLink}>참여 안내</Link>
-              <a href="https://anacnu.kr" className={footerLink}>ANA 동아리</a>
-              <a href="https://www.acmicpc.net/group/ranklist/13872" className={footerLink}>백준 그룹</a>
-              <a href={repository} className={footerLink}>GitHub</a>
+              <a href={footerLinks.club} className={footerLink}>ANA 동아리</a>
+              <a href={footerLinks.group} className={footerLink}>백준 그룹</a>
+              <a href={footerLinks.repository} className={footerLink}>GitHub</a>
             </nav>
           </div>
 
@@ -65,7 +56,7 @@ export default function Footer({ className }: { readonly className?: string }) {
               <Users className="size-5" aria-hidden="true" />제작자
             </h2>
             <ul aria-label="제작자 목록" className={footerList}>
-              {contributors.map(({ name, entryYear, github }) => (
+              {footerContributors.map(({ name, entryYear, github }) => (
                 <li key={name} className="grid grid-cols-[max-content_1fr] items-center gap-x-3">
                   <a href={github} target="_blank" rel="noopener noreferrer" className={cn(footerLink, footerListRow)}>
                     <Github className="size-4 shrink-0" aria-hidden="true" />{name}
@@ -85,7 +76,7 @@ export default function Footer({ className }: { readonly className?: string }) {
           <nav aria-label="정책 및 문의" className="flex flex-wrap gap-x-5">
             <Link href="/privacy" className={footerLink}>개인정보처리방침</Link>
             <Link href="/terms" className={footerLink}>이용약관</Link>
-            <a href={`${repository}/issues`} target="_blank" rel="noopener noreferrer" className={footerLink}>문의하기</a>
+            <a href={`${footerLinks.repository}/issues`} target="_blank" rel="noopener noreferrer" className={footerLink}>문의하기</a>
           </nav>
         </div>
       </div>

@@ -32,12 +32,20 @@ deploy = steps.find { |step| step['name'] == 'Render root environment and deploy
 check(validate.include?('[[ "$RUNNER_NAME" != bada_deploy ]]'), 'Deployment must verify the runner name')
 check(optional.none? { |key| validate.include?(key) }, 'Optional secrets must stay optional')
 check(!deploy.match?(/runtime-secrets|\.secrets|\bsource\b|\bssh\b|JUNGOL_DB_PASSWORD/), 'Obsolete secret provisioning or remote deployment')
-['repository="$HOME/anabada-new"', 'git clone --depth 1 --branch main --single-branch https://github.com/ANA-CNU/anabada-new.git "$repository"', 'git fetch --depth 1 origin main', 'git reset --hard origin/main', 'bash "$GITHUB_WORKSPACE/scripts/deploy/render-production-env.sh" "$repository/.env"'].each do |text|
+[
+  'repository="$HOME/anabada-new"',
+  'git init "$repository"',
+  'git -C "$repository" remote add origin https://github.com/ANA-CNU/anabada-new.git',
+  'git fetch --depth 1 origin "$GITHUB_SHA"',
+  'git reset --hard FETCH_HEAD',
+  '[[ "$(git rev-parse HEAD)" != "$GITHUB_SHA" ]]',
+  'bash "$GITHUB_WORKSPACE/scripts/deploy/render-production-env.sh" "$repository/.env"'
+].each do |text|
   check(deploy.include?(text), "Missing deployment gate: #{text}")
 end
 check(deploy.scan(/docker compose --env-file \.env -f docker-compose\.prod\.yaml up /).length == 1, 'Deployment must have one canonical Compose-up path')
 check(!deploy.match?(/run-migrations|--no-deps|--profile|--scale/), 'Deployment must not bypass Compose migration dependencies')
-check(!deploy.match?(/DEPLOY_SHA|git status --porcelain|git merge --ff-only|git pull --ff-only/), 'Deployment must not require an exact SHA or clean checkout')
+check(!deploy.match?(/origin\/main|git status --porcelain|git merge --ff-only|git pull --ff-only/), 'Deployment must use the workflow SHA and tolerate a dirty checkout')
 check(!File.read('scripts/deploy/render-production-env.sh').include?('COLLECTOR_RUN_ONCE'), 'Local collector one-shot setting must not enter generated production env')
 
 expected = {
@@ -119,6 +127,8 @@ Dir.mktmpdir('deployment-git-contract-') do |dir|
   check(system('git', '-C', seed, '-c', 'user.name=fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '-m', 'first'), 'Cannot commit disposable source repository')
   check(system('git', '-C', seed, 'remote', 'add', 'origin', origin), 'Cannot add disposable source remote')
   check(system('git', '-C', seed, 'push', 'origin', 'main'), 'Cannot push disposable source repository')
+  first_sha, _, status = Open3.capture3('git', '-C', seed, 'rev-parse', 'HEAD')
+  check(status.success?, 'Cannot read initial deployment fixture SHA')
   File.write(docker, <<~'SH')
     #!/usr/bin/env bash
     set -euo pipefail
@@ -151,7 +161,7 @@ Dir.mktmpdir('deployment-git-contract-') do |dir|
   fixture = (validate + "\n" + deploy).sub('https://github.com/ANA-CNU/anabada-new.git', "file://#{origin}")
   command_env = runtime.to_h { |key| [key, 'fake-workflow-value'] }
   command_env.merge!(
-    'HOME' => File.join(dir, 'checkout'), 'GITHUB_WORKSPACE' => root,
+    'HOME' => File.join(dir, 'checkout'), 'GITHUB_WORKSPACE' => root, 'GITHUB_SHA' => first_sha.strip,
     'RUNNER_NAME' => 'bada_deploy', 'PATH' => "#{dir}:#{ENV.fetch('PATH')}",
     'COMPOSE_LOG' => compose_log, 'NEXT_PUBLIC_KAKAO_MAP_API_KEY' => nil, 'WEBHOOK_URL' => nil,
     'SOLVED_AC_CLIENT_ID' => nil, 'SOLVED_AC_CLIENT_SECRET' => nil
@@ -177,7 +187,7 @@ Dir.mktmpdir('deployment-git-contract-') do |dir|
 
   _, errors, status = Open3.capture3(command_env, 'bash', '-se', stdin_data: fixture)
   check(status.success?, "Fresh clone deployment fixture failed: #{errors}")
-  check(File.exist?(File.join(repository, '.git')), 'Fresh deployment did not clone main')
+  check(File.exist?(File.join(repository, '.git')), 'Fresh deployment did not initialize its checkout')
   env_path = File.join(repository, '.env')
   check((File.stat(env_path).mode & 0o777) == 0o600, 'Deployment .env must be private')
   check(File.readlines(env_path).include?("WEBHOOK_URL=\"\"\n"), 'Optional webhook must render as empty')
@@ -197,11 +207,22 @@ Dir.mktmpdir('deployment-git-contract-') do |dir|
   check(system('git', '-C', seed, 'add', 'README.md'), 'Cannot stage disposable update')
   check(system('git', '-C', seed, '-c', 'user.name=fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '-m', 'second'), 'Cannot commit disposable update')
   check(system('git', '-C', seed, 'push', 'origin', 'main'), 'Cannot push disposable update')
+  second_sha, _, status = Open3.capture3('git', '-C', seed, 'rev-parse', 'HEAD')
+  check(status.success?, 'Cannot read updated deployment fixture SHA')
+  _, errors, status = Open3.capture3(command_env, 'bash', '-se', stdin_data: fixture)
+  check(status.success?, "Pinned deployment fixture failed after main advanced: #{errors}")
+  deployed_sha, _, status = Open3.capture3('git', '-C', repository, 'rev-parse', 'HEAD')
+  check(status.success? && deployed_sha.strip == first_sha.strip, 'Deployment followed main instead of its workflow SHA')
+  check(File.read(File.join(repository, 'README.md')) == "first\n", 'Pinned deployment did not restore the requested code')
+
+  command_env['GITHUB_SHA'] = second_sha.strip
   webhook = 'https://discord.com/api/webhooks/000000000000000000/placeholder-not-live'
   _, errors, status = Open3.capture3(command_env.merge('WEBHOOK_URL' => webhook), 'bash', '-se', stdin_data: fixture)
-  check(status.success?, 'Existing checkout reset fixture failed')
+  check(status.success?, "Existing checkout reset fixture failed: #{errors}")
+  deployed_sha, _, status = Open3.capture3('git', '-C', repository, 'rev-parse', 'HEAD')
+  check(status.success? && deployed_sha.strip == second_sha.strip, 'Deployment did not switch to the new workflow SHA')
   check(File.readlines(env_path).include?(%Q(WEBHOOK_URL="#{webhook}"\n)), 'Optional webhook did not reach the deployment environment')
-  check(File.read(File.join(repository, 'README.md')) == "second\n", 'Existing checkout did not reset tracked code to main')
+  check(File.read(File.join(repository, 'README.md')) == "second\n", 'Existing checkout did not reset tracked code to the workflow SHA')
   history, _, history_status = Open3.capture3('git', '-C', repository, 'rev-list', '--count', 'HEAD')
   check(history_status.success? && history.strip == '1', 'Existing deployment is not shallow after reset')
   check(File.read(File.join(repository, 'local-untracked')) == "preserve\n", 'Existing checkout lost an untracked file')

@@ -1,6 +1,5 @@
 import { ArrowUpRight, FileText } from "lucide-react";
 import Link from "next/link";
-import { z } from "zod";
 import { SquircleSurface } from "@/components/ui/squircle";
 import { PublicShell } from "@/components/site/public-shell";
 import { ContestArchiveCards } from "@/contest/ContestArchiveCards";
@@ -8,27 +7,21 @@ import { ContestLinkContent } from "@/contest/ContestLinkContent";
 import ActivitySection from "@/home/components/ActivitySection";
 import EventSection from "@/home/components/EventSection";
 import LastMonthRanking from "@/home/components/LastMonthRanking";
-import { parseMonthlyDrawResponse } from "@/home/components/monthly-draw/data";
 import UnifiedRankList from "@/home/components/UnifiedRankList";
-import { loadDashboard } from "@/home/server-data";
+import { loadDashboard, loadHomeEventList, loadMonthlyDraw, loadTotalProblems } from "@/home/server-data";
 import StatsSection from "@/home/stats/StatsSection";
-import { backendJson } from "@/server/backend";
-import { listPosts } from "@/server/board/repository";
+import { listLatestPosts } from "@/server/board/repository";
 import { BoardPostCards } from "./board/BoardPostCards";
 import CoverDotGrid from "./CoverDotGrid";
 import styles from "./home.module.css";
 
 export const dynamic = "force-dynamic";
 
-const eventResponse = z.object({ data: z.array(z.object({
-  event_title: z.string(), startDate: z.string(), endDate: z.string(), problems: z.string().nullable(),
-})) });
-
 async function loadEvents() {
   try {
     const [ongoing, past] = await Promise.all([
-      backendJson("/api/events/ongoing").then((body) => eventResponse.parse(body).data),
-      backendJson("/api/events/past").then((body) => eventResponse.parse(body).data),
+      loadHomeEventList("ongoing"),
+      loadHomeEventList("past"),
     ]);
     return { ongoing, past, capturedAt: Date.now() };
   } catch {
@@ -36,15 +29,13 @@ async function loadEvents() {
   }
 }
 
-const totalResponse = z.object({ data: z.object({ total_problems: z.number().int().nonnegative() }) });
-
 export default async function HomePage() {
   const [data, draw, total, events, posts] = await Promise.all([
     loadDashboard(),
-    backendJson("/api/ranking/selected-month-board").then(parseMonthlyDrawResponse).catch(() => null),
-    backendJson("/api/statistics/total-problems").then((body) => totalResponse.parse(body).data.total_problems).catch(() => undefined),
+    loadMonthlyDraw().catch(() => null),
+    loadTotalProblems().catch(() => undefined),
     loadEvents(),
-    listPosts(1).then(({ posts }) => posts.slice(0, 3)).catch(() => null),
+    listLatestPosts(3).catch(() => null),
   ]);
 
   return (

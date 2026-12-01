@@ -12,6 +12,7 @@ function contestImage(file: string, width: number, height: number) {
 type Judge = keyof typeof problemOrigins;
 
 export type ProblemPreview = ReturnType<typeof contestImage> & {
+  readonly id: number;
   readonly title: string;
   readonly href: string;
   readonly judge: Judge;
@@ -24,7 +25,7 @@ function problemPreview(
   image: string,
   size: readonly [width: number, height: number] = [1120, 1720],
 ): ProblemPreview {
-  return { ...contestImage(image, ...size), title, href: problemOrigins[judge] + id, judge };
+  return { ...contestImage(image, ...size), id, title, href: problemOrigins[judge] + id, judge };
 }
 
 export const thinkingPreviews = [
@@ -77,3 +78,20 @@ export const archiveDescriptions = {
     "직접 쓴 코드로 한 문제씩 해결하며 자신감을 얻고, 대회가 끝난 뒤에도 프로그래밍에 흥미를 이어갈 수 있도록 운영하고 있습니다.",
   ],
 } satisfies Record<ContestSeries["id"], readonly string[]>;
+
+export const swIt2026Problems = [
+  ["A", "스위트팝콘", "Easy"],
+  ["B", "색각 보정", "Easy"],
+  ["C", "조각난 사진", "Medium"],
+  ["D", "돌탑 쌓기", "Medium"],
+  ["E", "바보외판원", "Medium"],
+  ["F", "암호화 통신", "Medium"],
+  ["G", "스위트콘 찾기", "Medium"],
+  ["H", "중심격자점", "Medium"],
+  ["I", "제곱수의 합", "Hard"],
+  ["J", "소수 클러스터", "Hard"],
+  ["K", "해저 탐사", "Hard"],
+  ["L", "물류회사", "Hard"],
+  ["M", "순환소수", "Challenge"],
+  ["N", "마법의 옥수수", "Challenge"],
+] as const;

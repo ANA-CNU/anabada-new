@@ -5,7 +5,7 @@ import { Client, S3Error } from 'minio';
 import { db } from '../../src/server/db';
 import { deleteDraft, getDraft, listDrafts, saveDraft } from '../../src/server/board/drafts';
 import { getBoardImage, storeBoardImage } from '../../src/server/board/media';
-import { BoardError, createPost, deletePost, getPost, listPosts, popularTags, updatePost } from '../../src/server/board/repository';
+import { BoardError, createPost, deletePost, getPost, listLatestPosts, listPosts, popularTags, updatePost } from '../../src/server/board/repository';
 import { postInputSchema } from '../../src/server/board/validation';
 
 const owner = { userId: 1, displayName: '첫 번째 회원', isAdmin: false };
@@ -39,6 +39,7 @@ try {
   const page2 = await listPosts(2);
   assert.equal(page1.total, 14);
   assert.equal(page1.posts.length, 12);
+  assert.deepEqual(await listLatestPosts(3), page1.posts.slice(0, 3));
   assert.equal(page2.posts.length, 2);
   assert.equal(new Set([...page1.posts, ...page2.posts].map((value) => value.id)).size, 14);
   assert.equal((await listPosts(999)).page, 2);

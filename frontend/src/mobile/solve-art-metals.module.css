@@ -1,0 +1,16 @@
+.art[data-art-tier] {
+  display: grid;
+  align-items: center;
+  justify-items: end;
+  padding-inline-end: 5px;
+  padding-block-start: 8px;
+  background: radial-gradient(ellipse at 76% 54%, color-mix(in srgb, var(--tier-ink) 15%, transparent), transparent 72%);
+  mask-image: linear-gradient(to right, transparent, #000 44%);
+}
+
+.art > img {
+  display: block;
+  inline-size: min(100%, 152px);
+  block-size: auto;
+  opacity: .84;
+}

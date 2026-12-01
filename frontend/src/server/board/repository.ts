@@ -47,7 +47,19 @@ function postFromRow(row: PostRow, tags: readonly TagRow[]): Post {
     excerpt: row.excerpt, bodyKey: row.body_key, createdAt: mysqlDate(row.created_at), updatedAt: mysqlDate(row.updated_at),
     tags: tags.filter((tag) => tag.post_id === row.id).map((tag) => tag.tag) };
 }
-export async function listPosts(page: number, tag?: string, q?: string, authorId?: number) {
+async function postsWithTags(rows: readonly PostRow[]): Promise<readonly Post[]> {
+  if (rows.length === 0) return [];
+  const [tags] = await db.query<TagRow[]>('SELECT post_id, tag FROM board_post_tag WHERE post_id IN (?) ORDER BY tag', [rows.map((row) => row.id)]);
+  return rows.map((row) => postFromRow(row, tags));
+}
+export async function listLatestPosts(limit: number) {
+  const [rows] = await db.execute<PostRow[]>(
+    'SELECT p.* FROM board_post p ORDER BY p.created_at DESC, p.id DESC LIMIT ?',
+    [limit],
+  );
+  return postsWithTags(rows);
+}
+export async function listPosts(page: number, tag?: string, q?: string, authorId?: number, oldestFirst = false) {
   const conditions = [
     ...(tag ? ['EXISTS (SELECT 1 FROM board_post_tag t WHERE t.post_id = p.id AND t.tag = ?)'] : []),
     ...(q ? ['LOCATE(?, p.title) > 0'] : []),
@@ -59,10 +71,9 @@ export async function listPosts(page: number, tag?: string, q?: string, authorId
   const total = Number(counts[0]?.total ?? 0);
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const currentPage = Math.min(page, pages);
-  const [rows] = await db.query<PostRow[]>(`SELECT p.* FROM board_post p ${where} ORDER BY p.created_at DESC, p.id DESC LIMIT ? OFFSET ?`, [...params, PAGE_SIZE, (currentPage - 1) * PAGE_SIZE]);
-  if (rows.length === 0) return { posts: [], total, pages, page: currentPage };
-  const [tags] = await db.query<TagRow[]>('SELECT post_id, tag FROM board_post_tag WHERE post_id IN (?) ORDER BY tag', [rows.map((row) => row.id)]);
-  return { posts: rows.map((row) => postFromRow(row, tags)), total, pages, page: currentPage };
+  const direction = oldestFirst ? "ASC" : "DESC";
+  const [rows] = await db.query<PostRow[]>(`SELECT p.* FROM board_post p ${where} ORDER BY p.created_at ${direction}, p.id ${direction} LIMIT ? OFFSET ?`, [...params, PAGE_SIZE, (currentPage - 1) * PAGE_SIZE]);
+  return { posts: await postsWithTags(rows), total, pages, page: currentPage };
 }
 export async function popularTags(): Promise<readonly { readonly tag: string; readonly total: number }[]> {
   interface PopularTag extends RowDataPacket { readonly tag: string; readonly total: number | string }

@@ -1,4 +1,4 @@
-.page {
+.page, .mobileWorkspace {
   --board-s1: .25rem;
   --board-s2: .5rem;
   --board-s3: .75rem;
@@ -8,6 +8,8 @@
   --board-s7: 3rem;
   --board-s8: 4rem;
   --board-danger: #f0a7a4;
+}
+.page {
   width: min(100% - var(--board-s8), 1240px);
   margin-inline: auto;
   padding-block: var(--board-s8) 6rem;
@@ -94,7 +96,10 @@ a.articleAuthor:hover span { text-decoration: underline; text-underline-offset: 
 .body code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
 .articleFooter { border-top: 1px solid var(--line); padding-block: var(--board-s5); display: flex; justify-content: space-between; gap: var(--board-s4); }
 .ownerActions { display: flex; align-items: flex-start; gap: var(--board-s3); }
-.delete { font-size: .9375rem; }
+.delete {
+  composes: disclosure from "../../mobile/motion.module.css";
+  font-size: .9375rem;
+}
 .delete summary { cursor: pointer; color: var(--board-danger); min-height: 48px; padding: var(--board-s3); display: flex; align-items: center; }
 .delete form { padding: var(--board-s4); background: color-mix(in srgb, var(--board-danger) 5%, transparent); max-width: 280px; }
 .delete p { font-size: .875rem; line-height: 1.7; margin: 0 0 var(--board-s3); }
@@ -126,6 +131,7 @@ a.articleAuthor:hover span { text-decoration: underline; text-underline-offset: 
 .editorBar button[aria-pressed=true] { background: color-mix(in srgb, var(--surface) 84%, var(--ink)); color: var(--ink); }
 .editorBar button:disabled { opacity: .4; cursor: default; }
 .formulaDialog {
+  composes: viewer from "../../mobile/motion.module.css";
   position: fixed;
   inset: 0;
   margin: auto;
@@ -190,7 +196,9 @@ a.articleAuthor:hover span { text-decoration: underline; text-underline-offset: 
 }
 .editable [data-resize-container]:is(:hover, .ProseMirror-selectednode, [data-resize-state=true]) [data-resize-handle] { opacity: 1; }
 
-.previewDialog { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 5dvh 12px; background: transparent; color: var(--ink); overflow: auto; }
+.previewDialog {
+  composes: overlay from "../../mobile/motion.module.css";
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 5dvh 12px; background: transparent; color: var(--ink); overflow: auto; }
 .previewDialog[open] { display: flex; }
 .previewPanel { flex: none; width: 900px; max-height: 90dvh; margin: auto; border: 1px solid var(--line); background: var(--paper); overflow: auto; }
 .previewDialog::backdrop { background: rgb(0 0 0 / 70%); }
@@ -207,3 +215,137 @@ a.articleAuthor:hover span { text-decoration: underline; text-underline-offset: 
 .mineRow { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: var(--board-s3); padding-block: var(--board-s4); border-bottom: 1px solid var(--line); }
 .mineTitle { display: block; padding-block: var(--board-s2); font-weight: 550; }
 .mineTitle:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.mobileWorkspace .page { width: 100%; padding-block: 0; }
+.mobileWorkspace .back { margin-block-end: 12px; }
+.mobileWorkspace :is(.editorHeader, .mineHeader) { margin-block-end: 24px; }
+.mobileWorkspace :is(.editorHeader, .mineHeader) h1 { font-size: var(--mobile-title-size); font-weight: 680; line-height: 1.2; letter-spacing: -.045em; }
+.mobileWorkspace .form { gap: 24px; }
+.mobileWorkspace .field { gap: 10px; }
+.mobileWorkspace .field label { font-size: .875rem; font-weight: 650; }
+.mobileWorkspace .field > input { min-height: 52px; border-color: var(--mobile-line); padding: 12px 14px; font-size: 1rem; }
+.mobileWorkspace .field > input:focus { border-color: var(--mobile-muted); }
+.mobileWorkspace .editorBar { gap: 8px; padding: 8px; }
+.mobileWorkspace .editorModes { gap: 4px; }
+.mobileWorkspace .editorTools { width: 100%; gap: 2px; padding-top: 8px; border-top: 1px solid var(--mobile-line); }
+.mobileWorkspace .editorBar button {
+  min-width: 44px;
+  min-height: 44px;
+  font-size: .8125rem;
+  transition: background-color var(--mobile-feedback-time) ease-out, color var(--mobile-feedback-time) ease-out;
+}
+.mobileWorkspace .editorBar button:enabled:is(:active, [data-mobile-pressed]) {
+  background: var(--mobile-tint);
+  color: var(--mobile-text);
+}
+.mobileWorkspace .editorModes button { padding-inline: 12px; }
+.mobileWorkspace .editable { min-height: 280px; padding: 14px; font-size: 1rem; }
+.mobileWorkspace :is(.hint, .editorHint) { font-size: .75rem; line-height: 1.6; }
+.mobileWorkspace .formActions {
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+  padding-block-start: 10px;
+  border-block-start: 1px solid var(--mobile-line);
+}
+.mobileWorkspace .writeActions { display: contents; }
+.mobileWorkspace .writeActions .primary { margin-inline-start: auto; padding-inline: 12px; }
+.mobileWorkspace :is(.back, .primary, .secondary, .danger, .deleteTrigger, .pagination :where(a)) {
+  position: relative;
+  isolation: isolate;
+  min-block-size: var(--mobile-touch);
+  min-inline-size: var(--mobile-touch);
+  max-inline-size: 100%;
+  gap: 6px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  font-size: .8125rem;
+  font-weight: 650;
+  line-height: 1.35;
+  transform: none;
+}
+.mobileWorkspace :is(.back, .primary, .secondary, .danger, .deleteTrigger, .pagination :where(a))::before {
+  position: absolute;
+  z-index: -1;
+  inset: 4px 0;
+  border-radius: var(--squircle-radius-control); /* squircle-exception: inset paint inside a full touch target */
+  corner-shape: squircle;
+  background: var(--workspace-action-fill, var(--mobile-tint));
+  transition: background-color var(--mobile-feedback-time) ease-out,
+    scale var(--mobile-press-time) var(--mobile-settle);
+  pointer-events: none;
+  content: "";
+}
+.mobileWorkspace :is(.back, .primary, .secondary, .danger, .deleteTrigger, .pagination :where(a)):focus-visible {
+  outline: 2px solid var(--mobile-accent);
+  outline-offset: -2px;
+}
+.mobileWorkspace :is(.back, .primary, .secondary, .danger, .deleteTrigger, .pagination :where(a)):not(:disabled):is(:active, [data-mobile-pressed])::before {
+  background: var(--workspace-action-press, var(--mobile-press));
+}
+@media (hover: hover) and (pointer: fine) {
+  .mobileWorkspace :is(.back, .primary, .secondary, .danger, .deleteTrigger, .pagination :where(a)):not(:disabled):hover::before {
+    background: var(--workspace-action-press, var(--mobile-press));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mobileWorkspace :is(.back, .primary, .secondary, .danger, .deleteTrigger, .pagination :where(a)):is(:active, [data-mobile-pressed]):not(:disabled)::before { scale: .96; }
+}
+
+.mobileWorkspace .primary {
+  --workspace-action-fill: var(--mobile-text);
+  --workspace-action-press: var(--mobile-accent);
+  padding-inline: 14px;
+}
+.mobileWorkspace :is(.editorNavigation > .back:last-child, .formActions > a, .formulaActions > .secondary) {
+  --workspace-action-fill: var(--mobile-card);
+  color: var(--mobile-muted);
+}
+.mobileWorkspace :is(.formActions .secondary, .deleteTrigger) { padding-inline: 8px; }
+.mobileWorkspace .secondary:disabled { opacity: .6; cursor: default; }
+.mobileWorkspace .formulaModes button[aria-pressed=true] {
+  --workspace-action-fill: var(--mobile-text);
+  --workspace-action-press: var(--mobile-accent);
+  background: transparent;
+  color: var(--mobile-canvas);
+}
+.mobileWorkspace .mineRow { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding-block: 18px; }
+.mobileWorkspace .mineTitle { display: flex; align-items: center; min-height: 44px; font-size: 1rem; font-weight: 650; line-height: 1.5; }
+.mobileWorkspace .mineRow time { font-size: .75rem; }
+.mobileWorkspace .mineSection + .mineSection { margin-top: 32px; }
+.mobileWorkspace .mineSection h2 { padding-bottom: 14px; font-size: var(--mobile-heading-size); font-weight: 650; }
+.mobileWorkspace .mineSection h2 span { font-size: .875rem; font-weight: 500; }
+.mobileWorkspace .mineSection > p { margin-block: 20px; font-size: .875rem; }
+.mobileWorkspace .ownerActions { flex-wrap: wrap; gap: 4px 8px; }
+.mobileWorkspace .deleteTrigger {
+  --workspace-action-fill: color-mix(in srgb, var(--mobile-negative) 7%, var(--mobile-card));
+  --workspace-action-press: color-mix(in srgb, var(--mobile-negative) 12%, transparent);
+  inline-size: fit-content;
+  color: var(--mobile-negative);
+}
+.mobileWorkspace .danger {
+  --workspace-action-fill: var(--mobile-negative);
+  --workspace-action-press: color-mix(in srgb, var(--mobile-negative) 86%, var(--mobile-canvas));
+  color: var(--mobile-canvas);
+}
+.mobileWorkspace .delete[open] { flex-basis: 100%; min-inline-size: 0; }
+.mobileWorkspace .delete[open] .deleteTrigger { --workspace-action-fill: var(--workspace-action-press); }
+.mobileWorkspace .delete form {
+  max-inline-size: none;
+  margin-block-start: 4px;
+  padding: 12px;
+  border-radius: var(--squircle-radius-surface); /* squircle-exception: mobile disclosure panel */
+  corner-shape: squircle;
+}
+.mobileWorkspace .previewPanel { width: min(100%, 560px); }
+.mobileWorkspace :is(.previewBar, .previewArticle) { padding-inline: 16px; }
+.mobileWorkspace .previewBar { gap: 8px; font-size: .8125rem; }
+.mobileWorkspace .previewArticle h1 { font-size: 1.75rem; }
+.mobileWorkspace .previewArticle .articleCover { display: none; }
+.mobileWorkspace .previewArticle .articleHeader:has(.rowTags:empty) { padding-bottom: 20px; }
+.mobileWorkspace .previewArticle .articleHeader:has(.rowTags:empty) h1 { margin-bottom: 0; }
+.mobileWorkspace .previewArticle .rowTags:empty { display: none; }
+.mobileWorkspace .previewArticle .body { padding-block: 24px; font-size: 1rem; line-height: 1.8; }
+.mobileWorkspace .field :is(.source, .formulaDialog textarea) { font-size: 1rem; }

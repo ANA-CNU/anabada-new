@@ -32,11 +32,14 @@ export class ActivityRepository {
     private readonly database: DatabaseExecutor,
     private readonly handleColumn: UserHandleColumn = "jungol_name",
   ) {}
-  async problemsForUser(userId: number): Promise<readonly ProblemDto[]> {
+  async problemsForUser(
+    userId: number,
+    limit: number,
+  ): Promise<readonly ProblemDto[]> {
     return this.database.select(
       operations.userProblems,
-      "SELECT CAST(p.id AS CHAR) AS id, p.user_id, p.problem, p.problem_name, p.problem_tier, p.submitted_at, p.level, p.repeatation, p.verdict, CAST(p.external_submission_id AS CHAR) AS external_submission_id, p.score FROM problem p WHERE p.user_id = ? AND p.repeatation = 0 AND p.verdict = 'accepted' ORDER BY p.submitted_at DESC LIMIT 50",
-      [userId],
+      "SELECT CAST(p.id AS CHAR) AS id, p.user_id, p.problem, p.problem_name, p.problem_tier, p.submitted_at, p.level, p.repeatation, p.verdict, CAST(p.external_submission_id AS CHAR) AS external_submission_id, p.score FROM problem p WHERE p.user_id = ? AND p.repeatation = 0 AND p.verdict = 'accepted' ORDER BY p.submitted_at DESC, p.id DESC LIMIT ?",
+      [userId, limit],
       problemDtoSchema,
     );
   }
@@ -46,7 +49,7 @@ export class ActivityRepository {
   ): Promise<readonly RecentSolvedDto[]> {
     return this.database.select(
       operations.recent,
-      `SELECT u.${this.handleColumn} AS display_name, u.${this.handleColumn} AS jungol_name, u.korean_name, p.problem, p.problem_name, p.submitted_at FROM problem p JOIN user u ON p.user_id = u.id WHERE p.repeatation = 0 AND p.verdict = 'accepted' ORDER BY p.submitted_at DESC LIMIT ? OFFSET ?`,
+      `SELECT u.${this.handleColumn} AS display_name, u.${this.handleColumn} AS jungol_name, u.korean_name, p.problem, p.problem_name, p.problem_tier, p.submitted_at FROM problem p JOIN user u ON p.user_id = u.id WHERE p.repeatation = 0 AND p.verdict = 'accepted' ORDER BY p.submitted_at DESC, p.id DESC LIMIT ? OFFSET ?`,
       [limit, offset],
       recentSolvedDtoSchema,
     );

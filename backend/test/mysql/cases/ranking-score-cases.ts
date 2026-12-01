@@ -138,9 +138,35 @@ export async function runRankingScoreCases(
       created_at: "2026-09-01T00:00:00.000Z",
     },
   ]);
+  await context.rawPool.execute(
+    "INSERT INTO score_history (id, user_id, bias, created_at) VALUES (406, 1, 1, '2026-09-03 00:00:00')",
+  );
+  try {
+    for (const [page, id] of [
+      [1, 406],
+      [2, 405],
+    ]) {
+      const response = await getRankingResponse(
+        context,
+        `/api/statistics/recently-score?page=${page}&limit=1`,
+      );
+      expect(response.status).toBe(200);
+      expect(await response.json()).toMatchObject({ data: [{ id }] });
+    }
+    const score = await getRankingResponse(
+      context,
+      "/api/score_history/user/1?limit=1",
+    );
+    expect(score.status).toBe(200);
+    expect(await score.json()).toEqual([expect.objectContaining({ id: 406 })]);
+  } finally {
+    await context.rawPool.execute("DELETE FROM score_history WHERE id = 406");
+  }
   for (const path of [
     "/api/board/user/0/rank-history",
+    "/api/board/user/1/rank-history?limit=201",
     "/api/score_history/user/nope",
+    "/api/score_history/user/1?limit=0",
     "/api/statistics/recently-score?page=0",
     "/api/statistics/recently-score/top?limit=501",
   ]) {

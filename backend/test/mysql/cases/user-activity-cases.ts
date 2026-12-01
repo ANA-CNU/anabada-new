@@ -87,6 +87,19 @@ export async function runUserActivityCases(
       score: 12.5,
     },
   ]);
+  const limitedProblems = await userRequest(
+    context,
+    "/api/user/2/problems?limit=1",
+  );
+  expect(limitedProblems.status).toBe(200);
+  expect(await limitedProblems.json()).toEqual([
+    expect.objectContaining({ id: "103" }),
+  ]);
+  const invalidLimit = await userRequest(
+    context,
+    "/api/user/2/problems?limit=51",
+  );
+  expect(invalidLimit.status).toBe(400);
 
   const summary = await userRequest(context, "/api/user/1/monthly-summary");
   expect(summary.status).toBe(200);
@@ -119,6 +132,7 @@ export async function runUserActivityCases(
         korean_name: "무시",
         problem: 3000,
         problem_name: "무시 사용자 최근 해결",
+        problem_tier: 1,
         submitted_at: "2026-09-03T00:00:00.000Z",
       },
       {
@@ -127,6 +141,7 @@ export async function runUserActivityCases(
         korean_name: "가나다",
         problem: 1000,
         problem_name: "현재월",
+        problem_tier: 12,
         submitted_at: "2026-09-01T00:00:00.000Z",
       },
       {
@@ -135,6 +150,7 @@ export async function runUserActivityCases(
         korean_name: null,
         problem: 2000,
         problem_name: "지난달",
+        problem_tier: 8,
         submitted_at: "2026-08-15T00:00:00.000Z",
       },
       {
@@ -143,15 +159,37 @@ export async function runUserActivityCases(
         korean_name: null,
         problem: 1970,
         problem_name: "요약 기준선",
+        problem_tier: 0,
         submitted_at: "1970-01-01T00:00:00.000Z",
       },
     ],
     message: "최근 해결된 문제 페이지 1 조회 성공",
     summary: {
       count: 4,
+      has_more: false,
       description: "중복 제거된 최근 해결된 문제 목록",
       order: "해결 시간 기준 내림차순",
     },
+  });
+
+  // Pagination keeps the requested page size and knows when the last page is full.
+  const firstPage = await userRequest(
+    context,
+    "/api/statistics/recently-solved?limit=2",
+  );
+  expect(firstPage.status).toBe(200);
+  expect(await firstPage.json()).toMatchObject({
+    data: [{ problem: 3000 }, { problem: 1000 }],
+    summary: { count: 2, has_more: true },
+  });
+  const secondPage = await userRequest(
+    context,
+    "/api/statistics/recently-solved?limit=2&page=2",
+  );
+  expect(secondPage.status).toBe(200);
+  expect(await secondPage.json()).toMatchObject({
+    data: [{ problem: 2000 }, { problem: 1970 }],
+    summary: { count: 2, has_more: false },
   });
 
   await context.rawPool.execute(
