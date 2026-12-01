@@ -1,62 +1,85 @@
 "use client";
 
-import { Pause, Play } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
+import { codeMark } from "./hero-art";
+import { frameInterval, heroFrameAt, sequenceDuration } from "./hero-sequence";
 import styles from "./hero.module.css";
 
-const codeArt = [
-  "            .           +    ",
-  "         <<       ///   >>   ",
-  "        <<<      ///     >>> ",
-  "      <<<       ///       >>>",
-  "    <<<        ///         >>>",
-  "  <<<         ///           >>>",
-  "    <<<      ///           >>>",
-  "      <<<   ///           >>>",
-  "        << ///           >>",
-  "         <///           >>   ",
-  "  +       ///             .  ",
-].join("\n");
+const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
 
 export function HeroCode() {
   const layerRef = useRef<HTMLDivElement>(null);
-  const [paused, setPaused] = useState(false);
+  const textRef = useRef<HTMLPreElement>(null);
 
   useEffect(() => {
     const layer = layerRef.current;
-    if (!layer || typeof IntersectionObserver !== "function") return;
+    const text = textRef.current;
+    if (!layer || !text || typeof IntersectionObserver !== "function") return;
 
+    const motion = window.matchMedia(reducedMotionQuery);
     let inView = false;
-    const updateVisibility = () => {
-      layer.toggleAttribute("data-in-view", inView && !document.hidden);
-    };
+    let request = 0;
+    let previousTime: number | undefined;
+    let elapsed = 0;
+    let frameTime = 0;
+
+    function draw(time: number) {
+      if (!layer || !text) return;
+      const frame = heroFrameAt(time);
+      if (text.textContent !== frame.text) text.textContent = frame.text;
+      if (layer.dataset.heroScene !== frame.scene) layer.dataset.heroScene = frame.scene;
+    }
+
+    function tick(timestamp: number) {
+      if (previousTime !== undefined) {
+        elapsed = (elapsed + Math.min(timestamp - previousTime, 100)) % sequenceDuration;
+      }
+      previousTime = timestamp;
+      const nextFrameTime = Math.floor(elapsed / frameInterval) * frameInterval;
+      if (nextFrameTime !== frameTime) {
+        frameTime = nextFrameTime;
+        draw(frameTime);
+      }
+      request = requestAnimationFrame(tick);
+    }
+
+    function stop() {
+      cancelAnimationFrame(request);
+      request = 0;
+      previousTime = undefined;
+    }
+
+    function updatePlayback() {
+      const shouldPlay = inView && !document.hidden && !motion.matches;
+      if (shouldPlay && !request) request = requestAnimationFrame(tick);
+      if (!shouldPlay) stop();
+      if (motion.matches && frameTime !== 0) {
+        elapsed = 0;
+        frameTime = 0;
+        draw(0);
+      }
+    }
+
     const observer = new IntersectionObserver(([entry]) => {
       inView = entry?.isIntersecting ?? false;
-      updateVisibility();
+      updatePlayback();
     });
-
     observer.observe(layer);
-    document.addEventListener("visibilitychange", updateVisibility);
-    layer.setAttribute("data-motion-ready", "");
+    document.addEventListener("visibilitychange", updatePlayback);
+    motion.addEventListener("change", updatePlayback);
+
     return () => {
+      stop();
       observer.disconnect();
-      document.removeEventListener("visibilitychange", updateVisibility);
-      layer.removeAttribute("data-in-view");
-      layer.removeAttribute("data-motion-ready");
+      document.removeEventListener("visibilitychange", updatePlayback);
+      motion.removeEventListener("change", updatePlayback);
+      draw(0);
     };
   }, []);
 
-  return <div ref={layerRef} className={styles.codeLayer} data-paused={paused || undefined}>
-    <div className={styles.codeDrawing} aria-hidden="true">
-      <pre className={styles.codeInk}>{codeArt}</pre>
+  return (
+    <div ref={layerRef} className={styles.codeDrawing} data-hero-scene="code-mark" aria-hidden="true">
+      <pre ref={textRef} className={styles.codeInk}>{codeMark}</pre>
     </div>
-    <button
-      type="button"
-      className={styles.pauseControl}
-      aria-label={paused ? "커버 애니메이션 재생" : "커버 애니메이션 일시 정지"}
-      onClick={() => setPaused((current) => !current)}
-    >
-      {paused ? <Play aria-hidden="true" size={15} /> : <Pause aria-hidden="true" size={15} />}
-    </button>
-  </div>;
+  );
 }

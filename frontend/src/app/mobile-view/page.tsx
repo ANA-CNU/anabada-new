@@ -19,15 +19,17 @@ export default function MobileHomePage() {
   const { ranking, solves, total } = loadMobileHome();
 
   return <>
-    <SquircleSurface asChild radius="surface">
-      <section className={hero.cover} aria-labelledby="mobile-home-title">
-        <div className={hero.copy}>
-          <h1 id="mobile-home-title">ANABADA.</h1>
-          <p>충남대학교 ANA 알고리즘 커뮤니티</p>
-        </div>
+    <section className={hero.masthead} aria-labelledby="mobile-home-title">
+      <div className={hero.opening}>
+        <SquircleSurface className={hero.cover} radius="surface">
+          <div className={hero.copy}>
+            <h1 id="mobile-home-title">ANABADA.</h1>
+            <p>충남대학교 ANA 알고리즘 커뮤니티</p>
+          </div>
+        </SquircleSurface>
         <HeroCode />
-      </section>
-    </SquircleSurface>
+      </div>
+    </section>
     <SquircleSurface asChild radius="surface">
       <Link href="/enter" prefetch={false} className={styles.joinBanner}>
         <span className={styles.joinBannerCopy}>
