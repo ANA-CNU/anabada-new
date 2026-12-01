@@ -118,7 +118,10 @@ async function dev(values) {
 function test() {
   for (const app of Object.keys(apps)) install(app);
   run(process.execPath, ["--test", "scripts/local/env.test.mjs"]);
-  run("bun", ["run", "test:unit"], { cwd: resolve(root, "backend") });
+  const backend = { cwd: resolve(root, "backend") };
+  run("bun", ["run", "test:unit"], backend);
+  run("bun", ["run", "typecheck"], backend);
+  run("bun", ["run", "lint"], backend);
   run(npm, ["test"], { cwd: resolve(root, "migrations") });
   run(process.execPath, ["node_modules/playwright/cli.js", "install", "chromium"], { cwd: resolve(root, "collector") });
   run(npm, ["test"], { cwd: resolve(root, "collector") });

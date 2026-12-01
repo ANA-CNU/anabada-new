@@ -41,7 +41,7 @@ docker compose -p anabada-local-dev --env-file .env.dev -f docker-compose.dev.ya
 
 | 명령 | 검증 범위 |
 | --- | --- |
-| `npm test` | 환경 설정, 인증, ASCII, 백엔드·마이그레이터·수집기 단위 테스트, 프런트엔드 타입·린트 |
+| `npm test` | 환경 설정, 인증, ASCII, 백엔드·마이그레이터·수집기 단위 테스트, 프런트엔드와 백엔드의 타입·린트 |
 | `npm run test:integration` | 일회용 MySQL 기반 수집·API 계약, 운영 빌드 기반 브라우저 스모크 |
 | `npm run test:local-auth` | 실행 중인 dev/stage에서 회원·관리자 로그인, 교차 출처 차단, 운영 모드 차단 |
 | `npm --prefix frontend run build` | Next.js 프로덕션 빌드 |
