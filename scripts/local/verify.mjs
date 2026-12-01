@@ -112,7 +112,7 @@ function setupApps(apps) {
   }
 }
 
-function runStage(name) {
+function runStage(name, result = {}) {
   const stage = stages[name];
   const started = performance.now();
   console.log(`\n▶ ${name}`);
@@ -124,17 +124,57 @@ function runStage(name) {
       dockerVerified = true;
     }
     stage.run();
-    console.log(`✓ ${name} (${((performance.now() - started) / 1000).toFixed(1)}s)`);
+    result.status = "passed";
   } catch (error) {
-    console.error(`✗ ${name} (${((performance.now() - started) / 1000).toFixed(1)}s)`);
-    console.error(`다시 실행  npm run test:step -- ${name}`);
+    result.status = "failed";
     throw error;
+  } finally {
+    result.durationMs = performance.now() - started;
+    const duration = (result.durationMs / 1000).toFixed(1);
+    if (result.status === "passed") {
+      console.log(`✓ ${name} (${duration}s)`);
+    } else {
+      console.error(`✗ ${name} (${duration}s)`);
+      console.error(`다시 실행  npm run test:step -- ${name}`);
+    }
+  }
+}
+
+async function runWithImage(suite) {
+  const { createVerificationReport, readDockerResources, writeVerificationImage } = await import("./verification-image.mjs");
+  const { compareSourceSnapshots, readSourceSnapshot } = await import("./verification-source.mjs");
+  const report = createVerificationReport(suite, suites[suite]);
+  try {
+    for (const result of report.steps) runStage(result.name, result);
+  } finally {
+    try {
+      report.sourceCheck = compareSourceSnapshots(report.source, readSourceSnapshot());
+      if (report.sourceCheck === "changed") {
+        process.exitCode = 1;
+        console.error("테스트 전후 소스 SHA-256이 다릅니다. 변경을 마친 뒤 다시 실행하세요.");
+      }
+      if (dockerVerified) report.docker = readDockerResources();
+      const path = await writeVerificationImage(report);
+      console.log(`\n테스트 결과 이미지  ${path}`);
+    } catch (error) {
+      if (!report.steps.some((result) => result.status === "failed")) throw error;
+      console.error("테스트 결과 이미지를 저장하지 못했습니다.", error instanceof Error ? error.message : error);
+    }
   }
 }
 
 try {
   const [suite, ...args] = process.argv.slice(2);
-  if (suite === "install-browser") {
+  if (suite === "image") {
+    const [reportSuite = "all"] = args;
+    const usage = "Usage: npm run test:image -- [all|fast|auth|integration]";
+    if (args.length === 1 && reportSuite === "--help") {
+      console.log(usage);
+    } else {
+      if (args.length > 1 || !Object.hasOwn(suites, reportSuite)) throw new Error(usage);
+      await runWithImage(reportSuite);
+    }
+  } else if (suite === "install-browser") {
     if (args.length > 1 || (args.length === 1 && args[0] !== "--with-deps")) {
       throw new Error("Usage: npm run test:browser:install -- [--with-deps]");
     }

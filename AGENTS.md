@@ -7,6 +7,7 @@
 - `npm run stage`는 8081에서 프로덕션 이미지와 독립된 볼륨을 사용합니다. `npm run test:local-auth`로 dev/stage 로그인 차이를 확인합니다.
 - `npm test`와 `npm run test:auth`는 Docker와 브라우저 없이 실행하는 빠른 검증입니다. 전체 통합 범위는 `npm run test:integration`, 빠른 검사·통합·빌드·배포 설정을 모두 확인하려면 `npm run test:all`을 사용합니다.
 - PR의 **검증 결과**에 검증한 커밋과 `npm run test:all` 결과를 적습니다. 관련 추가 검증, 실패·미실행 이유, 첨부 방법은 [PR 테스트 결과 공유](docs/pr-test-evidence.md)를 따릅니다.
+- PR에 검증 결과 PNG가 필요하면 `npm run test:image`로 전체 검증과 이미지 생성을 한 번에 실행합니다.
 - 주요 조회 API·SQL을 바꾸면 [로컬 성능 검사](docs/performance-testing.md)에 따라 성능 시나리오를 추가하거나 갱신합니다. `npm run stage -- --dataset perf`로 성능 스테이지를 시작하고 `npm run test:load`로 전후를 측정해 PR에 기록합니다.
 
 ## 기여와 PR

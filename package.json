@@ -13,6 +13,7 @@
     "test": "node scripts/local/verify.mjs fast",
     "test:auth": "node scripts/local/verify.mjs auth",
     "test:all": "node scripts/local/verify.mjs all",
+    "test:image": "node scripts/local/verify.mjs image",
     "test:step": "node scripts/local/verify.mjs step",
     "test:browser:install": "node scripts/local/verify.mjs install-browser",
     "test:infra": "node --test scripts/local/*.test.mjs",

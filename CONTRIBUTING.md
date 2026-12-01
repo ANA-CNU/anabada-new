@@ -24,6 +24,7 @@ Node.js 22, Bun 1.4.2를 사용합니다. 빠른 검증에는 Docker와 브라�
 | `npm run test:auth` | 빠른 인증 검증. Docker와 브라우저 없이 실행합니다. |
 | `npm run test:integration` | 격리된 DB와 MinIO, 마이그레이션, 시드 데이터, 수집기와 운영 빌드의 브라우저 시나리오를 검증합니다. Docker/Compose가 필요하며 Chromium은 CLI가 준비합니다. |
 | `npm run test:all` | 빠른 검증, 통합 검증, 빌드와 배포 설정 검증을 모두 실행합니다. 전체 로컬 검증에 사용합니다. |
+| `npm run test:image` | 전체 로컬 검증을 실행하고 PR에 첨부할 [결과 PNG](docs/pr-test-evidence.md#테스트-결과-png-만들기)를 저장합니다. |
 | `npm run test:load` | 실행 중인 성능 스테이지에서 API·SQL·페이지를 측정합니다. 준비와 리포트 해석은 [로컬 성능 검사](docs/performance-testing.md)를 참고하세요. |
 | `npm run test:local-auth` | 실행 중인 dev/stage의 회원·관리자 로그인 및 운영 모드 경계를 확인합니다. 기존 수동 로컬 인증 검증 명령입니다. |
 
