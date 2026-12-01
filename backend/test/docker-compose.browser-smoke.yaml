@@ -38,6 +38,8 @@ services:
       context: ../../backend
       dockerfile: Dockerfile.prod
       additional_contexts: {automatic_scoring: ../../shared}
+    # 브라우저의 고정 랭킹 픽스처를 주기 수집에서 격리한다.
+    command: ["bun", "run", "dist/cli.js", "--api-only"]
     environment:
       DB_HOST: anabada-mysql
       DB_PORT: "3306"
