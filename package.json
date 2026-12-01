@@ -1,0 +1,24 @@
+{
+  "name": "anabada",
+  "private": true,
+  "engines": {
+    "node": ">=22 <25"
+  },
+  "scripts": {
+    "dev": "node scripts/local/workflow.mjs dev",
+    "dev:stop": "node scripts/local/workflow.mjs dev:stop",
+    "stage": "node scripts/local/workflow.mjs stage",
+    "stage:stop": "node scripts/local/workflow.mjs stage:stop",
+    "seed:generate": "node scripts/local/seed.mjs",
+    "test": "node scripts/local/verify.mjs fast",
+    "test:auth": "node scripts/local/verify.mjs auth",
+    "test:all": "node scripts/local/verify.mjs all",
+    "test:image": "node scripts/local/verify.mjs image",
+    "test:step": "node scripts/local/verify.mjs step",
+    "test:browser:install": "node scripts/local/verify.mjs install-browser",
+    "test:infra": "node --test scripts/local/*.test.mjs",
+    "test:integration": "node scripts/local/verify.mjs integration",
+    "test:load": "node scripts/performance/run.mjs",
+    "test:local-auth": "node scripts/local/test-auth.mjs"
+  }
+}

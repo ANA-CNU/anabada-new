@@ -1,11 +1,12 @@
 import { afterAll, beforeAll, expect, mock, test } from "bun:test";
 import { createHash } from "node:crypto";
-import { SignJWT, decodeJwt } from "jose";
+import { createFakeProvider } from "./solved-ac.fixture";
+import { SignJWT, decodeJwt, decodeProtectedHeader } from "jose";
 import { NextRequest } from "next/server";
 import { exchangeIdentity, ProviderIdentityError } from "./provider";
 
 mock.module("server-only", () => ({}));
-const { signOAuthState, signSession, verifyOAuthState, verifySession } =
+const { signOAuthState, verifyOAuthState, verifySession } =
 	await import("./tokens");
 const { handleCallback, logout, startLogin } = await import("./handlers");
 const secret = "auth-test-key-with-at-least-32-characters";
@@ -18,62 +19,14 @@ const config = {
 const state = "s".repeat(43);
 const verifier = "v".repeat(43);
 const challenge = createHash("sha256").update(verifier).digest("base64url");
-let expectedChallenge = challenge;
 const previous = {
 	JWT_SECRET: process.env.JWT_SECRET,
 	APP_ORIGIN: process.env.APP_ORIGIN,
 	SOLVED_AC_CLIENT_ID: process.env.SOLVED_AC_CLIENT_ID,
 	SOLVED_AC_CLIENT_SECRET: process.env.SOLVED_AC_CLIENT_SECRET,
 };
-let profileId = 871;
-let verified = true;
-let tokenCalls = 0;
-const provider = Bun.serve({
-	hostname: "127.0.0.1",
-	port: 0,
-	async fetch(request) {
-		if (
-			request.headers.get("x-client-id") !== config.clientId ||
-			request.headers.get("x-client-secret") !== config.clientSecret
-		)
-			return new Response(null, { status: 401 });
-		const path = new URL(request.url).pathname;
-		if (path === "/api/v4/oauth/token") {
-			tokenCalls++;
-			const body = new URLSearchParams(await request.text());
-			if (
-				request.method !== "POST" ||
-				body.get("grant_type") !== "authorization_code" ||
-				body.get("code") !== "provider-code" ||
-				body.get("redirect_uri") !== config.redirectUri ||
-				createHash("sha256")
-					.update(body.get("code_verifier") ?? "")
-					.digest("base64url") !== expectedChallenge
-			)
-				return new Response(null, { status: 400 });
-			return Response.json({
-				access_token: "server-only-provider-token",
-				token_type: "Bearer",
-				expires_in: 3600,
-				scope: "profile",
-			});
-		}
-		if (
-			request.headers.get("authorization") !==
-			"Bearer server-only-provider-token"
-		)
-			return new Response(null, { status: 401 });
-		if (path === "/api/v4/me")
-			return Response.json({ id: 871, handle: "renamable" });
-		if (path === "/api/v4/users/renamable")
-			return Response.json({
-				id: profileId,
-				handle: "renamable",
-				ojAccounts: [{ ojId: "boj", handle: "existing-boj", verified }],
-			});
-		return new Response(null, { status: 404 });
-	},
-});
+const provider = createFakeProvider(config);
+provider.state.expectedChallenge = challenge;
 beforeAll(() => {
 	Object.assign(process.env, {
 		JWT_SECRET: secret,
@@ -83,7 +36,7 @@ beforeAll(() => {
 	});
 });
 afterAll(() => {
-	provider.stop(true);
+	provider.server.stop(true);
 	for (const [name, value] of Object.entries(previous)) {
 		if (value === undefined) delete process.env[name];
 		else process.env[name] = value;
@@ -104,7 +57,7 @@ const providerExchange: typeof exchangeIdentity = (
 	settings,
 	code,
 	codeVerifier,
-) => exchangeIdentity(settings, code, codeVerifier, provider.url.origin);
+) => exchangeIdentity(settings, code, codeVerifier, provider.server.url.origin);
 
 test("creates a PKCE authorization redirect and HttpOnly state when login begins", async () => {
 	// Given configured credentials.
@@ -126,7 +79,7 @@ test("issues a seven-day local session when trusted OAuth identifies an existing
 	// Given a real login redirect and its cookie plus an existing member.
 	const login = await startLogin();
 	const authorization = new URL(login.headers.get("location") ?? "");
-	expectedChallenge = authorization.searchParams.get("code_challenge") ?? "";
+	provider.state.expectedChallenge = authorization.searchParams.get("code_challenge") ?? "";
 	const request = new NextRequest(
 		`${config.redirectUri}?code=provider-code&state=${authorization.searchParams.get("state")}`,
 		{
@@ -153,13 +106,20 @@ test("issues a seven-day local session when trusted OAuth identifies an existing
 		solvedAcId: "871",
 	});
 	expect(session?.httpOnly).toBe(true);
+	expect(session?.sameSite).toBe("lax");
+	expect(session?.path).toBe("/");
 	const maxAge = 7 * 24 * 60 * 60;
 	expect(session?.maxAge).toBe(maxAge);
 	const claims = decodeJwt(token ?? "");
+	expect(decodeProtectedHeader(token ?? "")).toEqual({ alg: "HS256" });
+	expect(claims).toMatchObject({
+		iss: "anabada", aud: "anabada-web", sub: "41", solvedAcId: "871",
+	});
+	expect(Object.keys(claims).sort()).toEqual(["aud", "exp", "iat", "iss", "solvedAcId", "sub"]);
 	expect((claims.exp ?? 0) - (claims.iat ?? 0)).toBe(maxAge);
 	expect(JSON.stringify(claims)).not.toContain("server-only-provider-token");
 	expect(response.cookies.get("anabada_oauth")?.maxAge).toBe(0);
-	expectedChallenge = challenge;
+	provider.state.expectedChallenge = challenge;
 });
 
 test("denies unregistered members without issuing a session when OAuth succeeds", async () => {
@@ -180,74 +140,83 @@ test("denies unregistered members without issuing a session when OAuth succeeds"
 test("rejects a mismatched state before contacting the provider", async () => {
 	// Given a callback with a different state.
 	const request = await callback("x".repeat(43));
-	const before = tokenCalls;
+	const before = provider.state.tokenCalls;
 	// When processing it.
 	const response = await handleCallback(request, {
 		exchangeIdentity: providerExchange,
 		bindExistingMember: async () => ({ userId: 41, solvedAcId: "871" }),
 	});
 	// Then the provider was never called and no session exists.
-	expect(tokenCalls).toBe(before);
+	expect(provider.state.tokenCalls).toBe(before);
 	expect(response.headers.get("location")).toContain("error=invalid_state");
 	expect(response.cookies.has("anabada_session")).toBe(false);
 });
 
 test("rejects unverified BOJ ownership when the provider profile is read", async () => {
 	// Given an unverified BOJ link.
-	verified = false;
+	provider.state.verified = false;
 	// When identity is exchanged.
 	const result = exchangeIdentity(
 		config,
 		"provider-code",
 		verifier,
-		provider.url.origin,
+		provider.server.url.origin,
 	);
 	// Then it cannot authenticate membership.
 	await expect(result).rejects.toBeInstanceOf(ProviderIdentityError);
-	verified = true;
+	provider.state.verified = true;
 });
 
 test("rejects a different profile id when a handle changes during login", async () => {
 	// Given the handle now resolves to a different account.
-	profileId = 872;
+	provider.state.profileId = 872;
 	// When the profile is read.
 	const result = exchangeIdentity(
 		config,
 		"provider-code",
 		verifier,
-		provider.url.origin,
+		provider.server.url.origin,
 	);
 	// Then the stable identity mismatch fails closed.
 	await expect(result).rejects.toBeInstanceOf(ProviderIdentityError);
-	profileId = 871;
+	provider.state.profileId = 871;
 });
 
-test("rejects a forged signature when verifying a local session", async () => {
-	// Given a token signed with an attacker's key.
-	const token = await signSession(
-		{ userId: 41, solvedAcId: "871" },
-		new TextEncoder().encode("attacker-key"),
-	);
-	// When verifying it.
-	const identity = await verifySession(token, key);
-	// Then no identity is returned.
-	expect(identity).toBeNull();
-});
-
-test("rejects expired sessions when a valid signature has expired", async () => {
-	// Given an expired but correctly signed token.
+test.each([
+	{ failure: "signature", issuer: "anabada", audience: "anabada-web", signingKey: "attacker-key", expiry: "1h" },
+	{ failure: "issuer", issuer: "another-app", audience: "anabada-web", signingKey: secret, expiry: "1h" },
+	{ failure: "audience", issuer: "anabada", audience: "another-client", signingKey: secret, expiry: "1h" },
+	{ failure: "expiry", issuer: "anabada", audience: "anabada-web", signingKey: secret, expiry: 2 },
+])("rejects invalid $failure when verifying a session", async ({ issuer, audience, signingKey, expiry }) => {
+	// Given a token with one invalid trust condition.
 	const token = await new SignJWT({ solvedAcId: "871" })
 		.setProtectedHeader({ alg: "HS256" })
-		.setSubject("41")
-		.setIssuer("anabada")
-		.setAudience("anabada-web")
-		.setIssuedAt(1)
-		.setExpirationTime(2)
-		.sign(key);
-	// When checking it.
+		.setSubject("41").setIssuer(issuer).setAudience(audience)
+		.setIssuedAt(1).setExpirationTime(expiry)
+		.sign(new TextEncoder().encode(signingKey));
+	// When verifying the session.
 	const identity = await verifySession(token, key);
-	// Then no session survives expiration.
+	// Then no identity crosses the trust boundary.
 	expect(identity).toBeNull();
+});
+
+test("sets Secure on the session when OAuth completes for an HTTPS origin", async () => {
+	// Given an HTTPS app and matching provider redirect configuration.
+	process.env.APP_ORIGIN = "https://anabada.example";
+	provider.state.redirectUri = "https://anabada.example/auth/solved-ac/callback";
+	try {
+		// When the real callback exchanges the provider identity.
+		const response = await handleCallback(await callback(), {
+			exchangeIdentity: providerExchange,
+			bindExistingMember: async () => ({ userId: 41, solvedAcId: "871" }),
+		});
+		// Then the browser can send the session only over HTTPS.
+		expect(response.status).toBe(303);
+		expect(response.cookies.get("anabada_session")?.secure).toBe(true);
+	} finally {
+		process.env.APP_ORIGIN = "http://localhost:20030";
+		provider.state.redirectUri = config.redirectUri;
+	}
 });
 
 test("rejects expired OAuth state when the callback arrives too late", async () => {
@@ -294,4 +263,25 @@ test("clears session and old admin cookies when same-origin logout succeeds", as
 	expect(response.headers.get("set-cookie")).toContain(
 		"accessToken=; Path=/; Max-Age=0",
 	);
+});
+
+test("enables demo login only on an opted-in local development server", async () => {
+	const { localLoginOrigin, devIdentity, devRole } = await import("./dev-login");
+	const local = {
+		NODE_ENV: "development",
+		ANABADA_DEV_LOGIN: "1",
+		DB_HOST: "127.0.0.1",
+		APP_ORIGIN: "http://localhost:8080",
+	};
+	expect(localLoginOrigin(local)).toBe("http://localhost:8080");
+	for (const env of [
+		{ ...local, NODE_ENV: "production" },
+		{ ...local, NODE_ENV: "test" },
+		{ ...local, ANABADA_DEV_LOGIN: "0" },
+		{ ...local, DB_HOST: "anabada-mysql" },
+		{ ...local, APP_ORIGIN: "https://bada.anacnu.com" },
+		{ ...local, APP_ORIGIN: "http://localhost.attacker.invalid:8080" },
+	]) expect(localLoginOrigin(env)).toBeNull();
+	expect(devRole.safeParse("demo01").success).toBe(false);
+	expect(devIdentity("member").userId).not.toBe(devIdentity("admin").userId);
 });

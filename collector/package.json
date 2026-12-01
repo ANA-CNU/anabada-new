@@ -11,6 +11,8 @@
     "run-once": "node --enable-source-maps dist/cli.js run-once",
     "healthcheck": "node --enable-source-maps dist/cli.js healthcheck",
     "test": "node --import tsx --test test/*.test.ts",
+    "test:unit": "node test/run-suite.mjs unit",
+    "test:browser": "node test/run-suite.mjs browser",
     "test:jungol:live": "node --import tsx --test test/live/*.test.ts",
     "test:mysql": "npm run test:group:mysql",
     "test:group:mysql": "node test/group-mysql-integration.mjs",

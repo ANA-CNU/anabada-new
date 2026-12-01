@@ -1,12 +1,13 @@
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
+import { DevSignIn } from "@/components/site/dev-signin";
 import { loginErrorMessage } from "@/components/site/login-messages";
 import { PublicShell } from "@/components/site/public-shell";
 import { getSession } from "@/server/auth/session";
 
 export const metadata = { title: "로그인" };
 
-export default async function LoginPage({ searchParams }: { readonly searchParams: Promise<{ error?: string }> }) {
+export default async function LoginPage({ searchParams }: { readonly searchParams: Promise<{ error?: string; dev?: string }> }) {
   const [params, session] = await Promise.all([searchParams, getSession()]);
   const message = loginErrorMessage(params.error);
   return (
@@ -30,6 +31,7 @@ export default async function LoginPage({ searchParams }: { readonly searchParam
                 <span>solved.ac로 로그인</span>
                 <ArrowRight aria-hidden="true" size={18} />
               </a>
+              <DevSignIn requested={params.dev === "1"} className="site-text-link" />
             </>
           )}
           <div className="site-signin-help">

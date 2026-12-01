@@ -1215,6 +1215,16 @@ try {
     await phone.getByRole("link", { name: "로그인하고 글 쓰기" }).click();
     await phone.waitForURL(`${baseUrl}/login`);
     assert.equal(await mobileShell.getByRole("link", { name: "solved.ac로 로그인" }).getAttribute("href"), "/auth/solved-ac");
+    const productionLogin = await phone.request.get(`${baseUrl}/login?dev=1`);
+    assert.equal(productionLogin.status(), 200);
+    assert.doesNotMatch(await productionLogin.text(), /action="\/auth\/dev-login"/u);
+    const productionDevLogin = await phone.request.post(`${baseUrl}/auth/dev-login`, {
+      headers: { origin: new URL(baseUrl).origin },
+      form: { role: "admin" },
+      maxRedirects: 0,
+    });
+    assert.equal(productionDevLogin.status(), 404);
+    assert.equal(productionDevLogin.headers()["set-cookie"], undefined);
     await phone.goto(`${baseUrl}/login?error=cancelled`);
     await mobileShell.getByRole("alert").getByText("로그인을 취소했습니다.").waitFor();
 

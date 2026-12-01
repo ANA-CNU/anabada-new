@@ -1,5 +1,6 @@
 import { ArrowRight, ChevronRight } from "lucide-react";
 import Link from "next/link";
+import { DevSignIn } from "@/components/site/dev-signin";
 import { loginErrorMessage } from "@/components/site/login-messages";
 import { SquircleSurface } from "@/components/ui/squircle";
 import styles from "@/mobile/account.module.css";
@@ -9,7 +10,7 @@ import { getSession } from "@/server/auth/session";
 export const metadata = { title: "로그인" };
 
 export default async function MobileLoginPage({ searchParams }: {
-  readonly searchParams: Promise<{ readonly error?: string }>;
+  readonly searchParams: Promise<{ readonly error?: string; dev?: string }>;
 }) {
   const [params, session] = await Promise.all([searchParams, getSession()]);
   const message = loginErrorMessage(params.error);
@@ -40,6 +41,7 @@ export default async function MobileLoginPage({ searchParams }: {
               <ArrowRight size={18} aria-hidden="true" />
             </a>
           </SquircleSurface>
+          <DevSignIn requested={params.dev === "1"} className={styles.shortcut} />
         </>}
       </section>
     </SquircleSurface>

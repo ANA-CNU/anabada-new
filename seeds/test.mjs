@@ -78,7 +78,7 @@ try {
 
   check(runEphemeral(migrator, ["--network", network, "-e", "DB_PASSWORD", migratorImage]).status === 0, "002 and 003 migrations failed");
   check(seed().status === 0, "first UTF-8 seed failed");
-  check(sql("SELECT korean_name FROM boj_bada.user WHERE id=80001") === "김서준", "stored demo name was mojibake");
+  check(sql("SELECT korean_name FROM boj_bada.user WHERE id=80001") === "데모 회원 01", "stored demo name was mojibake");
   check(sql("SELECT problem_name FROM boj_bada.problem WHERE id=910011") === "데모 알고리즘 1-1", "stored problem_name was mojibake");
   check(sql("SELECT title FROM boj_bada.event WHERE id=9002") === "진행 중 데모 이벤트", "stored event title was mojibake");
   check(sql("SELECT `desc` FROM boj_bada.score_history WHERE id=93001") === "#4011를 해결하여, 일일 점수 획득", "stored score description was mojibake");

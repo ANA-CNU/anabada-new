@@ -1,59 +1,37 @@
-# 개발 브랜치와 배포 통합 절차
+# 브랜치와 배포 절차
 
-이 저장소의 일상 개발 기준 브랜치는 `dev`다. 기능 개발부터 검증, 리뷰, 운영 반영까지의
-경로를 명확히 분리하여, 검증되지 않은 변경이 운영 배포 경로에 직접 들어가지 않게 한다.
+## 브랜치 규칙
 
-## 브랜치 역할
-
-| 브랜치 | 역할 | 자동화 |
-| --- | --- | --- |
-| `dev` | 통합 개발 기준선. 모든 일반 개발 작업의 시작점과 push 대상 | push 시 검증 CI 실행 |
-| 작업 브랜치 | 필요할 때 `dev`에서 만든 기능·수정 단위 브랜치 | push 시 검증 CI 실행 |
-| `main` | 리뷰와 CI를 통과한 변경만 반영하는 운영 기준선 | push 시 production 배포 workflow 실행 |
-
-`main`에 직접 push하거나 `main`에서 일반 기능 작업을 시작하지 않는다. production 배포는
-`main`에 반영된 commit만 대상으로 하며, `dev` 또는 작업 브랜치의 push는 배포하지 않는다.
-
-## 일반 개발 흐름
-
-1. 최신 `dev`에서 작업을 시작한다. 작은 변경은 `dev`에서, 독립적인 기능·수정은
-   `dev`에서 작업 브랜치를 만들어 진행할 수 있다.
-2. 변경 범위에 맞는 테스트와 정적 검사를 실행한다. 실패한 상태로 통합하지 않는다.
-3. 의도와 검증 단위를 분명히 하는 작은 commit을 만든다. 비밀값, 개인 브라우저 profile,
-   로컬 DB 데이터, 생성된 credential 파일은 commit하지 않는다.
-4. 작업 브랜치를 사용했다면 `dev`를 대상으로 PR을 열고, 검토와 CI 성공 뒤 병합한다.
-   `dev`에서 직접 작업한 경우에도 push 뒤 CI 결과를 확인한다.
-5. `dev`에서 출시할 변경이 준비되면 GitHub에서 **head: `dev`, base: `main`**인 PR을
-   연다. 코드 리뷰와 CI가 모두 통과한 뒤에만 병합한다.
+- 작업은 최신 `main`을 기준으로 시작합니다.
+- `feat/...`, `fix/...`, `test/...`, `docs/...`, `refactor/...`, `chore/...` 등 변경 목적을 나타내는 이름으로 작업 브랜치를 만듭니다.
+- 한 PR에는 하나의 목적을 적고, 모든 PR은 `main`을 대상으로 엽니다.
+- 리뷰와 PR 검증이 통과한 뒤 저장소 유지 관리자가 GitHub의 **Create a merge commit** 방식으로 병합합니다. 이는 `git merge --no-ff`에 해당하며 작업 브랜치의 개별 커밋과 병합 커밋을 모두 보존합니다.
 
 ```text
-dev ──> 작업 브랜치 ──> PR ──> dev ──> PR ──> main ──> production 배포
-      (선택)          리뷰·CI             리뷰·CI
+최신 main ──> feat/... 또는 fix/... ──> PR ──> 리뷰 + 검증 ──> no-ff 병합 ──> main ──> production
 ```
 
-## `main` 변경을 `dev`에 반영하기
+## 작업 흐름
 
-`main`에 병합된 변경은 `dev`에도 반영해 다음 개발의 기준선을 최신 상태로 유지한다.
-원격 정보를 가져온 뒤 `origin/main`을 `dev`에 **merge 또는 fast-forward** 한다.
+1. 원격 변경을 가져와 최신 `main`에서 브랜치를 만듭니다.
 
-```sh
-git switch dev
-git fetch origin
-git merge --ff-only origin/main
-git push origin dev
-```
+   ```sh
+   git fetch origin
+   git switch -c feat/short-purpose origin/main
+   ```
 
-`--ff-only`가 실패하면 `dev`에 아직 `main`에 없는 작업이 있으므로, 상태를 확인한 뒤
-의도적으로 merge commit을 만들거나 해당 작업을 먼저 통합한다. `dev`를 `reset`으로
-`main`에 맞추거나 force-push하지 않는다. 이 절차는 `main`을 수정하거나 배포를 실행하지
-않는다.
+2. `npm run test:all`을 실행합니다. 동작 변경에는 회귀 테스트를 포함하고, UI·DB·배포 설정 변경의 검증과 영향을 PR 템플릿에 기록합니다.
+3. [커밋 메시지 작성 규칙](commit-conventions.md)에 따라 제목과 필요한 본문을 작성합니다. 동작 변경과 해당 테스트는 함께 커밋합니다.
+4. 작업 브랜치를 push한 뒤 `main`을 base로 PR을 엽니다. 리뷰와 필수 PR 검증이 완료된 뒤 유지 관리자가 no-ff 방식으로 병합합니다.
+
+## 검증과 CI
+
+검증 명령과 환경 요구 사항은 [기여 안내](../CONTRIBUTING.md)에 정리되어 있습니다. 빠른 `npm test`는 Docker나 브라우저 없이 실행할 수 있습니다. 전체 검증은 격리된 통합 환경과 브라우저를 포함합니다.
+
+PR CI는 `main` 대상 PR에서 빠른 `npm test`를 실행합니다. 전체 로컬 검증 결과는 PR 본문에 기록합니다.
 
 ## 운영 배포 경계
 
-- GitHub Actions 검증 workflow는 `main`을 제외한 branch push와 pull request에서 실행된다.
-- production deployment workflow는 `main` push에서만 실행되며 production Environment의
-  승인·보호 규칙과 Secrets를 사용한다.
-- PR의 검토·CI 성공은 `main` 직접 push의 대체가 아니다. 운영 반영은 반드시 승인된
-  `dev` → `main` PR 병합으로 수행한다.
-- 배포 중 문제나 운영 DB 변경은 이 브랜치 절차와 별도로, 승인된 운영 절차와 백업·검증
-  기준을 따른다.
+- production 배포 workflow는 `main` push에서만 시작됩니다.
+- PR 리뷰와 검증이 완료된 변경만 no-ff PR 병합으로 `main`에 반영합니다.
+- 배포 작업은 기존 GitHub Actions 워크플로에서 `production` Environment와 self-hosted runner를 사용합니다.
