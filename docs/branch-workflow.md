@@ -5,7 +5,7 @@
 - 작업은 최신 `main`을 기준으로 시작합니다.
 - `feat/...`, `fix/...`, `test/...`, `docs/...`, `refactor/...`, `chore/...` 등 변경 목적을 나타내는 이름으로 작업 브랜치를 만듭니다.
 - 한 PR에는 하나의 목적을 적고, 모든 PR은 `main`을 대상으로 엽니다.
-- 리뷰와 PR 검증이 통과한 뒤 저장소 유지 관리자가 GitHub의 **Create a merge commit** 방식으로 병합합니다. 이 no-ff 병합 흐름을 유지합니다.
+- 리뷰와 PR 검증이 통과한 뒤 저장소 유지 관리자가 GitHub의 **Create a merge commit** 방식으로 병합합니다. 이는 `git merge --no-ff`에 해당하며 작업 브랜치의 개별 커밋과 병합 커밋을 모두 보존합니다.
 
 ```text
 최신 main ──> feat/... 또는 fix/... ──> PR ──> 리뷰 + 검증 ──> no-ff 병합 ──> main ──> production
