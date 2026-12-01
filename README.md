@@ -34,20 +34,7 @@ docker compose -p anabada-local-dev --env-file .env.dev -f docker-compose.dev.ya
 
 ## 기여하기
 
-1. 최신 `main`에서 `feat/...` 또는 `fix/...` 브랜치를 만들고, 이슈에서 재현 절차나 변경 범위를 확인합니다.
-2. `npm run dev`를 실행해 정상 경로와 실패 경로를 재현합니다. UI를 바꾸면 PC와 모바일에서 확인합니다.
-3. 영향을 받는 단위 테스트를 실행합니다. DB·인증·게시판·수집 계약을 바꿨다면 관련 통합 테스트를 실행합니다.
-4. PR에는 문제, 원인, 해결 방식, 검증 결과를 적습니다. DB 변경이면 마이그레이션 순서와 운영 영향도 함께 기록하세요.
-
-| 명령 | 검증 범위 |
-| --- | --- |
-| `npm test` | 환경 설정, 인증, ASCII, 백엔드·마이그레이터·수집기 단위 테스트, 프런트엔드와 백엔드의 타입·린트 |
-| `npm run test:integration` | 일회용 MySQL 기반 수집·API 계약, 운영 빌드 기반 브라우저 스모크 |
-| `npm run test:local-auth` | 실행 중인 dev/stage에서 회원·관리자 로그인, 교차 출처 차단, 운영 모드 차단 |
-| `npm --prefix frontend run build` | Next.js 프로덕션 빌드 |
-| `cd backend && bun run test:unit` | 백엔드 단위 테스트만 실행 |
-
-릴리스 규칙은 [브랜치와 배포 절차](./docs/branch-workflow.md), 파일 위치와 범위별 작업 요령은 [AGENTS.md](./AGENTS.md)를 참고하세요.
+최신 `main`에서 작업 브랜치를 만들고, 목적별 PR을 `main`으로 제출합니다. 브랜치·커밋 규칙과 검증 명령은 [기여 안내](./CONTRIBUTING.md), 브랜치·병합·배포 흐름은 [브랜치와 배포 절차](./docs/branch-workflow.md), 파일 위치와 작업 요령은 [AGENTS.md](./AGENTS.md)를 참고하세요.
 
 ## 스테이지와 운영
 
