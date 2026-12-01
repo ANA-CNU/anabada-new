@@ -61,8 +61,7 @@ export function SolveCarousel({ cards }: {
   const trackId = useId();
   const count = cards.length;
   const looping = count > 1;
-  const artPlaying = visible && pageVisible && !reducedMotion;
-  const rotating = looping && rotationRequested && artPlaying && !hovered;
+  const rotating = looping && rotationRequested && visible && pageVisible && !reducedMotion && !hovered;
 
   useLayoutEffect(() => {
     const track = trackRef.current;
@@ -161,7 +160,6 @@ export function SolveCarousel({ cards }: {
             key={id}
             inert={index !== active}
             aria-hidden={index !== active || undefined}
-            data-solve-art-playing={index === active && artPlaying ? "" : undefined}
           >
             {content}
           </li>

@@ -229,7 +229,7 @@
   justify-content: space-between;
   gap: 12px;
   min-block-size: 56px;
-  margin-block-start: 10px;
+  margin-block-start: 16px;
   padding: 9px 14px;
   background: var(--mobile-text);
   color: var(--mobile-cover-ink);

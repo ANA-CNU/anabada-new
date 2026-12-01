@@ -52,15 +52,3 @@
   content: "";
   opacity: .66;
 }
-
-@media (prefers-reduced-motion: no-preference) {
-  [data-solve-art-playing] .art[data-art-tier="gold"] > [data-art-layer="secondary"] {
-    animation: haloGather 1.4s cubic-bezier(.24, .7, .2, 1);
-  }
-}
-
-@keyframes haloGather {
-  0% { transform: scale(.92) rotate(-13deg); opacity: .47; }
-  52% { opacity: 1; }
-  100% { transform: scale(1) rotate(0deg); opacity: .8; }
-}

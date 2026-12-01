@@ -71,6 +71,10 @@
   .track[data-loop-ready] > li > .solveCard {
     scale: 1 calc(.92 + .08 * var(--slide-prominence, 0));
   }
+
+  .track[data-loop-ready] > li > .solveCard > .light {
+    opacity: calc(.42 + .58 * var(--slide-prominence, 0));
+  }
 }
 
 .light {

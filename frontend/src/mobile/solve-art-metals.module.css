@@ -14,14 +14,3 @@
   block-size: auto;
   opacity: .84;
 }
-
-@media (prefers-reduced-motion: no-preference) {
-  [data-solve-art-playing] .art:not([data-art-tier="unrated"]) > img {
-    animation: art-glint 950ms cubic-bezier(.25, .65, .35, 1);
-  }
-}
-
-@keyframes art-glint {
-  0%, 100% { opacity: .84; }
-  48% { opacity: 1; }
-}
