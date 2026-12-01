@@ -3,6 +3,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { SquircleSurface } from "@/components/ui/squircle";
 import { loadMobileHome } from "@/mobile/data";
+import { HeroCode } from "@/mobile/hero-code";
+import hero from "@/mobile/hero.module.css";
 import { MobileHomeEvents } from "@/mobile/home-events";
 import { mobileNumber, RankingPanel, SectionHeading } from "@/mobile/lists";
 import { HomeSolvePanel } from "@/mobile/solve-cards";
@@ -18,11 +20,12 @@ export default function MobileHomePage() {
 
   return <>
     <SquircleSurface asChild radius="surface">
-      <section className={styles.hero} aria-labelledby="mobile-home-title">
-        <div className={styles.heroCopy}>
+      <section className={hero.cover} aria-labelledby="mobile-home-title">
+        <div className={hero.copy}>
           <h1 id="mobile-home-title">ANABADA.</h1>
           <p>충남대학교 ANA 알고리즘 커뮤니티</p>
         </div>
+        <HeroCode />
       </section>
     </SquircleSurface>
     <SquircleSurface asChild radius="surface">

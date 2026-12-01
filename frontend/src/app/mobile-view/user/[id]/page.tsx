@@ -12,11 +12,12 @@ import mobile from "@/mobile/mobile.module.css";
 import { BackendHttpError } from "@/server/backend";
 
 export const metadata = { title: "사용자 프로필" };
+const historyLimit = 10;
 
 export default async function MobileUserPage({ params }: { readonly params: Promise<{ readonly id: string }> }) {
   const { id } = await params;
   if (!/^[1-9]\d*$/.test(id)) notFound();
-  const { initialUser: user, initialActivity: activity } = await loadProfile(id).catch((error: unknown) => {
+  const { initialUser: user, initialActivity: activity } = await loadProfile(id, historyLimit).catch((error: unknown) => {
     if (error instanceof BackendHttpError && (error.status === 400 || error.status === 404)) notFound();
     throw error;
   });
@@ -58,7 +59,7 @@ export default async function MobileUserPage({ params }: { readonly params: Prom
       <SectionHeading id="mobile-user-solves" title="최근 푼 문제" />
       <MobileCard>
         {activity.problems?.length ? <ul className={mobile.rows}>
-          {activity.problems.slice(0, 10).map((problem) => <li key={problem.id}>
+          {activity.problems.slice(0, historyLimit).map((problem) => <li key={problem.id}>
             <a className={styles.problemRow} href={`https://www.acmicpc.net/problem/${problem.problem}`}>
               <span className={styles.problemCopy}><strong>{problem.problem_name?.trim() || `${problem.problem}번`}</strong><small>백준 #{problem.problem}</small></span>
               <ArrowUpRight size={16} aria-hidden="true" />
@@ -73,7 +74,7 @@ export default async function MobileUserPage({ params }: { readonly params: Prom
         <details className={styles.history}>
           <summary><span>최근 점수</span><ChevronDown size={17} aria-hidden="true" /></summary>
           {activity.scores?.length ? <ul className={mobile.rows}>
-            {activity.scores.slice(0, 10).map((score) => <li key={score.id}>
+            {activity.scores.slice(0, historyLimit).map((score) => <li key={score.id}>
               <div className={styles.historyRow}>
                 <ScoreReasonText>{score.desc || "점수 반영"}</ScoreReasonText>
                 <strong>{mobileNumber.format(score.bias)}점</strong>
@@ -84,7 +85,7 @@ export default async function MobileUserPage({ params }: { readonly params: Prom
         <details className={styles.history}>
           <summary><span>최근 순위</span><ChevronDown size={17} aria-hidden="true" /></summary>
           {activity.ranks?.length ? <ul className={mobile.rows}>
-            {activity.ranks.slice(-10).reverse().map((rank) => <li key={rank.board_id}>
+            {activity.ranks.slice(-historyLimit).reverse().map((rank) => <li key={rank.board_id}>
               <div className={styles.historyRow}>
                 <time dateTime={rank.created_at}>{mobileDate.format(new Date(rank.created_at))}</time>
                 <strong>{rank.rank}위</strong>

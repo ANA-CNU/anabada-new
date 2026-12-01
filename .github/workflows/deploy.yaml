@@ -57,13 +57,17 @@ jobs:
               printf 'Deployment repository path is not a Git working tree\n' >&2
               exit 1
             fi
-            cd "$repository"
-            git fetch --depth 1 origin main
-            git reset --hard origin/main
           else
             mkdir -p "$(dirname "$repository")"
-            git clone --depth 1 --branch main --single-branch https://github.com/ANA-CNU/anabada-new.git "$repository"
-            cd "$repository"
+            git init "$repository"
+            git -C "$repository" remote add origin https://github.com/ANA-CNU/anabada-new.git
+          fi
+          cd "$repository"
+          git fetch --depth 1 origin "$GITHUB_SHA"
+          git reset --hard FETCH_HEAD
+          if [[ "$(git rev-parse HEAD)" != "$GITHUB_SHA" ]]; then
+            printf 'Deployment checkout differs from the approved revision\n' >&2
+            exit 1
           fi
           bash "$GITHUB_WORKSPACE/scripts/deploy/render-production-env.sh" "$repository/.env"
           unset DB_PASSWORD JWT_SECRET MINIO_ACCESS_KEY MINIO_SECRET_KEY NEXT_PUBLIC_KAKAO_MAP_API_KEY WEBHOOK_URL SOLVED_AC_CLIENT_ID SOLVED_AC_CLIENT_SECRET

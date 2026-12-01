@@ -14,6 +14,8 @@ const pageSchema = z.object({
 const topSchema = z.object({
   limit: z.coerce.number().int().positive().max(500).default(100),
 });
+const rankHistoryLimit = z.coerce.number().int().min(1).max(200).default(200);
+const scoreHistoryLimit = z.coerce.number().int().min(1).max(50).default(50);
 export type RankingRouteDependencies = Readonly<{
   readonly withRepository: RankingRepositoryFactory["withRepository"];
   readonly clock: Clock;
@@ -91,9 +93,11 @@ export function createRankingRoutes(d: RankingRouteDependencies) {
       success: true,
       data: await read(d, (r) => r.topGainers(10)),
     }))
-    .get("/api/board/user/:userId/rank-history", ({ params }) => {
-      const p = userIdSchema.safeParse(params.userId);
-      return p.success ? read(d, (r) => r.rankHistory(p.data, 200)) : bad();
+    .get("/api/board/user/:userId/rank-history", ({ params, query }) => {
+      const userId = userIdSchema.safeParse(params.userId);
+      const limit = rankHistoryLimit.safeParse(query.limit);
+      if (!userId.success || !limit.success) return bad();
+      return read(d, (r) => r.rankHistory(userId.data, limit.data));
     })
     .get("/api/ranking/selected-month-board", async () => {
       const [s, e] = priorRange(d);
@@ -126,8 +130,10 @@ export function createRankingRoutes(d: RankingRouteDependencies) {
         summary: { count: data.length, limit: p.data.limit },
       };
     })
-    .get("/api/score_history/user/:userId", ({ params }) => {
-      const p = userIdSchema.safeParse(params.userId);
-      return p.success ? read(d, (r) => r.scoreHistory(p.data, 50)) : bad();
+    .get("/api/score_history/user/:userId", ({ params, query }) => {
+      const userId = userIdSchema.safeParse(params.userId);
+      const limit = scoreHistoryLimit.safeParse(query.limit);
+      if (!userId.success || !limit.success) return bad();
+      return read(d, (r) => r.scoreHistory(userId.data, limit.data));
     });
 }

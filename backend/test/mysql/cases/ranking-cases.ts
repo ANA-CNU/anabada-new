@@ -160,6 +160,9 @@ export async function runRankingCases(
     { board_id: 501, created_at: "2026-08-31T00:00:00.000Z", rank: 2 },
     { board_id: 502, created_at: "2026-09-08T00:00:00.000Z", rank: 1 },
   ]);
+  await expectRankingJson(context, "/api/board/user/1/rank-history?limit=1", [
+    { board_id: 502, created_at: "2026-09-08T00:00:00.000Z", rank: 1 },
+  ]);
   await expectRankingJson(context, "/api/ranking/selected-month-board", {
     success: true,
     data: [

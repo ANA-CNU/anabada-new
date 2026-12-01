@@ -223,39 +223,6 @@
   .tabIndicator, .tabs a { transition: none; }
 }
 
-.hero {
-  position: relative;
-  display: flex;
-  min-block-size: 160px;
-  align-items: end;
-  isolation: isolate;
-  overflow: hidden;
-  padding: 20px;
-  background:
-    radial-gradient(ellipse at 2% 88%, var(--mobile-cover-mint), transparent 66%),
-    radial-gradient(ellipse at 53% 0%, var(--mobile-cover-lavender), transparent 63%),
-    radial-gradient(ellipse at 95% 64%, var(--mobile-cover-peach), transparent 72%),
-    #f5e9d8;
-  color: var(--mobile-cover-ink);
-}
-
-.hero::before {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: radial-gradient(circle, rgb(255 255 255 / 60%) 1px, transparent 1.4px) center / 22px 22px;
-  content: "";
-}
-
-.heroCopy { min-inline-size: 0; }
-.hero h1 {
-  font-size: clamp(2.15rem, 12.4vw, 3.35rem);
-  font-weight: 780;
-  line-height: .98;
-  letter-spacing: -.085em;
-}
-.hero p { margin-block-start: 8px; font-size: .8125rem; font-weight: 600; }
-
 .joinBanner {
   display: flex;
   align-items: center;

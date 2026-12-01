@@ -101,9 +101,12 @@ function sessionServices(pool: DatabasePool, handleColumn: UserHandleColumn) {
   const activities = {
     findUser: (id: number) =>
       withRepository((repository) => repository.find(id)),
-    problemsForUser: (id: number) =>
+    problemsForUser: (id: number, limit: number) =>
       pool.withSession((session) =>
-        new ActivityRepository(session, handleColumn).problemsForUser(id),
+        new ActivityRepository(session, handleColumn).problemsForUser(
+          id,
+          limit,
+        ),
       ),
     monthlySummary: (
       id: number,

@@ -2,7 +2,7 @@ import { ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { SquircleSurface } from "@/components/ui/squircle";
-import { loadRecentSolves } from "./data";
+import { loadRecentSolves } from "@/home/server-data";
 import { SolveArchiveTable } from "./solve-archive-table";
 import shared from "./mobile.module.css";
 import styles from "./solves.module.css";
@@ -21,7 +21,7 @@ export async function SolveArchive({ searchParams, stream = false }: SolveArchiv
   const query = await searchParams;
   const requested = typeof query.page === "string" && /^\d+$/.test(query.page) ? Number(query.page) : 1;
   const page = Number.isSafeInteger(requested * pageSize) && requested > 0 ? requested : 1;
-  const data = loadRecentSolves(page, pageSize).catch(() => null);
+  const data = loadRecentSolves({ page, limit: pageSize }).catch(() => null);
 
   return <div className={styles.archive}>
     <Link href="/" className={styles.archiveBack} prefetch={false}><ArrowLeft size={15} aria-hidden="true" /> 홈</Link>

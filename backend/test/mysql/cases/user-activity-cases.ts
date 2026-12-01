@@ -87,6 +87,19 @@ export async function runUserActivityCases(
       score: 12.5,
     },
   ]);
+  const limitedProblems = await userRequest(
+    context,
+    "/api/user/2/problems?limit=1",
+  );
+  expect(limitedProblems.status).toBe(200);
+  expect(await limitedProblems.json()).toEqual([
+    expect.objectContaining({ id: "103" }),
+  ]);
+  const invalidLimit = await userRequest(
+    context,
+    "/api/user/2/problems?limit=51",
+  );
+  expect(invalidLimit.status).toBe(400);
 
   const summary = await userRequest(context, "/api/user/1/monthly-summary");
   expect(summary.status).toBe(200);
