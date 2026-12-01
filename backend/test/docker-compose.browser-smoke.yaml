@@ -70,6 +70,7 @@ services:
     build: { context: ../../frontend, dockerfile: Dockerfile.prod }
     environment:
       APP_ORIGIN: http://localhost
+      ANABADA_DEV_LOGIN: "1"
       BACKEND_URL: http://anabada-backend:3000
       DB_HOST: anabada-mysql
       DB_PASSWORD: browser-smoke-only

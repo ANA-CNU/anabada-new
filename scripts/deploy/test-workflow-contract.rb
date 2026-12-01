@@ -86,12 +86,18 @@ check(deploy.include?('Deployment repository path is not a Git working tree'), '
 %w[dev stage prod].each do |mode|
   config = YAML.load_file("docker-compose.#{mode}.yaml")
   check(!config.key?('secrets'), 'Top-level secrets forbidden')
+  services = config.fetch('services')
+  if mode == 'dev'
+    check(services.keys.sort == %w[anabada-mysql database-migrator minio], 'Development must run application processes on the host')
+    check(services.fetch('database-migrator').fetch('profiles') == ['setup'], 'Development migration must be a one-shot setup command')
+  end
   config.fetch('services').each do |name, service|
     check(!service.key?('env_file') && !service.key?('secrets'), "Secret injection forbidden: #{name}")
-    keys = service.to_yaml.scan(/\$\{([A-Z_]+)/).flatten.uniq.reject { |key| key == 'COLLECTOR_REVISION' }.sort
+    keys = service.to_yaml.scan(/\$\{([A-Z_]+)/).flatten.uniq.reject { |key| key == 'COLLECTOR_REVISION' || key.start_with?('DEV_') }.sort
     check(keys == expected.fetch(name).sort, "Wrong secret distribution: #{mode}/#{name}")
   end
-  services = config.fetch('services')
+  next if mode == 'dev'
+
   check(!services.key?('jungol-collector'), "#{mode} must only run the Baekjoon backend worker")
   check(services.fetch('anabada-backend').fetch('environment').fetch('DB_NAME') == 'boj_bada', "#{mode} must read the BOJ database")
   migrator = services.fetch('database-migrator')

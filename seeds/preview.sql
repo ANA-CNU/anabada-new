@@ -12,7 +12,7 @@ START TRANSACTION;
 INSERT INTO user (id, handle, corrects, submissions, solution, korean_name, tier, ignored, initial_submission_id)
 WITH RECURSIVE n AS (SELECT 1 AS value UNION ALL SELECT value + 1 FROM n WHERE value < 30)
 SELECT 80000 + value, CONCAT('demo', LPAD(value, 2, '0')), 0, 0, 990000 + value,
-  ELT(value, '김서준', '이민서', '박지호', '최도윤', '정하은', '강준우', '윤수진', '한유나', '김민재', '이서연', '박준혁', '최유진', '정민준', '강지민', '윤도현', '한서윤', '김도현', '이채원', '박시우', '최하린', '정지훈', '강예린', '윤현우', '한지민', '김주원', '이도윤', '박서아', '최민석', '정유나', '강하준'),
+  CONCAT('데모 회원 ', LPAD(value, 2, '0')),
   31 - value, 0, 990000 + value
 FROM n
 ON DUPLICATE KEY UPDATE handle=VALUES(handle), korean_name=VALUES(korean_name), tier=VALUES(tier), ignored=0, initial_submission_id=VALUES(initial_submission_id);

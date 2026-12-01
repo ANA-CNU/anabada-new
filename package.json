@@ -1,0 +1,18 @@
+{
+  "name": "anabada",
+  "private": true,
+  "engines": {
+    "node": ">=22 <25"
+  },
+  "scripts": {
+    "dev": "node scripts/local/workflow.mjs dev",
+    "dev:stop": "node scripts/local/workflow.mjs dev:stop",
+    "stage": "node scripts/local/workflow.mjs stage",
+    "stage:stop": "node scripts/local/workflow.mjs stage:stop",
+    "seed:generate": "node scripts/local/seed.mjs",
+    "test": "node scripts/local/workflow.mjs test",
+    "test:infra": "node --test scripts/local/*.test.mjs",
+    "test:integration": "node scripts/local/workflow.mjs test:integration",
+    "test:local-auth": "node scripts/local/test-auth.mjs"
+  }
+}

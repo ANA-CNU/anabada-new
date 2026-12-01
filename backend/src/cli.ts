@@ -26,8 +26,9 @@ async function main(): Promise<void> {
     return;
   }
   const port = Number(process.env.PORT ?? "3000");
-  app.listen(port);
-  const stopBoj = boj?.start();
+  const hostname = process.env.HOST ?? "0.0.0.0";
+  app.listen({ port, hostname });
+  const stopBoj = process.argv.includes("--api-only") ? undefined : boj?.start();
   logger.info({ port }, "backend.server_started");
   let stopping = false;
   const shutdown = async (): Promise<void> => {

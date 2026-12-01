@@ -295,3 +295,24 @@ test("clears session and old admin cookies when same-origin logout succeeds", as
 		"accessToken=; Path=/; Max-Age=0",
 	);
 });
+
+test("enables demo login only on an opted-in local development server", async () => {
+	const { localLoginOrigin, devIdentity, devRole } = await import("./dev-login");
+	const local = {
+		NODE_ENV: "development",
+		ANABADA_DEV_LOGIN: "1",
+		DB_HOST: "127.0.0.1",
+		APP_ORIGIN: "http://localhost:8080",
+	};
+	expect(localLoginOrigin(local)).toBe("http://localhost:8080");
+	for (const env of [
+		{ ...local, NODE_ENV: "production" },
+		{ ...local, NODE_ENV: "test" },
+		{ ...local, ANABADA_DEV_LOGIN: "0" },
+		{ ...local, DB_HOST: "anabada-mysql" },
+		{ ...local, APP_ORIGIN: "https://bada.anacnu.com" },
+		{ ...local, APP_ORIGIN: "http://localhost.attacker.invalid:8080" },
+	]) expect(localLoginOrigin(env)).toBeNull();
+	expect(devRole.safeParse("demo01").success).toBe(false);
+	expect(devIdentity("member").userId).not.toBe(devIdentity("admin").userId);
+});

@@ -3,6 +3,7 @@ import type { NextConfig } from "next";
 const config: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
+  agentRules: false,
   async redirects() {
     return [{ source: "/dashboard", destination: "/", permanent: true }];
   },

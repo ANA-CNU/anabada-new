@@ -124,6 +124,7 @@ jobs:
           node scripts/contest-landing.test.mjs
           node --experimental-strip-types --test scripts/admin-dashboard.test.mjs scripts/board/board.test.ts scripts/last-update-time.test.mjs
           bun test src/server/auth/auth.test.ts
+          node --test ../scripts/local/*.test.mjs
           npm run typecheck
           npm run lint
           npm run check:corners
@@ -143,8 +144,14 @@ jobs:
           trap 'rm -f "$secret_dir/.env"; rmdir "$secret_dir"' EXIT
           umask 077
           bash scripts/deploy/render-production-env.sh "$secret_dir/.env"
-          # 세 환경이 같은 Secret 분리·고정 topology 계약을 유지하는지 실제 Compose JSON으로 확인한다.
-          for mode in dev stage prod; do
+          docker compose --env-file "$secret_dir/.env" -f docker-compose.dev.yaml --profile setup config --format json |
+            jq -e '
+              (.services | keys == ["anabada-mysql", "database-migrator", "minio"]) and
+              (.services["database-migrator"].profiles == ["setup"]) and
+              (.services["database-migrator"].depends_on["anabada-mysql"].condition == "service_healthy") and
+              ([.services["anabada-mysql"].ports[], .services.minio.ports[]] | all(.host_ip == "127.0.0.1")) and
+              (.services["anabada-mysql"].volumes | any(.[]; .type == "volume" and .target == "/var/lib/mysql"))'
+          for mode in stage prod; do
             docker compose --env-file "$secret_dir/.env" -f "docker-compose.$mode.yaml" config --quiet
             docker compose --env-file "$secret_dir/.env" -f "docker-compose.$mode.yaml" config --format json |
               jq -e --arg mode "$mode" '
@@ -181,18 +188,25 @@ jobs:
                   ($root.services["bada-nginx"].ports | length == 1 and all(.[]; .published == "80" and .target == 80 and .protocol == "tcp")) and
                   ($root.services["anabada-backend"].environment.ALLOWED_ORIGIN == "https://bada.anacnu.com") and
                   ($root.services["anabada-frontend"].environment.APP_ORIGIN == "https://bada.anacnu.com")
-                elif $mode == "stage" then
-                  $root.services["anabada-backend"].ports | any(.[]; .published == "20031" and .target == 3000 and .protocol == "tcp")
-                else true end) and
-                (if $mode == "dev" then true else ($root.services["anabada-mysql"].volumes | all(.[]; (.target | startswith("/docker-entrypoint-initdb.d") | not))) end) and
+                else
+                  ($root.networks["bada-network"].external != true) and
+                  ($root.services | with_entries(select((.value.ports // []) | length > 0)) | keys == ["bada-nginx"]) and
+                  ($root.services["bada-nginx"].ports | length == 1 and all(.[]; .published == "8081" and .host_ip == "127.0.0.1" and .target == 80)) and
+                  ($root.services["anabada-frontend"].environment.APP_ORIGIN == "http://localhost:8081") and
+                  ($root.services["anabada-backend"].environment.NODE_ENV == "production") and
+                  ($root.services["anabada-backend"].command | index("--api-only") != null)
+                end) and
+                ($root.services["anabada-frontend"].environment | has("ANABADA_DEV_LOGIN") | not) and
                 ($root.services["anabada-mysql"].volumes |
-                  if $mode == "dev" then
-                    any(.[]; .type == "volume" and .source == "mysql-data" and .target == "/var/lib/mysql")
+                  if $mode == "stage" then
+                    any(.[]; .type == "volume" and .source == "mysql-data" and .target == "/var/lib/mysql") and
+                    any(.[]; .target == "/docker-entrypoint-initdb.d/00-empty-boj-source.sql" and .read_only == true)
                   else
+                    all(.[]; (.target | startswith("/docker-entrypoint-initdb.d") | not)) and
                     any(.[]; .type == "bind" and (.source | endswith("/database/mysql_data")) and .target == "/var/lib/mysql")
                   end
                 )'
           done
           # 실제 배포 이미지와 프런트엔드의 빌드 인자도 확인한다.
-          timeout 900 docker compose --env-file "$secret_dir/.env" -p "anabada-ci-$GITHUB_RUN_ID" -f docker-compose.dev.yaml build database-migrator anabada-backend anabada-frontend
+          timeout 900 docker compose --env-file "$secret_dir/.env" -p "anabada-ci-$GITHUB_RUN_ID" -f docker-compose.stage.yaml build database-migrator anabada-backend anabada-frontend
           docker run --rm --entrypoint sh "anabada-ci-$GITHUB_RUN_ID-anabada-frontend" -ec 'grep -Rq ci-map-build-placeholder /app/.next/static'
