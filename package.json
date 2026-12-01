@@ -10,9 +10,13 @@
     "stage": "node scripts/local/workflow.mjs stage",
     "stage:stop": "node scripts/local/workflow.mjs stage:stop",
     "seed:generate": "node scripts/local/seed.mjs",
-    "test": "node scripts/local/workflow.mjs test",
+    "test": "node scripts/local/verify.mjs fast",
+    "test:auth": "node scripts/local/verify.mjs auth",
+    "test:all": "node scripts/local/verify.mjs all",
+    "test:step": "node scripts/local/verify.mjs step",
+    "test:browser:install": "node scripts/local/verify.mjs install-browser",
     "test:infra": "node --test scripts/local/*.test.mjs",
-    "test:integration": "node scripts/local/workflow.mjs test:integration",
+    "test:integration": "node scripts/local/verify.mjs integration",
     "test:local-auth": "node scripts/local/test-auth.mjs"
   }
 }
