@@ -1149,6 +1149,35 @@ try {
   try {
     const phone = await phoneContext.newPage();
     observePage(phone);
+    await phone.addInitScript(() => {
+      if (location.search !== "?solve-border-check") return;
+      const root = new MutationObserver(() => {
+        if (!document.documentElement) return;
+        document.documentElement.setAttribute("data-squircle-fallback", "");
+        root.disconnect();
+      });
+      if (document.documentElement) document.documentElement.setAttribute("data-squircle-fallback", "");
+      else root.observe(document, { childList: true });
+    });
+    await phone.goto(`${baseUrl}/?solve-border-check`);
+    const solveTrack = phone.locator("ol[data-loop-ready]:has(a[data-tier])");
+    const activeSolve = solveTrack.locator('li:not([inert]) a[data-squircle-mode="fallback"]');
+    await activeSolve.waitFor();
+    const solveGeometry = await activeSolve.evaluate(async (card) => {
+      const item = card.closest("li");
+      const track = item.parentElement;
+      const border = card.parentElement.querySelector("svg[data-squircle-effect] > g path[stroke-width]");
+      const centeredHeight = card.getBoundingClientRect().height;
+      track.style.scrollSnapType = "none";
+      track.scrollLeft += (item.nextElementSibling.offsetLeft - item.offsetLeft) * 0.75;
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const surface = card.getBoundingClientRect();
+      const outline = border.getBoundingClientRect();
+      return { shrink: centeredHeight - surface.height, topDelta: Math.abs(surface.top - outline.top), heightDelta: Math.abs(surface.height - outline.height) };
+    });
+    assert.ok(solveGeometry.shrink > 6, "Verify the border while the card has visibly shrunk");
+    assert.ok(solveGeometry.topDelta < 1 && solveGeometry.heightDelta < 1, JSON.stringify(solveGeometry));
+
     const mobileShell = phone.locator("[data-mobile-experience]");
     const tabs = mobileShell.getByRole("navigation", { name: "주요 메뉴" });
     const homeResponse = await phone.goto(`${baseUrl}/`);

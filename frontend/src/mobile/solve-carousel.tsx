@@ -154,17 +154,17 @@ export function SolveCarousel({ cards }: {
         onPointerUp={releaseTouch}
         onPointerCancel={releaseTouch}
       >
-        {looping && <li aria-hidden="true" inert data-loop-copy>{cards.at(-1)?.content}</li>}
+        {looping && <li aria-hidden="true" inert data-loop-copy><div className={styles.slide}>{cards.at(-1)?.content}</div></li>}
         {cards.map(({ id, content }, index) => (
           <li
             key={id}
             inert={index !== active}
             aria-hidden={index !== active || undefined}
           >
-            {content}
+            <div className={styles.slide}>{content}</div>
           </li>
         ))}
-        {looping && <li aria-hidden="true" inert data-loop-copy>{cards[0]?.content}</li>}
+        {looping && <li aria-hidden="true" inert data-loop-copy><div className={styles.slide}>{cards[0]?.content}</div></li>}
       </ol>
       {looping && <div className={styles.controls}>
         <button type="button" aria-label="이전 풀이" aria-controls={trackId} onClick={() => move(-1)}><ChevronLeft size={18} aria-hidden="true" /></button>
