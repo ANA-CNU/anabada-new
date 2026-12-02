@@ -30,6 +30,7 @@ export function DesktopRecentSolves({ entries, capturedAt }: {
         content: <SquircleSurface asChild radius="surface">
           <a className={styles.card} data-tier={tier.family} href={href}>
             <span className={art.scene} aria-hidden="true">
+              <span className={art.atmosphere} />
               <span className={art.eclipse}>
                 <span className={art.corona} />
                 <span className={art.disc} />

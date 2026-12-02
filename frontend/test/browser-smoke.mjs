@@ -794,6 +794,12 @@ try {
     const style = getComputedStyle(section);
     return [style.borderBlockStartWidth, style.borderBlockEndWidth];
   }), ["0px", "0px"]);
+  await homeSolves.scrollIntoViewIfNeeded();
+  const movingFeature = homeSolves.locator('[data-drift="playing"] > [data-solve-slide="current"]');
+  await movingFeature.waitFor();
+  await homeSolves.getByRole("button", { name: "최근 풀이 일시정지" }).click();
+  await movingFeature.waitFor({ state: "detached" });
+  assert.equal(await homeSolves.locator('[data-drift="playing"]').count(), 0);
   if (await homePreviews.count() > 0) {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await homeSolves.getByRole("button", { name: "이전 풀이", exact: true }).focus();

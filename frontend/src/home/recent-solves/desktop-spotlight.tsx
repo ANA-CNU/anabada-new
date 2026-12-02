@@ -45,6 +45,7 @@ export function DesktopSolveSpotlight({ cards, emptyMessage }: {
 }) {
   const headingId = useId();
   const viewportId = useId();
+  const previewsId = useId();
   const viewport = useRef<HTMLDivElement>(null);
   const previews = useRef<HTMLDivElement>(null);
   const [selection, setSelection] = useState<Selection>({ index: 0, pending: null });
@@ -54,9 +55,10 @@ export function DesktopSolveSpotlight({ cards, emptyMessage }: {
   const [rotationRequested, setRotationRequested] = useState(true);
   const reducedMotion = useSyncExternalStore(observeMotion, () => window.matchMedia(reducedMotionQuery).matches, () => false);
   const pageVisible = useSyncExternalStore(observeVisibility, () => !document.hidden, () => false);
+  const hasFeatured = cards.length > 0;
   const looping = cards.length > 1;
-  const rotating = looping && rotationRequested && !hovered && visible && pageVisible && !reducedMotion;
-  const drifting = rotationRequested && previewsVisible && pageVisible && !reducedMotion;
+  const motionEnabled = rotationRequested && pageVisible && !reducedMotion;
+  const rotating = looping && motionEnabled && !hovered && visible;
   const currentIndex = cards.length ? wrap(selection.index, cards.length) : 0;
   const pendingIndex = looping && selection.pending !== null ? wrap(selection.pending, cards.length) : null;
   const incomingIndex = pendingIndex === currentIndex ? null : pendingIndex;
@@ -66,7 +68,7 @@ export function DesktopSolveSpotlight({ cards, emptyMessage }: {
   useEffect(() => {
     const element = viewport.current;
     const previewGroup = previews.current;
-    if (!element || !previewGroup || !looping) return;
+    if (!element || !hasFeatured) return;
     const observer = new IntersectionObserver((entries) => {
       for (const entry of entries) {
         if (entry.target === previewGroup) setPreviewsVisible(entry.intersectionRatio >= 0.15);
@@ -74,9 +76,9 @@ export function DesktopSolveSpotlight({ cards, emptyMessage }: {
       }
     }, { threshold: [0.15, 0.6] });
     observer.observe(element);
-    observer.observe(previewGroup);
+    if (previewGroup) observer.observe(previewGroup);
     return () => observer.disconnect();
-  }, [looping]);
+  }, [hasFeatured, looping]);
 
   useEffect(() => {
     if (!rotating || fading) return;
@@ -114,23 +116,25 @@ export function DesktopSolveSpotlight({ cards, emptyMessage }: {
         도전해 보세요! <ArrowUpRight size={32} aria-hidden="true" />
       </a>}
       <div className={styles.actions}>
-        {looping && <div className={styles.controls} aria-label="최근 풀이 이동" role="group">
-          {!reducedMotion && <button type="button" className={styles.rotationToggle} aria-controls={viewportId}
-            aria-label={rotationRequested ? "자동 넘김 일시정지" : "자동 넘김 재생"}
+        {featured && (looping || !reducedMotion) && <div className={styles.controls} data-single={!looping || undefined} aria-label="최근 풀이 제어" role="group">
+          {!reducedMotion && <button type="button" className={styles.rotationToggle} aria-controls={looping ? `${viewportId} ${previewsId}` : viewportId}
+            aria-label={rotationRequested ? "최근 풀이 일시정지" : "최근 풀이 재생"}
             onClick={() => setRotationRequested(!rotationRequested)}>
             {rotationRequested ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}
           </button>}
-          <button type="button" aria-label="이전 풀이" aria-controls={viewportId} aria-disabled={fading} onClick={() => select(currentIndex - 1)}>
-            <ChevronLeft size={20} aria-hidden="true" />
-          </button>
-          <button type="button" aria-label="다음 풀이" aria-controls={viewportId} aria-disabled={fading} onClick={() => select(currentIndex + 1)}>
-            <ChevronRight size={20} aria-hidden="true" />
-          </button>
+          {looping && <>
+            <button type="button" aria-label="이전 풀이" aria-controls={viewportId} aria-disabled={fading} onClick={() => select(currentIndex - 1)}>
+              <ChevronLeft size={20} aria-hidden="true" />
+            </button>
+            <button type="button" aria-label="다음 풀이" aria-controls={viewportId} aria-disabled={fading} onClick={() => select(currentIndex + 1)}>
+              <ChevronRight size={20} aria-hidden="true" />
+            </button>
+          </>}
         </div>}
         <Link className="site-text-link" href="/activity">전체 보기 <ArrowUpRight size={17} aria-hidden="true" /></Link>
       </div>
     </header>
-    <div id={viewportId} ref={viewport} className={styles.viewport}>
+    <div id={viewportId} ref={viewport} className={styles.viewport} data-drift={motionEnabled && visible ? "playing" : undefined}>
       {featured ? (incomingIndex === null ? [currentIndex] : [currentIndex, incomingIndex]).map((index) => {
         const incoming = index === incomingIndex;
         const phase = incoming ? "arriving" : fading ? "leaving" : "current";
@@ -142,7 +146,7 @@ export function DesktopSolveSpotlight({ cards, emptyMessage }: {
         </div>;
       }) : <p className={styles.empty}>{emptyMessage}</p>}
     </div>
-    {looping && <div ref={previews} className={styles.previews} data-drift={drifting ? "playing" : undefined} aria-label="다른 최근 풀이" role="group">
+    {looping && <div id={previewsId} ref={previews} className={styles.previews} data-drift={motionEnabled && previewsVisible ? "playing" : undefined} aria-label="다른 최근 풀이" role="group">
       {cards.slice(1).map((_, slot) => {
         const index = wrap(currentIndex + slot + 1, cards.length);
         const card = cards[index];

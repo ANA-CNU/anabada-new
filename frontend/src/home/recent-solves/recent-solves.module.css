@@ -112,7 +112,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .controls .rotationToggle { display: none; }
+  .controls[data-single], .controls .rotationToggle { display: none; }
 }
 
 .copy, .card, .preview { --tier-ink: var(--muted); }

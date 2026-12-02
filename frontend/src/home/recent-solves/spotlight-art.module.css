@@ -5,12 +5,21 @@
   --rim: color-mix(in srgb, var(--light) var(--rim-strength, 100%), transparent);
   --rim-core: color-mix(in srgb, var(--rim) 80%, white);
   --spark: color-mix(in srgb, var(--light) 30%, white);
+  --play: paused;
   position: absolute;
   z-index: -2;
   inset: 0 0 0 36%;
   overflow: hidden;
   pointer-events: none;
   mask-image: linear-gradient(90deg, transparent, #000 24%);
+}
+
+[data-drift="playing"] .scene { --play: running; }
+
+.atmosphere {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
   background: radial-gradient(ellipse at 70% 43%, var(--halo), transparent 65%);
 }
 
@@ -69,10 +78,6 @@
   opacity: min(1, calc(var(--corona-opacity, 0) * 1.18));
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .corona { transition: opacity 220ms ease-out; }
-}
-
 .scene::before {
   position: absolute;
   inset: 0;
@@ -91,6 +96,8 @@
 }
 
 .scene::after {
+  --pulse-floor: calc(var(--glint-opacity, 0) * .5);
+  --pulse-ceiling: var(--glint-opacity, 0);
   position: absolute;
   z-index: 1;
   inset: var(--glint-position, 22% 15% auto auto);
@@ -169,6 +176,9 @@
 [data-tier="gold"] .scene {
   --rim-core: color-mix(in srgb, var(--light) 28%, white);
   --spark: #fff0d6;
+  --corona-opacity: .23;
+  --flare-opacity: .19;
+  --disc-period: 10.2s;
 }
 
 [data-tier="platinum"] .scene {
@@ -223,7 +233,51 @@
   --orbit-opacity: .67;
   --orbit-angle: -31deg;
   --trace-blur: 9px;
+  --disc-period: 7.6s;
   --stars: .74;
   --glint-position: 14% 41% auto auto;
   --glint-opacity: .79;
+}
+
+@keyframes drift-eclipse {
+  from { transform: translate(-1px, 2px); }
+  to { transform: translate(3px, -4px); }
+}
+
+@keyframes breathe-atmosphere {
+  from { transform: scale(.94) translate(-4px, 3px); opacity: .82; }
+  to { transform: scale(1.14) translate(5px, -3px); opacity: 1; }
+}
+
+@keyframes roll-corona {
+  from { transform: scale(.97) rotate(-6deg); }
+  to { transform: scale(1.07) rotate(7deg); }
+}
+
+@keyframes drift-starfield {
+  from { transform: translate(-2px, 4px); opacity: calc(var(--stars, 0) * .56); }
+  to { transform: translate(7px, -4px); opacity: var(--stars, 0); }
+}
+
+@keyframes pulse-light {
+  from { scale: .88; opacity: var(--pulse-floor, .68); }
+  to { scale: 1.09; opacity: var(--pulse-ceiling, 1); }
+}
+
+@keyframes shimmer-trail {
+  from { opacity: .62; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .atmosphere { animation: breathe-atmosphere 12.4s -3.5s ease-in-out infinite alternate var(--play); }
+  .eclipse { animation: drift-eclipse var(--disc-period, 9.4s) -2s ease-in-out infinite alternate var(--play); }
+  .corona {
+    animation: roll-corona 7.2s -4s ease-in-out infinite alternate var(--play);
+    transition: opacity 220ms ease-out;
+  }
+  .scene::before { animation: drift-starfield 13.8s -5s ease-in-out infinite alternate var(--play); }
+  .scene::after { animation: pulse-light 6.1s -1.7s ease-in-out infinite alternate var(--play); }
+  .trace::before { animation: shimmer-trail 8.6s -3s ease-in-out infinite alternate var(--play); }
+  .trace::after { animation: pulse-light 4.7s -2.8s ease-in-out infinite alternate var(--play); }
 }
