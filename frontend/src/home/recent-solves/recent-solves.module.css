@@ -15,6 +15,7 @@
 
 .copy h2 {
   margin: 0;
+  padding-inline-start: 4px;
   color: var(--muted);
   font-size: 1.5rem;
   font-weight: 650;
@@ -22,24 +23,12 @@
 }
 
 .challenge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-block-start: 8px;
+  margin-block: 8px 0;
   color: var(--ink);
   font-size: 2.875rem;
   font-weight: 760;
   letter-spacing: -.065em;
   line-height: 1.15;
-}
-
-.challenge svg {
-  flex: none;
-  color: var(--muted);
-}
-
-.challenge:is(:hover, :focus-visible) svg {
-  color: var(--ink);
 }
 
 .actions { margin-block-start: 24px; }

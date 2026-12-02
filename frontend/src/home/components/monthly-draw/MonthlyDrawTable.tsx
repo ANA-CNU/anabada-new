@@ -1,7 +1,7 @@
 import { Ticket } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { ProfileAvatar } from "../ProfileAvatar";
+import { ActivityUser, ActivityUserHead } from "../activity/ActivityUser";
 import type { MonthlyDrawEntry } from "./data";
 
 const formatNumber = new Intl.NumberFormat("ko-KR");
@@ -12,7 +12,7 @@ const podiumColors: Record<number, string> = {
 };
 
 export function MonthlyDrawTable({ entries }: { readonly entries: readonly MonthlyDrawEntry[] | null }) {
-  return <Card role="region" aria-labelledby="desktop-monthly-draw" className="min-w-0 border-white/10 bg-white/5">
+  return <Card role="region" aria-labelledby="desktop-monthly-draw" className="min-w-0 border-amber-400/30 bg-white/5">
     <CardHeader className="pb-2">
       <CardTitle className="flex items-center gap-2 text-base text-white">
         <Ticket className="size-4 text-amber-300 md:size-5" aria-hidden="true" />
@@ -23,24 +23,25 @@ export function MonthlyDrawTable({ entries }: { readonly entries: readonly Month
       {entries?.length ? <Table className="table-fixed tabular-nums" aria-labelledby="desktop-monthly-draw">
         <TableHeader>
           <TableRow className="border-white/10">
-            <TableHead scope="col" className="w-11 text-white/70">순위</TableHead>
-            <TableHead scope="col" className="text-white/70">이름</TableHead>
-            <TableHead scope="col" className="w-16 text-right text-white/70">문제</TableHead>
-            <TableHead scope="col" className="w-20 text-right text-white/70">점수</TableHead>
+            <TableHead scope="col" className="w-11 text-center text-white/70">순위</TableHead>
+            <ActivityUserHead />
+            <TableHead scope="col" className="w-16 text-center text-white/70">문제</TableHead>
+            <TableHead scope="col" className="w-20 text-center text-white/70">점수</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {entries.map(({ rank, handle, displayName, solved, score }) => (
             <TableRow key={rank} className="border-white/10 hover:bg-white/5">
-              <TableCell className={`h-10 font-semibold ${podiumColors[rank] ?? "text-white/70"}`}>{rank}위</TableCell>
+              <TableCell className={`h-10 text-center font-semibold ${podiumColors[rank] ?? "text-white/70"}`}>{rank}위</TableCell>
               <TableCell>
-                <a href={`https://solved.ac/u/${encodeURIComponent(handle)}`} className="ranking-user-link flex min-w-0 items-center gap-2" title={displayName}>
-                  <ProfileAvatar handle={handle} size={24} />
-                  <span className="truncate font-medium text-white">{displayName}</span>
+                <a href={`https://solved.ac/u/${encodeURIComponent(handle)}`} className="ranking-user-link block" title={displayName}>
+                  <ActivityUser handle={handle} name={displayName} />
                 </a>
               </TableCell>
-              <TableCell className="text-right text-white/70">{formatNumber.format(solved)}개</TableCell>
-              <TableCell className="text-right font-semibold text-white">{formatNumber.format(score)}</TableCell>
+              <TableCell className="text-center text-white/70">{formatNumber.format(solved)}개</TableCell>
+              <TableCell className="text-center font-semibold text-white">
+                {formatNumber.format(score)} <span className="text-xs font-medium text-white/70">BIA</span>
+              </TableCell>
             </TableRow>
           ))}
         </TableBody>
