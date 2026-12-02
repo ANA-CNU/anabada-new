@@ -42,7 +42,7 @@
 }
 
 .corona {
-  inset: -22%;
+  inset: var(--corona-spread, -22%);
   background: radial-gradient(circle closest-side, transparent 62%, var(--halo) 70%, transparent 96%);
   opacity: var(--corona-opacity, 0);
 }
@@ -139,7 +139,7 @@
   aspect-ratio: 1;
   border-radius: 50%; /* squircle-exception: luminous point */
   background: var(--spark);
-  box-shadow: 0 0 18px var(--light);
+  box-shadow: 0 0 var(--spark-glow, 18px) var(--light);
   transform: translate(-50%, -50%);
   content: "";
 }
@@ -167,7 +167,7 @@
   --halo-strength: 19%;
   --rim-strength: 78%;
   --rim-blur: 8px;
-  --corona-opacity: .44;
+  --corona-opacity: .34;
   --trace-opacity: .67;
   --spark-size: 9px;
   --stars: .28;
@@ -176,13 +176,14 @@
 [data-tier="gold"] .scene {
   --rim-core: color-mix(in srgb, var(--light) 28%, white);
   --spark: #fff0d6;
-  --corona-opacity: .23;
+  --corona-opacity: .43;
   --flare-opacity: .19;
   --disc-period: 10.2s;
 }
 
 [data-tier="platinum"] .scene {
-  --halo-strength: 27%;
+  --halo-strength: 30%;
+  --rim-blur: 11px;
   --rim-angle: -2deg;
   --corona-opacity: .64;
   --flare-opacity: .5;
@@ -190,17 +191,19 @@
   --orbit-opacity: .45;
   --orbit-angle: -36deg;
   --trace-opacity: .82;
+  --trace-blur: 7px;
   --spark-size: 12px;
   --stars: .47;
 }
 
 [data-tier="diamond"] .scene {
-  --halo-strength: 32%;
+  --halo-strength: 38%;
   --rim-width: 3px;
+  --rim-blur: 13px;
   --rim-angle: 28deg;
-  --corona-opacity: .78;
-  --flare-opacity: .72;
-  --flare-tail: 72%;
+  --corona-opacity: .84;
+  --flare-opacity: .79;
+  --flare-tail: 76%;
   --flare-pattern: conic-gradient(
     from 11deg,
     transparent 14%, var(--rim-core) 16%, transparent 18% 36%, var(--rim) 39%, transparent 42% 63%,
@@ -209,6 +212,8 @@
   );
   --orbit-opacity: .55;
   --orbit-angle: 28deg;
+  --trace-blur: 8px;
+  --spark-glow: 22px;
   --stars: .57;
   --glint-position: 24% 9% auto auto;
   --glint-opacity: .76;
@@ -216,27 +221,31 @@
 
 [data-tier="ruby"] .scene {
   --light: color-mix(in srgb, var(--tier-ink) 60%, #ff415b);
-  --halo-strength: 35%;
-  --rim-width: 3px;
-  --rim-blur: 12px;
+  --halo-strength: 48%;
+  --rim-width: 4px;
+  --rim-blur: 17px;
+  --rim-core: color-mix(in srgb, var(--light) 30%, #fff0df);
   --rim-angle: 4deg;
-  --corona-opacity: .92;
-  --flare-color: color-mix(in srgb, var(--light) 64%, #ffad69);
-  --flare-opacity: .87;
-  --flare-tail: 67%;
+  --corona-opacity: .95;
+  --corona-spread: -26%;
+  --flare-color: color-mix(in srgb, var(--light) 45%, #ffad69);
+  --flare-opacity: 1;
+  --flare-tail: 83%;
   --flare-pattern: conic-gradient(
     from 72deg,
     transparent 8%, var(--flare-color) 19%, var(--rim-core) 23%, transparent 29% 42%,
     var(--rim) 47%, transparent 51% 70%, var(--flare-color) 77%, var(--rim-core) 80%,
     transparent 83% 89%, var(--rim) 93%, transparent 97%
   );
-  --orbit-opacity: .67;
+  --orbit-opacity: .75;
   --orbit-angle: -31deg;
-  --trace-blur: 9px;
+  --trace-blur: 12px;
+  --spark-size: 16px;
+  --spark-glow: 26px;
   --disc-period: 7.6s;
-  --stars: .74;
+  --stars: .86;
   --glint-position: 14% 41% auto auto;
-  --glint-opacity: .79;
+  --glint-opacity: .92;
 }
 
 @keyframes drift-eclipse {
