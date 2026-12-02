@@ -1,0 +1,9 @@
+.scrollArea {
+  max-block-size: 350px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.scrollArea::-webkit-scrollbar {
+  display: none;
+}

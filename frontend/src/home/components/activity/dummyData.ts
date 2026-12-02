@@ -89,26 +89,31 @@ export const dummyMonthlyProblems: MonthlyProblem[] = [
   {
     id: "1",
     user: "algo_master",
+    handle: "algo_master",
     problemCount: 45,
   },
   {
     id: "2",
     user: "coding_ninja",
+    handle: "coding_ninja",
     problemCount: 38,
   },
   {
     id: "3",
     user: "problem_solver",
+    handle: "problem_solver",
     problemCount: 32,
   },
   {
     id: "4",
     user: "code_wizard",
+    handle: "code_wizard",
     problemCount: 28,
   },
   {
     id: "5",
     user: "algorithm_expert",
+    handle: "algorithm_expert",
     problemCount: 25,
   },
-]; 
+];

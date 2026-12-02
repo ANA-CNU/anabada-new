@@ -1,9 +1,23 @@
+import type { RecentScore } from "@/types";
+
 export interface ScoreRecord {
   id: string;
   user: string;
   reason: string;
   score: number;
   time: string;
+}
+
+export const recentScorePageSize = 10;
+
+export function mapScoreRecords(entries: readonly RecentScore[], page: number): ScoreRecord[] {
+  return entries.map((entry, index) => ({
+    id: `${page}-${index}-${entry.id}-${entry.created_at}`,
+    user: entry.display_name,
+    reason: entry.desc ?? "",
+    score: entry.bias,
+    time: entry.created_at,
+  }));
 }
 
 export interface RecentProblem {
@@ -16,6 +30,7 @@ export interface RecentProblem {
 export interface MonthlyProblem {
   id: string;
   user: string;
+  handle: string;
   problemCount: number;
   totalSolved?: number;
 }

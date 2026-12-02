@@ -284,7 +284,10 @@ async function checkSSR() {
       await feature.getByText(/^(오늘|어제|\d+년 \d+월 \d+일)의 가장 어려운 문제$/u).waitFor();
       const featureHref = await feature.getByRole("link").getAttribute("href");
       assert.match(featureHref, /^https:\/\/www\.acmicpc\.net\/problem\/\d+$/u);
-      assert.equal(await recentSolves.getByRole("link", { name: "도전해 보세요!" }).getAttribute("href"), featureHref);
+      const challenge = recentSolves.getByText("도전해 보세요!", { exact: true });
+      await challenge.waitFor();
+      assert.equal(await challenge.evaluate((element) => element.tagName), "P");
+      assert.equal(await challenge.locator("svg").count(), 0);
     } else {
       await feature.getByText("아직 기록된 풀이가 없습니다.", { exact: true }).waitFor();
     }
@@ -296,6 +299,8 @@ async function checkSSR() {
     assert.ok(draws.data.length > 0);
     assert.equal(await drawPanel.getByRole("link").count(), draws.data.length);
     await drawPanel.getByRole("link", { name: draws.data[0].display_name, exact: true }).waitFor();
+    const drawScore = new Intl.NumberFormat("ko-KR").format(draws.data[0].last_month_score);
+    await drawPanel.getByRole("cell", { name: `${drawScore} BIA`, exact: true }).first().waitFor();
     const ranking = serverPage.getByRole("region", { name: "월간 랭킹" });
     await ranking.getByRole("button", { name: /^마지막 업데이트: (방금 전|\d+(분|시간|일) 전)$/u }).waitFor();
     await ranking.getByText(/^월간 풀이:/u).first().waitFor();

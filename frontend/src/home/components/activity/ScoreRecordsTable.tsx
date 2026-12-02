@@ -7,10 +7,12 @@ import { Trophy } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useEffect, useRef, useState } from "react";
 import type { ScoreRecord } from './types';
-import { formatRelativeTime, formatExactTime, getScoreColor } from './types';
+import { formatRelativeTime, formatExactTime, getScoreColor, mapScoreRecords, recentScorePageSize } from './types';
 import { URL } from "@/resource/constant";
 import type { RecentScore } from "@/types";
 import { ScoreReasonText } from "@/components/ScoreReasonText";
+import { ActivityUser, ActivityUserHead } from "./ActivityUser";
+import styles from "./activity.module.css";
 
 interface ScoreRecordsTableProps {
   records: ScoreRecord[];
@@ -20,20 +22,14 @@ interface ScoreRecordsTableProps {
 function ScoreRecordsTable({ records, now }: ScoreRecordsTableProps) {
   const [items, setItems] = useState<ScoreRecord[]>(records);
   const [page, setPage] = useState(1);
-  const limit = 10;
   const [loading, setLoading] = useState(false);
-  const [hasMore, setHasMore] = useState(true);
+  const [hasMore, setHasMore] = useState(records.length === recentScorePageSize);
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
   interface ApiResponse {
     success: boolean;
     data: RecentScore[];
     message: string;
-    summary?: {
-      count?: number;
-      limit?: number;
-      page?: number;
-    };
   }
 
   useEffect(() => {
@@ -42,34 +38,23 @@ function ScoreRecordsTable({ records, now }: ScoreRecordsTableProps) {
     const fetchPage = async () => {
       setLoading(true);
       try {
-        const res = await fetch(`${URL}/api/statistics/recently-score?page=${page}&limit=${limit}`);
+        const res = await fetch(`${URL}/api/statistics/recently-score?page=${page}&limit=${recentScorePageSize}`);
         const json: ApiResponse = await res.json();
         if (!res.ok || !json.success) throw new Error(json.message || "점수 기록을 가져오지 못했습니다.");
         if (!cancelled) {
-          const mapped: ScoreRecord[] = json.data.map((d, idx) => ({
-            id: `${page}-${idx}-${d.id}-${d.created_at}`,
-            user: d.display_name,
-            reason: d.desc ?? "",
-            score: d.bias,
-            time: d.created_at
-          }));
-          setItems(prev => page === 1 ? mapped : [...prev, ...mapped]);
-          // 더 가져올 수 있는지 판단: 반환 개수가 limit 미만이면 더 없음
-          setHasMore(mapped.length === limit);
+          const mapped = mapScoreRecords(json.data, page);
+          setItems(prev => [...prev, ...mapped]);
+          setHasMore(mapped.length === recentScorePageSize);
         }
       } catch (e) {
         console.error('최근 점수 기록 가져오기 실패:', e);
-        if (!cancelled && page === 1 && records?.length) {
-          setItems(records);
-          setHasMore(false);
-        }
       } finally {
         if (!cancelled) setLoading(false);
       }
     };
     fetchPage();
     return () => { cancelled = true; };
-  }, [page, records]);
+  }, [page]);
 
   const handleScroll = () => {
     const el = scrollRef.current;
@@ -88,47 +73,13 @@ function ScoreRecordsTable({ records, now }: ScoreRecordsTableProps) {
           최근 점수 획득
         </CardTitle>
       </CardHeader>
-      <CardContent ref={scrollRef} onScroll={handleScroll} className="max-h-[350px] overflow-y-auto scrollbar-thin scrollbar-thumb-transparent scrollbar-track-transparent p-3 px-7" style={{ scrollbarColor: 'transparent transparent', scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
-        <style>{`
-          .scrollbar-thin::-webkit-scrollbar {
-            width: 0px !important;
-            background: transparent !important;
-            display: none !important;
-          }
-          .scrollbar-thin::-webkit-scrollbar-thumb {
-            background: transparent !important;
-            display: none !important;
-          }
-          .scrollbar-thin::-webkit-scrollbar-track {
-            background: transparent !important;
-            display: none !important;
-          }
-          .scrollbar-thin::-webkit-scrollbar-corner {
-            background: transparent !important;
-            display: none !important;
-          }
-          .scrollbar-thin::-webkit-scrollbar-button {
-            display: none !important;
-          }
-          .scrollbar-thin::-webkit-scrollbar-track-piece {
-            background: transparent !important;
-            display: none !important;
-          }
-          .scrollbar-thin {
-            -webkit-overflow-scrolling: touch;
-          }
-          .scrollbar-thin::-webkit-scrollbar {
-            -webkit-appearance: none;
-            width: 0 !important;
-            height: 0 !important;
-          }
-        `}</style>
+      <CardContent ref={scrollRef} onScroll={handleScroll} className={`${styles.scrollArea} p-3 px-7`}>
         <Table>
           <TableHeader>
             <TableRow className="border-white/10">
-              <TableHead className="text-white/70">유저</TableHead>
-              <TableHead className="text-white/70">점수</TableHead>
-              <TableHead className="text-white/70">시간</TableHead>
+              <ActivityUserHead />
+              <TableHead className="px-7 text-center text-white/70">점수</TableHead>
+              <TableHead className="text-center text-white/70">시간</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -136,13 +87,15 @@ function ScoreRecordsTable({ records, now }: ScoreRecordsTableProps) {
               <Tooltip disableHoverableContent={false} key={record.id}>
                 <TooltipTrigger asChild>
                   <TableRow className="border-white/10 hover:bg-white/5 cursor-help">
-                    <TableCell className="text-white font-medium">{record.user}</TableCell>
-                    <TableCell>
+                    <TableCell className="w-full max-w-0">
+                      <ActivityUser handle={record.user} name={record.user} />
+                    </TableCell>
+                    <TableCell className="px-7 text-center">
                       <Badge className={getScoreColor(record.score, record.user)}>
                         {record.score > 0 ? "+" : ""}{record.score}
                       </Badge>
                     </TableCell>
-                    <TableCell className="text-white/60 text-xs">
+                    <TableCell className="text-center text-xs text-white/60">
                       <Tooltip>
                         <TooltipTrigger asChild>
                           <span className="cursor-help hover:text-white/80 transition-colors">

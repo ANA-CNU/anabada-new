@@ -1,4 +1,4 @@
-import { ArrowUpRight, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { SquircleSurface } from "@/components/ui/squircle";
 import { ProfileAvatar } from "@/home/components/ProfileAvatar";
@@ -93,9 +93,7 @@ export function DesktopRecentSolves({ hardest, entries, capturedAt }: {
   return <section className={styles.section} aria-labelledby="desktop-recent-solves">
     <header className={styles.copy}>
       <h2 id="desktop-recent-solves">최근 풀이</h2>
-      {hardest && <a className={styles.challenge} href={problemHref(hardest.solve.problem)}>
-        도전해 보세요! <ArrowUpRight size={32} aria-hidden="true" />
-      </a>}
+      {hardest && <p className={styles.challenge}>도전해 보세요!</p>}
       <div className={styles.actions}>
         <Link className="site-button site-button-primary" href="/activity">
           전체 보기 <ChevronRight size={16} aria-hidden="true" />

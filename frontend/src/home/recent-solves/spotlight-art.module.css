@@ -254,13 +254,18 @@
 }
 
 @keyframes breathe-atmosphere {
-  from { transform: scale(.94) translate(-4px, 3px); opacity: .82; }
-  to { transform: scale(1.14) translate(5px, -3px); opacity: 1; }
+  from { opacity: .82; }
+  to { opacity: 1; }
 }
 
 @keyframes roll-corona {
   from { transform: scale(.97) rotate(-6deg); }
   to { transform: scale(1.07) rotate(7deg); }
+}
+
+@keyframes sweep-corona {
+  from { rotate: 0deg; scale: 1; }
+  to { rotate: 11deg; scale: 1.04; }
 }
 
 @keyframes drift-starfield {
@@ -279,10 +284,19 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  [data-tier]:is(:hover, :focus-visible) > .scene { --eclipse-scale: 1.08; }
+  [data-drift="playing"] [data-tier]:is(:hover, :focus-visible) > .scene { --sweep: running; }
+
   .atmosphere { animation: breathe-atmosphere 12.4s -3.5s ease-in-out infinite alternate var(--play); }
-  .eclipse { animation: drift-eclipse var(--disc-period, 9.4s) -2s ease-in-out infinite alternate var(--play); }
+  .eclipse {
+    scale: var(--eclipse-scale, 1);
+    animation: drift-eclipse var(--disc-period, 9.4s) -2s ease-in-out infinite alternate var(--play);
+    transition: scale 340ms ease-out;
+  }
   .corona {
-    animation: roll-corona 7.2s -4s ease-in-out infinite alternate var(--play);
+    animation:
+      roll-corona 7.2s -4s ease-in-out infinite alternate var(--play),
+      sweep-corona 1.25s ease-in-out infinite alternate var(--sweep, paused);
     transition: opacity 220ms ease-out;
   }
   .scene::before { animation: drift-starfield 13.8s -5s ease-in-out infinite alternate var(--play); }

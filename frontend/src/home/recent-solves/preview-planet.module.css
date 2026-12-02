@@ -15,14 +15,17 @@
 }
 
 [data-drift="playing"] .space { --play: running; }
-[data-tier]:is(:hover, :focus-visible) > .space { opacity: 1; }
+[data-tier]:is(:hover, :focus-visible) > .space {
+  --glow-gain: .2;
+  opacity: 1;
+}
 
 .haze, .stars, .system, .sphere, .moon, .dust { position: absolute; }
 
 .haze {
   inset: -12px;
   background: radial-gradient(ellipse at var(--haze-x, 68%) var(--planet-top, 57%), var(--light), transparent 61%);
-  opacity: .55;
+  opacity: calc(.55 + var(--glow-gain, 0));
 }
 
 .stars {
@@ -213,8 +216,13 @@
 }
 
 @keyframes breathe-haze {
-  from { transform: scale(.95); opacity: .38; }
-  to { transform: scale(1.08); opacity: .62; }
+  from { transform: scale(.95); opacity: calc(.38 + var(--glow-gain, 0)); }
+  to { transform: scale(1.08); opacity: calc(.62 + var(--glow-gain, 0)); }
+}
+
+@keyframes sweep-stars {
+  from { rotate: 0deg; scale: 1; }
+  to { rotate: 10deg; scale: 1.1; }
 }
 
 @keyframes scatter-dust {
@@ -233,10 +241,21 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  [data-tier]:is(:hover, :focus-visible) > .space { --planet-scale: 1.12; }
+  [data-drift="playing"] [data-tier]:hover > .space { --sweep: running; }
+
   .space { transition: opacity 180ms ease-out; }
   .haze { animation: breathe-haze 11.4s -4s ease-in-out infinite alternate var(--play); }
-  .stars { animation: drift-stars 13.1s -3s ease-in-out infinite alternate var(--play); }
-  .system { animation: float-planet var(--planet-duration, 8s) -1.5s ease-in-out infinite alternate var(--play); }
+  .stars {
+    animation:
+      drift-stars 13.1s -3s ease-in-out infinite alternate var(--play),
+      sweep-stars 1.2s ease-in-out infinite alternate var(--sweep, paused);
+  }
+  .system {
+    scale: var(--planet-scale, 1);
+    animation: float-planet var(--planet-duration, 8s) -1.5s ease-in-out infinite alternate var(--play);
+    transition: scale 280ms ease-out;
+  }
   [data-tier="silver"] .moon, [data-tier="diamond"] .moon {
     animation: drift-moon var(--moon-duration) -2s ease-in-out infinite alternate var(--play);
   }
