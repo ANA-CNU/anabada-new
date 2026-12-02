@@ -420,8 +420,13 @@ async function checkSSR() {
     await serverPage.getByRole("heading", { name: "참여 안내", exact: true }).waitFor();
     assert.equal(await serverPage.locator('a[href="/dashboard"]').count(), 0);
     await serverPage.goto(`${baseUrl}/`);
-    await serverPage.getByText("최근 해결한 문제", { exact: true }).waitFor();
-    assert.match(await serverPage.content(), /alpha/u);
+    await recentSolves.getByRole("link", { name: "전체 보기" }).click();
+    await serverPage.waitForURL(`${baseUrl}/activity`);
+    await serverPage.getByRole("heading", { name: "최근 푼 문제", exact: true }).waitFor();
+    const archive = serverPage.getByRole("table", { name: /^최근 해결한 백준 문제/u });
+    const solves = await readApi(serverPage.request.get(`${baseUrl}/api/statistics/recently-solved?page=1&limit=20`));
+    assert.ok(solves.data.length > 0);
+    await archive.getByRole("row").nth(1).getByRole("cell", { name: solves.data[0].jungol_name, exact: true }).waitFor();
     await serverPage.goto(`${baseUrl}/user/1`);
     await serverPage.getByRole("heading", { name: "사용자 프로필" }).waitFor();
     await serverPage.getByRole("link", { name: "현재월", exact: true }).waitFor();
