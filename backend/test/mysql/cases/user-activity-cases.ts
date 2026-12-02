@@ -228,5 +228,64 @@ export async function runUserActivityCases(
     message: "전체 문제 수 조회 성공",
   });
 
+  const daily = "/api/statistics/hardest-solve";
+  expect(await (await userRequest(context, daily)).json()).toMatchObject({
+    success: true,
+    data: { day: "earlier", solve: { problem: 3000, problem_tier: 1 } },
+  });
+  await context.rawPool.execute(
+    `INSERT INTO problem (id, user_id, problem, problem_tier, submitted_at, level, repeatation, verdict)
+     VALUES (115, 1, 4098, 20, '2026-09-03 08:00:00.000', 20, 0, 'accepted'),
+       (116, 2, 4099, 6, '2026-09-03 14:59:59.999', 6, 0, 'accepted'),
+       (117, 2, 4199, 30, '2026-09-08 07:00:00.000', 30, 0, 'accepted')`,
+  );
+  expect(await (await userRequest(context, daily)).json()).toMatchObject({
+    data: { day: "earlier", solve: { problem: 4098, problem_tier: 20 } },
+  });
+  await context.rawPool.execute(
+    `INSERT INTO problem (id, user_id, problem, problem_tier, submitted_at, level, repeatation, verdict)
+     VALUES (108, 1, 4100, 30, '2026-09-07 14:59:59.999', 30, 0, 'accepted'),
+       (109, 1, 4101, 30, '2026-09-08 15:00:00.000', 30, 0, 'accepted'),
+       (110, 2, 4102, 30, '2026-09-08 00:00:00.000', 30, 1, 'accepted')`,
+  );
+  expect(await (await userRequest(context, daily)).json()).toMatchObject({
+    success: true,
+    data: { day: "yesterday", solve: { problem: 4100, problem_tier: 30 } },
+  });
+  await context.rawPool.execute(
+    `INSERT INTO problem (id, user_id, problem, problem_tier, submitted_at, level, repeatation, verdict)
+     VALUES (111, 1, 4200, 31, '2026-09-08 01:00:00.000', 0, 0, 'accepted')`,
+  );
+  expect(await (await userRequest(context, daily)).json()).toMatchObject({
+    data: { day: "today", solve: { problem: 4200 } },
+  });
+  await context.rawPool.execute(
+    `INSERT INTO problem (id, user_id, problem, problem_tier, submitted_at, level, repeatation, verdict)
+     VALUES (112, 1, 4201, 24, '2026-09-07 15:00:00.000', 24, 0, 'accepted')`,
+  );
+  expect(await (await userRequest(context, daily)).json()).toMatchObject({
+    data: { day: "today", solve: { problem: 4201, problem_tier: 24 } },
+  });
+  await context.rawPool.execute(
+    `INSERT INTO problem (id, user_id, problem, problem_tier, submitted_at, level, repeatation, verdict)
+     VALUES (113, 2, 4201, 24, '2026-09-08 02:00:00.000', 24, 0, 'accepted'),
+       (114, 2, 4202, 24, '2026-09-08 02:15:00.000', 24, 0, 'accepted')`,
+  );
+  const tied = await userRequest(context, daily);
+  expect(tied.status).toBe(200);
+  const tiedResult = await tied.json();
+  expect(tiedResult).toMatchObject({
+    data: { day: "today", solve: { problem_tier: 24 } },
+  });
+  expect([4201, 4202]).toContain(tiedResult.data.solve.problem);
+
+  await context.rawPool.execute(
+    "UPDATE problem SET submitted_at = '1970-01-01 00:00:01' WHERE verdict = 'accepted'",
+  );
+  expect(await (await userRequest(context, daily)).json()).toEqual({
+    success: true,
+    data: null,
+  });
+
   await runUserMutationCases(context);
 }

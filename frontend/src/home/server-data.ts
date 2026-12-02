@@ -5,7 +5,7 @@ import { parseMonthlyDrawResponse } from "./components/monthly-draw/data";
 import { parseUpdateTime, type UpdateTime } from "./update-time";
 import {
   rankingResponse, recentScoreResponse, recentProblemResponse, monthlyResponse,
-  userResponse, scoreSchema, problemsSchema, ranksSchema, summaryResponse, homeEventResponse,
+  userResponse, scoreSchema, problemsSchema, ranksSchema, summaryResponse, homeEventResponse, hardestSolveResponse,
 } from "./api-schemas";
 
 const totalResponse = z.object({ data: z.object({ total_problems: z.number().int().nonnegative() }) });
@@ -29,6 +29,12 @@ export async function loadRecentSolves(pagination?: { readonly page: number; rea
 }
 
 export type RecentSolve = Awaited<ReturnType<typeof loadRecentSolves>>["entries"][number];
+
+export async function loadHardestSolve() {
+  return hardestSolveResponse.parse(await backendJson<unknown>("/api/statistics/hardest-solve")).data;
+}
+
+export type HardestSolve = NonNullable<Awaited<ReturnType<typeof loadHardestSolve>>>;
 
 export async function loadHomeEventList(status: "ongoing" | "past") {
   const response = await backendJson<unknown>(`/api/events/${status}`);

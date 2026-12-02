@@ -3,6 +3,7 @@ export const cases = [
   { id: "ranking", path: "/api/v2/ranking/bias", kind: "api", weight: 18, data: "nonempty-array" },
   { id: "recent-solves", path: "/api/statistics/recently-solved?page=1&limit=20", kind: "api", weight: 15, data: "nonempty-array" },
   { id: "recent-solves-deep", path: "/api/statistics/recently-solved?page=50&limit=20", kind: "api", weight: 10, data: "nonempty-array" },
+  { id: "hardest-solve", path: "/api/statistics/hardest-solve", kind: "api", weight: 5, data: "nullable-object" },
   { id: "member-month", path: "/api/user/200001/monthly-summary", kind: "api", weight: 10, data: "object" },
   { id: "ongoing-events", path: "/api/events/ongoing", kind: "api", weight: 5, data: "array" },
   { id: "home", path: "/", kind: "page", weight: 16, text: "ANABADA.", ready: "perf1000", devices: ["desktop", "mobile"] },
@@ -24,7 +25,7 @@ export function assertCases(entries) {
       /[\r\n]/u.test(entry.path) || !Number.isInteger(entry.weight) || entry.weight < 1) {
       throw new Error(`Invalid performance case: ${entry.id}`);
     }
-    if (entry.kind === "api" ? !["array", "nonempty-array", "object"].includes(entry.data)
+    if (entry.kind === "api" ? !["array", "nonempty-array", "object", "nullable-object"].includes(entry.data)
       : entry.kind !== "page" || !entry.text || !entry.ready || !entry.devices?.length ||
         entry.devices.some((device) => !["desktop", "mobile"].includes(device))) {
       throw new Error(`Missing response contract: ${entry.id}`);
@@ -35,7 +36,8 @@ export function assertCases(entries) {
 }
 
 export function matchesData(data, expected) {
-  if (expected === "object") return data !== null && typeof data === "object" && !Array.isArray(data);
+  if (expected === "nullable-object" && data === null) return true;
+  if (expected === "object" || expected === "nullable-object") return data !== null && typeof data === "object" && !Array.isArray(data);
   return Array.isArray(data) && (expected !== "nonempty-array" || data.length > 0);
 }
 

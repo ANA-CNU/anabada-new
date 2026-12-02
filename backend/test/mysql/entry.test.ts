@@ -100,7 +100,7 @@ test("Given a migrated database When every route family is driven through the re
   );
   expect(missingOperations).toEqual([]);
   expect(activeContext.observedOperationIds.size).toBe(allSqlOperationIds.size);
-  const expectedRouteCount = 47;
+  const expectedRouteCount = 48;
   expect(activeContext.observedRouteIds.size).toBe(expectedRouteCount);
   expect(activeContext.assertAllRoutesObserved()).toBe(true);
 });

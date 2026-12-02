@@ -8,9 +8,8 @@ import ActivitySection from "@/home/components/ActivitySection";
 import EventSection from "@/home/components/EventSection";
 import UnifiedRankList from "@/home/components/UnifiedRankList";
 import { HeroCode } from "@/home/hero/hero-code";
-import { DesktopRecentSolves } from "@/home/recent-solves/desktop-section";
-import { spotlightPoolSize } from "@/home/recent-solves/spotlight-selection";
-import { loadDashboard, loadHomeEventList, loadMonthlyDraw, loadRecentSolves, loadTotalProblems } from "@/home/server-data";
+import { DesktopRecentSolves, desktopPreviewCount } from "@/home/recent-solves/desktop-section";
+import { loadDashboard, loadHardestSolve, loadHomeEventList, loadMonthlyDraw, loadRecentSolves, loadTotalProblems } from "@/home/server-data";
 import StatsSection from "@/home/stats/StatsSection";
 import { listLatestPosts } from "@/server/board/repository";
 import { BoardPostCards } from "./board/BoardPostCards";
@@ -31,9 +30,10 @@ async function loadEvents() {
 }
 
 export default async function HomePage() {
-  const [data, recent, draw, total, events, posts] = await Promise.all([
+  const [data, hardest, recent, draw, total, events, posts] = await Promise.all([
     loadDashboard(),
-    loadRecentSolves({ page: 1, limit: spotlightPoolSize }).then(({ entries }) => entries).catch(() => null),
+    loadHardestSolve().catch(() => undefined),
+    loadRecentSolves({ page: 1, limit: desktopPreviewCount + 1 }).then(({ entries }) => entries).catch(() => null),
     loadMonthlyDraw().catch(() => null),
     loadTotalProblems().catch(() => undefined),
     loadEvents(),
@@ -58,7 +58,7 @@ export default async function HomePage() {
           </section>
         </div>
 
-        <DesktopRecentSolves entries={recent} capturedAt={Date.now()} />
+        <DesktopRecentSolves hardest={hardest} entries={recent} capturedAt={Date.now()} />
 
         <section className={styles.section} aria-labelledby="contests-title">
           <header className={styles.sectionHeading}>

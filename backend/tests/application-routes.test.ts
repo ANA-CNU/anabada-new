@@ -26,6 +26,7 @@ const expectedRoutes = [
   "GET /api/user/:userId/problems",
   "GET /api/user/:userId/monthly-summary",
   "GET /api/statistics/recently-solved",
+  "GET /api/statistics/hardest-solve",
   "GET /api/statistics/monthly-problems",
   "GET /api/statistics/total-problems",
   "GET /api/statistics/recently-score",
@@ -72,7 +73,7 @@ class EmptyConnection implements DatabaseConnection {
   destroy(): void {}
 }
 
-test("Given the application graph When registering routes Then its canonical inventory has 47 endpoints", () => {
+test("Given the application graph When registering routes Then its canonical inventory has 48 endpoints", () => {
   const databasePool = new DatabasePool({
     getConnection: async () => new EmptyConnection(),
   } satisfies DatabaseConnectionPool);
@@ -89,5 +90,5 @@ test("Given the application graph When registering routes Then its canonical inv
     )
     .sort();
   expect(actualRoutes).toEqual([...expectedRoutes].sort());
-  expect(actualRoutes).toHaveLength(47);
+  expect(actualRoutes).toHaveLength(48);
 });

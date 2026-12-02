@@ -10,7 +10,6 @@ const tierGroups = [
 ] as const;
 
 const steps = ["V", "IV", "III", "II", "I"] as const;
-export const highestProblemTier = tierGroups.length * steps.length;
 const legacyTimestamp = Date.parse("1970-01-01T00:00:01Z");
 
 export function problemTier(level: RecentSolve["problem_tier"]) {

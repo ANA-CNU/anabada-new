@@ -21,16 +21,6 @@
   letter-spacing: -.04em;
 }
 
-.copy h2::before {
-  display: block;
-  inline-size: 32px;
-  block-size: 3px;
-  margin-block-end: 16px;
-  border-radius: 100vw; /* squircle-exception: decorative capsule */
-  background: var(--tier-ink);
-  content: "";
-}
-
 .challenge {
   display: inline-flex;
   align-items: center;
@@ -49,73 +39,14 @@
 }
 
 .challenge:is(:hover, :focus-visible) svg {
-  color: var(--tier-ink);
-}
-
-.actions, .controls {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.actions {
-  flex-wrap: wrap;
-  gap: 16px;
-  margin-block-start: 24px;
-}
-
-.controls {
-  padding-inline-end: 16px;
-  border-inline-end: 1px solid var(--line);
-}
-
-.controls button {
-  display: grid;
-  inline-size: 36px;
-  block-size: 36px;
-  place-items: center;
-  border: 1px solid var(--line);
-  border-radius: 50%; /* squircle-exception: circular carousel button */
-  background: var(--surface);
-  color: var(--muted);
-  cursor: pointer;
-}
-
-.controls button:is(:hover, :focus-visible) {
-  background: var(--surface-hover);
   color: var(--ink);
 }
 
-.viewport {
-  position: relative;
-  isolation: isolate;
-  min-inline-size: 0;
-}
+.actions { margin-block-start: 24px; }
 
-.layer { position: absolute; inset: 0; }
-.layer[data-solve-slide="arriving"] { z-index: 1; }
+.viewport { min-inline-size: 0; }
 
-@keyframes fade-out { to { opacity: 0; } }
-@keyframes fade-in {
-  0%, 16% { opacity: 0; }
-  100% { opacity: 1; }
-}
-@keyframes tier-glint {
-  0%, 24%, 100% { opacity: 0; }
-  55% { opacity: .8; }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .layer[data-solve-slide="leaving"] { animation: fade-out 240ms ease-out both; }
-  .layer[data-solve-slide="arriving"] { animation: fade-in 520ms ease-out both; }
-  .layer[data-solve-slide="arriving"] .card::before { animation: tier-glint 520ms ease-out both; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .controls[data-single], .controls .rotationToggle { display: none; }
-}
-
-.copy, .card, .preview { --tier-ink: var(--muted); }
+.card, .preview { --tier-ink: var(--muted); }
 .section [data-tier="bronze"] { --tier-ink: #e2a775; }
 .section [data-tier="silver"] { --tier-ink: #c9d1df; }
 .section [data-tier="gold"] { --tier-ink: #ffbd75; }
@@ -123,7 +54,7 @@
 .section [data-tier="diamond"] { --tier-ink: #89c9ff; }
 .section [data-tier="ruby"] { --tier-ink: #ff91a5; }
 
-.card, .preview {
+.card, .previewSlot {
   border: 1px solid var(--line);
   background: color-mix(in srgb, var(--surface) 64%, var(--paper));
   color: var(--ink);
@@ -142,18 +73,9 @@
   padding: 28px 36px;
 }
 
-.card::before {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: radial-gradient(ellipse at 80% 50%, color-mix(in srgb, var(--tier-ink) 22%, transparent), transparent 56%);
-  opacity: 0;
-  pointer-events: none;
-  content: "";
-}
-
 .tier { color: var(--tier-ink); font-weight: 700; }
-.card > .tier { font-size: 1.125rem; }
+.featureIntro { display: grid; gap: 4px; }
+.featureIntro > .tier { font-size: 1.125rem; }
 
 .number, .timestamp {
   color: var(--muted);
@@ -212,6 +134,44 @@
   gap: 16px;
 }
 
+.previewSlot {
+  position: relative;
+  display: grid;
+  min-inline-size: 0;
+  min-block-size: 88px;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.previewLayer { grid-area: 1 / 1; min-inline-size: 0; }
+.previewLayer[data-phase="arriving"] { opacity: 0; }
+
+.previewSlot[data-swapping]::after {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  background: linear-gradient(104deg, transparent 20%, rgb(255 255 255 / 30%) 49%, transparent 76%);
+  pointer-events: none;
+  content: "";
+}
+
+@keyframes preview-out { to { opacity: 0; } }
+@keyframes preview-in {
+  0%, 68% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes preview-sweep {
+  0%, 28% { opacity: 0; transform: translateX(-100%); }
+  40% { opacity: .9; }
+  68%, 100% { opacity: 0; transform: translateX(100%); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .previewLayer[data-phase="leaving"] { animation: preview-out 200ms ease-out both; }
+  .previewLayer[data-phase="arriving"] { animation: preview-in 720ms ease-out both; }
+  .previewSlot[data-swapping]::after { animation: preview-sweep 720ms ease-in-out both; }
+}
+
 .preview {
   --preview-art-width: 108px;
   position: relative;
@@ -221,7 +181,7 @@
   align-content: center;
   gap: 8px;
   min-inline-size: 0;
-  min-block-size: 88px;
+  block-size: 100%;
   padding: 12px 20px;
   padding-inline-end: var(--preview-art-width);
   overflow: hidden;

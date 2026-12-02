@@ -92,6 +92,7 @@ const allRouteIds: ReadonlySet<string> = new Set([
   "GET /api/statistics/recently-score/top",
   "GET /api/score_history/user/:userId",
   "GET /api/statistics/recently-solved",
+  "GET /api/statistics/hardest-solve",
   "GET /api/statistics/monthly-problems",
   "GET /api/statistics/total-problems",
   "GET /api/admin/ranking-boards",

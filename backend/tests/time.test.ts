@@ -19,3 +19,12 @@ test("Given a January KST date When deriving twelve buckets Then spans exact KST
   expect(buckets[11]).toMatchObject({ key: "2026-01" });
   expect(buckets[11]?.start.toISOString()).toBe("2025-12-31T15:00:00.000Z");
 });
+
+test("finds KST midnight across year boundaries", () => {
+  const calendar = new KstCalendar();
+  const now = new Date("2025-12-31T15:00:00.000Z");
+  expect(calendar.dayStart(now)).toEqual(now);
+  expect(calendar.dayStart(now, -1)).toEqual(
+    new Date("2025-12-30T15:00:00.000Z"),
+  );
+});
