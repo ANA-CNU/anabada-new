@@ -74,6 +74,7 @@ export function expectUserActivityOperations(context: MysqlTestContext): void {
     sqlOperations.userRemove,
     sqlOperations.activityUserProblems,
     sqlOperations.activityRecent,
+    sqlOperations.activityHardest,
     sqlOperations.activityMonthly,
     sqlOperations.activityMonthlyStats,
     sqlOperations.activityTotal,

@@ -1,16 +1,55 @@
 import { expect, test } from "bun:test";
-import { acceptedMark, codeMark, columns, rows } from "../../src/mobile/hero-art";
-import { frameInterval, heroFrameAt, sequenceDuration } from "../../src/mobile/hero-sequence";
+import { heroArt } from "../../src/home/hero/hero-art";
+import { shadeInk, strokeInk } from "../../src/home/hero/hero-ink";
+import { createHeroSequence, frameInterval, heroSampleTime, sequenceDuration } from "../../src/home/hero/hero-sequence";
 
-test("every scheduled frame stays in the same grid and uses printable ASCII", () => {
-  for (let time = 0; time < sequenceDuration; time += frameInterval) {
-    const lines = heroFrameAt(time).text.split("\n");
-    expect(lines).toHaveLength(rows);
-    for (const line of lines) {
-      expect(line).toHaveLength(columns);
-      expect(line).toMatch(/^[ -~]+$/);
+const { acceptedMark, codeMark } = heroArt.mobile;
+const heroFrameAt = createHeroSequence("mobile");
+const desktopFrameAt = createHeroSequence("desktop");
+
+for (const [variant, frameAt] of [["mobile", heroFrameAt], ["desktop", desktopFrameAt]] as const) {
+  test(`every ${variant} frame stays in its grid and uses printable ASCII`, () => {
+    const { columns, rows } = heroArt[variant];
+    for (let time = 0; time < sequenceDuration; time += frameInterval) {
+      const lines = frameAt(time).text.split("\n");
+      expect(lines).toHaveLength(rows);
+      for (const line of lines) {
+        expect(line).toHaveLength(columns);
+        expect(line).toMatch(/^[ -~]+$/);
+      }
     }
+  });
+}
+
+test("the desktop sequence uses directional strokes at its higher resolution", () => {
+  expect(heroArt.desktop.columns).toBeGreaterThan(heroArt.mobile.columns);
+  expect(heroArt.desktop.rows).toBeGreaterThan(heroArt.mobile.rows);
+  for (const time of [0, 2_050, 8_400]) {
+    const { text } = desktopFrameAt(time);
+    expect(text).toContain("/");
+    expect(text).toContain("\\");
+    expect(text).toContain(".");
+    expect(text).not.toContain("#");
   }
+  expect(desktopFrameAt(7_250).text).toContain("print(gcd(72, 48))");
+  expect(desktopFrameAt(sequenceDuration)).toEqual(desktopFrameAt(0));
+});
+
+test("desktop shading chooses measured glyphs and preserves the direction of dark strokes", () => {
+  expect([0, 53, 105, 197, 236, 311].map(shadeInk)).toEqual([" ", ".", ":", "+", "*", "o"]);
+  expect(strokeInk("/", 0)).toBe(" ");
+  expect(strokeInk("/", 0.6)).toBe(":");
+  expect(strokeInk("/", 1)).toBe("/");
+  expect(strokeInk("\\", 1)).toBe("\\");
+});
+
+test("desktop movement and typing use fractional playback time while still scenes keep their steps", () => {
+  for (const time of [1_440.75, 2_117.5, 4_757.75, 5_337.5, 7_752.5, 10_456.5]) {
+    expect(heroSampleTime("desktop", time)).toBe(time);
+  }
+  expect(heroSampleTime("desktop", 263.5)).toBe(250);
+  expect(heroSampleTime("desktop", 8_633.5)).toBe(8_600);
+  expect(heroSampleTime("mobile", 2_117.5)).toBe(2_100);
 });
 
 test("the code mark glitches before its characters reform into the globe", () => {

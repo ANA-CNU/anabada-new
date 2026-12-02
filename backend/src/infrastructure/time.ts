@@ -6,7 +6,6 @@ export type KstMonthBucket = Readonly<{
   readonly start: Date;
   readonly end: Date;
 }>;
-
 export class SystemClock implements Clock {
   now(): Date {
     return new Date();
@@ -15,6 +14,18 @@ export class SystemClock implements Clock {
 
 export class KstCalendar {
   private static readonly kstOffsetMs = 9 * 60 * 60 * 1_000;
+
+  dayStart(now: Date, dayOffset = 0): Date {
+    const offset = KstCalendar.kstOffsetMs;
+    const local = new Date(now.getTime() + offset);
+    return new Date(
+      Date.UTC(
+        local.getUTCFullYear(),
+        local.getUTCMonth(),
+        local.getUTCDate() + dayOffset,
+      ) - offset,
+    );
+  }
 
   monthRange(now: Date): readonly [Date, Date] {
     const local = new Date(now.getTime() + KstCalendar.kstOffsetMs);

@@ -141,6 +141,10 @@ function sessionServices(pool: DatabasePool, handleColumn: UserHandleColumn) {
           offset,
         ),
       ),
+    hardestSolve: (now: Date) =>
+      pool.withSession((session) =>
+        new ActivityRepository(session, handleColumn).hardestSolve(now),
+      ),
   };
   return { userService, activities };
 }
@@ -281,7 +285,7 @@ export function createApplication(dependencies: ApplicationDependencies) {
     .use(createUserSearchRoutes(userService))
     .use(createUserProblemRoutes(activities))
     .use(createUserMonthlyRoutes({ service: activities, calendar, clock }))
-    .use(createActivityRoutes(activities))
+    .use(createActivityRoutes({ service: activities, calendar, clock }))
     .use(createStatisticsRoutes({ service: activities, calendar, clock }))
     .use(
       createRankingRoutes({

@@ -1,0 +1,8 @@
+.ink {
+  margin: 0;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  font-variant-ligatures: none;
+  line-height: 1;
+  white-space: pre;
+  user-select: none;
+}

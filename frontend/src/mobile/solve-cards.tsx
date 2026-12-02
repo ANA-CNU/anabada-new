@@ -1,27 +1,14 @@
-import Image from "next/image";
 import { Suspense } from "react";
 import { SquircleSurface } from "@/components/ui/squircle";
 import { formatRelativeTime } from "@/home/components/activity/types";
 import { ProfileAvatar } from "@/home/components/ProfileAvatar";
+import { SolveArtwork } from "@/home/recent-solves/solve-artwork";
+import { problemTier, problemTitle, solveTime } from "@/home/recent-solves/solve-details";
 import type { MobileSolve } from "./data";
 import { MobileCard } from "./lists";
 import { SolveCarousel } from "./solve-carousel";
-import { problemTier, problemTitle, solveTime } from "./solve-details";
 import styles from "./solves.module.css";
 import shared from "./mobile.module.css";
-import flames from "./solve-art-flames.module.css";
-import luminous from "./solve-art-luminous.module.css";
-import metals from "./solve-art-metals.module.css";
-
-const tierArt = {
-  bronze: { src: "/images/solve-art/bronze.webp" },
-  silver: { src: "/images/solve-art/silver.webp" },
-  gold: { className: luminous.art },
-  platinum: { src: "/images/solve-art/platinum.webp" },
-  diamond: { className: flames.art },
-  ruby: { className: flames.art },
-  unrated: { src: "/images/solve-art/unrated.webp" },
-} satisfies Record<ReturnType<typeof problemTier>["family"], { readonly src: string } | { readonly className: string }>;
 
 export function HomeSolvePanel({ data }: { readonly data: Promise<readonly MobileSolve[] | null> }) {
   return <div className={styles.solvePanel}>
@@ -65,21 +52,12 @@ async function SolveCards({ data }: { readonly data: Promise<readonly MobileSolv
 
   return <SolveCarousel key={entries.map((entry) => entry.jungol_name).join(",")} cards={entries.map((entry) => {
     const tier = problemTier(entry.problem_tier);
-    const art = tierArt[tier.family];
     const solvedAt = solveTime(entry);
     return {
       id: entry.jungol_name,
       content: <SquircleSurface asChild radius="surface">
         <a className={styles.solveCard} data-tier={tier.family} href={`https://www.acmicpc.net/problem/${entry.problem}`}>
-          <span className={`${styles.light} ${"src" in art ? metals.art : art.className}`} data-art-tier={tier.family} aria-hidden="true">
-            {"src" in art ? (
-              <Image src={art.src} alt="" width={512} height={512} unoptimized draggable={false} />
-            ) : <>
-              <span data-art-layer="primary" />
-              <span data-art-layer="secondary" />
-              <span data-art-layer="detail" />
-            </>}
-          </span>
+          <SolveArtwork tier={tier.family} className={styles.light} />
           <span className={styles.cardProblem}>
             <span className={styles.cardTier}><span>{tier.label}</span>{tier.step && <b>{tier.step}</b>}</span>
             <strong>{problemTitle(entry)}</strong>

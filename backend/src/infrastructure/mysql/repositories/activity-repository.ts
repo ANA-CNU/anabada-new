@@ -15,6 +15,7 @@ import type { UserHandleColumn } from "./user-repository.js";
 const operations = {
   userProblems: sqlOperations.activityUserProblems,
   recent: sqlOperations.activityRecent,
+  hardest: sqlOperations.activityHardest,
   monthly: sqlOperations.activityMonthly,
   monthlyStats: sqlOperations.activityMonthlyStats,
   total: sqlOperations.activityTotal,
@@ -26,6 +27,7 @@ const monthlyStatSchema = z.object({
 const totalSchema = z.object({
   total_problems: z.coerce.number().int().nonnegative(),
 });
+const legacySolvedAt = "1970-01-01 00:00:01";
 
 export class ActivityRepository {
   constructor(
@@ -51,6 +53,38 @@ export class ActivityRepository {
       operations.recent,
       `SELECT u.${this.handleColumn} AS display_name, u.${this.handleColumn} AS jungol_name, u.korean_name, p.problem, p.problem_name, p.problem_tier, p.submitted_at FROM problem p JOIN user u ON p.user_id = u.id WHERE p.repeatation = 0 AND p.verdict = 'accepted' ORDER BY p.submitted_at DESC, p.id DESC LIMIT ? OFFSET ?`,
       [limit, offset],
+      recentSolvedDtoSchema,
+    );
+  }
+  async hardestSolve(now: Date): Promise<RecentSolvedDto | undefined> {
+    return this.database.selectOne(
+      operations.hardest,
+      `WITH latest_day AS (
+        SELECT p.submitted_at AS latest_solve,
+          DATE(p.submitted_at + INTERVAL 9 HOUR) - INTERVAL 9 HOUR AS start_utc
+        FROM problem p
+        WHERE p.repeatation = 0 AND p.verdict = 'accepted'
+          AND p.submitted_at > ? AND p.submitted_at <= ?
+          AND EXISTS (SELECT 1 FROM user u WHERE u.id = p.user_id)
+        ORDER BY p.submitted_at DESC LIMIT 1
+      ), candidates AS (
+        SELECT p.id, p.problem,
+          CASE WHEN p.problem_tier BETWEEN 1 AND 30 THEN p.problem_tier ELSE 0 END AS difficulty
+        FROM problem p
+        WHERE p.repeatation = 0 AND p.verdict = 'accepted'
+          AND p.submitted_at >= (SELECT start_utc FROM latest_day)
+          AND p.submitted_at <= (SELECT latest_solve FROM latest_day)
+          AND p.submitted_at > ?
+          AND EXISTS (SELECT 1 FROM user u WHERE u.id = p.user_id)
+      ), picked AS (
+        SELECT MAX(id) AS solve_id FROM candidates
+        GROUP BY difficulty, problem
+        ORDER BY difficulty DESC, RAND() LIMIT 1
+      )
+      SELECT u.${this.handleColumn} AS display_name, u.${this.handleColumn} AS jungol_name, u.korean_name,
+        p.problem, p.problem_name, p.problem_tier, p.submitted_at
+      FROM picked JOIN problem p ON p.id = picked.solve_id JOIN user u ON u.id = p.user_id`,
+      [legacySolvedAt, now, legacySolvedAt],
       recentSolvedDtoSchema,
     );
   }

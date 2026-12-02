@@ -93,6 +93,10 @@ export const sqlOperations = {
     timeoutMs: 1_000,
   },
   activityRecent: { id: "activity.recent" as SqlOperationId, timeoutMs: 1_000 },
+  activityHardest: {
+    id: "activity.hardest" as SqlOperationId,
+    timeoutMs: 1_000,
+  },
   activityMonthly: {
     id: "activity.monthly" as SqlOperationId,
     timeoutMs: 1_000,

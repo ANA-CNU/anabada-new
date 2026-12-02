@@ -4,7 +4,7 @@ import { ArrowUpRight, ChevronRight, X } from "lucide-react";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { SquircleSurface } from "@/components/ui/squircle";
 import type { MobileSolve } from "./data";
-import { formatRelativeSolveTime, problemTier, problemTitle, solveTime } from "./solve-details";
+import { formatRelativeSolveTime, problemTier, problemTitle, solveTime } from "@/home/recent-solves/solve-details";
 import styles from "./solves.module.css";
 
 const day = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" });

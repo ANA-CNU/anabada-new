@@ -274,10 +274,28 @@ async function checkSSR() {
     });
     assert.match(fallbackShape, /^polygon\(/u);
     await serverPage.evaluate(() => document.documentElement.removeAttribute("data-squircle-fallback"));
-    const draw = await readApi(serverPage.request.get(`${baseUrl}/api/ranking/selected-month-board`));
-    assert.ok(draw.data.length > 0);
-    const drawRegion = serverPage.getByRole("region", { name: "지난 달 최종 추첨 결과" });
-    await drawRegion.getByText(draw.data[0].display_name, { exact: true }).waitFor();
+    const daily = await readApi(serverPage.request.get(`${baseUrl}/api/statistics/hardest-solve`));
+    const recentSolves = serverPage.getByRole("region", { name: "최근 풀이", exact: true });
+    const feature = recentSolves.locator("[data-featured-solve]");
+    const previews = recentSolves.getByRole("group", { name: "다른 최근 풀이" }).getByRole("link");
+    assert.equal(await previews.count(), 2);
+    assert.equal(await recentSolves.getByRole("button").count(), 0);
+    if (daily.data) {
+      await feature.getByText(/^(오늘|어제|\d+년 \d+월 \d+일)의 가장 어려운 문제$/u).waitFor();
+      const featureHref = await feature.getByRole("link").getAttribute("href");
+      assert.match(featureHref, /^https:\/\/www\.acmicpc\.net\/problem\/\d+$/u);
+      assert.equal(await recentSolves.getByRole("link", { name: "도전해 보세요!" }).getAttribute("href"), featureHref);
+    } else {
+      await feature.getByText("아직 기록된 풀이가 없습니다.", { exact: true }).waitFor();
+    }
+    assert.equal(await recentSolves.getByRole("link", { name: "전체 보기" }).getAttribute("href"), "/activity");
+    assert.equal(await serverPage.getByRole("heading", { name: "지난 달 최종 추첨 결과", exact: true }).count(), 0);
+    assert.equal(await serverPage.getByRole("heading", { name: "실시간 활동 현황", exact: true }).count(), 0);
+    const draws = await readApi(serverPage.request.get(`${baseUrl}/api/ranking/selected-month-board`));
+    const drawPanel = serverPage.getByRole("region", { name: "지난달 추첨 현황", exact: true });
+    assert.ok(draws.data.length > 0);
+    assert.equal(await drawPanel.getByRole("link").count(), draws.data.length);
+    await drawPanel.getByRole("link", { name: draws.data[0].display_name, exact: true }).waitFor();
     const ranking = serverPage.getByRole("region", { name: "월간 랭킹" });
     await ranking.getByRole("button", { name: /^마지막 업데이트: (방금 전|\d+(분|시간|일) 전)$/u }).waitFor();
     await ranking.getByText(/^월간 풀이:/u).first().waitFor();
@@ -285,7 +303,7 @@ async function checkSSR() {
     const rankingPosition = await ranking.boundingBox();
     assert.ok(rankingPosition);
     const headings = [
-      "지난 달 최종 추첨 결과", "대회", "실시간 활동 현황", "전체 문제 수", "이전 이벤트", "최신 글",
+      "최근 풀이", "대회", "지난달 추첨 현황", "전체 문제 수", "이전 이벤트", "최신 글",
     ];
     let previousY = rankingPosition.y;
     for (const name of headings) {
@@ -402,8 +420,13 @@ async function checkSSR() {
     await serverPage.getByRole("heading", { name: "참여 안내", exact: true }).waitFor();
     assert.equal(await serverPage.locator('a[href="/dashboard"]').count(), 0);
     await serverPage.goto(`${baseUrl}/`);
-    await serverPage.getByText("최근 해결한 문제", { exact: true }).waitFor();
-    assert.match(await serverPage.content(), /alpha/u);
+    await recentSolves.getByRole("link", { name: "전체 보기" }).click();
+    await serverPage.waitForURL(`${baseUrl}/activity`);
+    await serverPage.getByRole("heading", { name: "최근 푼 문제", exact: true }).waitFor();
+    const archive = serverPage.getByRole("table", { name: /^최근 해결한 백준 문제/u });
+    const solves = await readApi(serverPage.request.get(`${baseUrl}/api/statistics/recently-solved?page=1&limit=20`));
+    assert.ok(solves.data.length > 0);
+    await archive.getByRole("row").nth(1).getByRole("cell", { name: solves.data[0].jungol_name, exact: true }).waitFor();
     await serverPage.goto(`${baseUrl}/user/1`);
     await serverPage.getByRole("heading", { name: "사용자 프로필" }).waitFor();
     await serverPage.getByRole("link", { name: "현재월", exact: true }).waitFor();
@@ -768,6 +791,28 @@ try {
   await checkSSR();
   await open("/", "ANABADA.");
   await capture("landing");
+  const homeSolves = page.getByRole("region", { name: "최근 풀이", exact: true });
+  const homeFeature = homeSolves.locator("[data-featured-solve]");
+  const homePreviews = homeSolves.getByRole("group", { name: "다른 최근 풀이" });
+  await homeSolves.scrollIntoViewIfNeeded();
+  const startFeature = await homeFeature.textContent();
+  const links = () => homePreviews.getByRole("link").evaluateAll((items) => items.map((item) => item.href));
+  const initialPreviews = await links();
+  const bounds = await homeFeature.boundingBox();
+  assert.ok(bounds && bounds.width / bounds.height > 2.5, "The desktop solve card should be wide and shallow");
+  assert.deepEqual(await homeSolves.evaluate((section) => {
+    const style = getComputedStyle(section);
+    return [style.borderBlockStartWidth, style.borderBlockEndWidth];
+  }), ["0px", "0px"]);
+  await page.mouse.move(0, 0);
+  const transition = homePreviews.locator("[data-swapping]").first();
+  await transition.waitFor();
+  await transition.waitFor({ state: "detached" });
+  assert.notDeepEqual(await links(), initialPreviews);
+  assert.equal(await homeFeature.textContent(), startFeature);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await homeSolves.locator('[data-drift="playing"]').first().waitFor({ state: "detached" });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await checkFooter();
   const navigation = page.getByRole("navigation", { name: "주요 메뉴" });
   const frame = await navigation.boundingBox();
@@ -818,8 +863,7 @@ try {
   await capture("membership-guide");
   await checkAccountMenu();
   await checkBoard();
-  await open("/", "실시간 활동 현황");
-  await page.getByText("최근 해결한 문제", { exact: true }).waitFor();
+  await open("/", "지난달 추첨 현황");
   await page.getByText("최근 점수 획득", { exact: true }).waitFor();
   await page.getByText("이번 달 문제 해결", { exact: true }).waitFor();
   await capture("home-ranking-activity");
@@ -1097,7 +1141,7 @@ try {
   await capturePage(mobilePage, "narrow-contest-2025");
   await openMobile("/contest/2026", "2026");
   await capturePage(mobilePage, "narrow-contest-2026");
-  await openMobile("/", "실시간 활동 현황");
+  await openMobile("/", "지난달 추첨 현황");
   await capturePage(mobilePage, "mobile-home-ranking-activity");
   await captureViewportForPage(
     mobilePage,

@@ -25,7 +25,8 @@ SELECT 910000 + users.user_no * 10 + submissions.submission_no, 80000 + users.us
   LEAST(31, 34 - users.user_no), CASE submissions.submission_no
     WHEN 1 THEN UTC_TIMESTAMP() - INTERVAL (1 + users.user_no % 5) DAY
     WHEN 2 THEN @previous_month_utc + INTERVAL (8 + users.user_no % 10) DAY
-    WHEN 3 THEN UTC_TIMESTAMP() - INTERVAL (1 + users.user_no % 6) DAY
+    WHEN 3 THEN CASE WHEN users.user_no = 5 THEN UTC_TIMESTAMP()
+      ELSE UTC_TIMESTAMP() - INTERVAL (1 + users.user_no % 6) DAY END
     WHEN 4 THEN @previous_month_utc + INTERVAL (15 + users.user_no % 8) DAY
     WHEN 5 THEN UTC_TIMESTAMP() - INTERVAL (2 + users.user_no % 7) DAY
     ELSE UTC_TIMESTAMP() - INTERVAL (1 + users.user_no % 5) DAY + INTERVAL 30 MINUTE END,

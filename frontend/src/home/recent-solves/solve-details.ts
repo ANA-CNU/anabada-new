@@ -1,4 +1,4 @@
-import type { MobileSolve } from "./data";
+import type { RecentSolve } from "@/home/server-data";
 
 const tierGroups = [
   { family: "bronze", label: "브론즈" },
@@ -12,7 +12,7 @@ const tierGroups = [
 const steps = ["V", "IV", "III", "II", "I"] as const;
 const legacyTimestamp = Date.parse("1970-01-01T00:00:01Z");
 
-export function problemTier(level: MobileSolve["problem_tier"]) {
+export function problemTier(level: RecentSolve["problem_tier"]) {
   const group = level == null ? undefined : tierGroups[Math.floor((level - 1) / 5)];
   if (group && level != null) {
     return { ...group, step: steps[(level - 1) % 5] };
@@ -20,11 +20,11 @@ export function problemTier(level: MobileSolve["problem_tier"]) {
   return { family: "unrated", label: "미분류", step: undefined } as const;
 }
 
-export function problemTitle(entry: MobileSolve) {
+export function problemTitle(entry: RecentSolve) {
   return entry.problem_name?.trim() || `백준 ${entry.problem}번`;
 }
 
-export function solveTime(entry: MobileSolve) {
+export function solveTime(entry: RecentSolve) {
   const timestamp = Date.parse(entry.submitted_at);
   return Number.isFinite(timestamp) && timestamp > legacyTimestamp ? timestamp : null;
 }

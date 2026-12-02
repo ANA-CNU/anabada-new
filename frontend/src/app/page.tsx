@@ -6,13 +6,13 @@ import { ContestArchiveCards } from "@/contest/ContestArchiveCards";
 import { ContestLinkContent } from "@/contest/ContestLinkContent";
 import ActivitySection from "@/home/components/ActivitySection";
 import EventSection from "@/home/components/EventSection";
-import LastMonthRanking from "@/home/components/LastMonthRanking";
 import UnifiedRankList from "@/home/components/UnifiedRankList";
-import { loadDashboard, loadHomeEventList, loadMonthlyDraw, loadTotalProblems } from "@/home/server-data";
+import { HeroCode } from "@/home/hero/hero-code";
+import { DesktopRecentSolves, desktopPreviewCount } from "@/home/recent-solves/desktop-section";
+import { loadDashboard, loadHardestSolve, loadHomeEventList, loadMonthlyDraw, loadRecentSolves, loadTotalProblems } from "@/home/server-data";
 import StatsSection from "@/home/stats/StatsSection";
 import { listLatestPosts } from "@/server/board/repository";
 import { BoardPostCards } from "./board/BoardPostCards";
-import CoverDotGrid from "./CoverDotGrid";
 import styles from "./home.module.css";
 
 export const dynamic = "force-dynamic";
@@ -30,8 +30,10 @@ async function loadEvents() {
 }
 
 export default async function HomePage() {
-  const [data, draw, total, events, posts] = await Promise.all([
+  const [data, hardest, recent, draw, total, events, posts] = await Promise.all([
     loadDashboard(),
+    loadHardestSolve().catch(() => undefined),
+    loadRecentSolves({ page: 1, limit: desktopPreviewCount + 1 }).then(({ entries }) => entries).catch(() => null),
     loadMonthlyDraw().catch(() => null),
     loadTotalProblems().catch(() => undefined),
     loadEvents(),
@@ -44,7 +46,7 @@ export default async function HomePage() {
         <div className={styles.opening}>
           <SquircleSurface asChild radius="hero">
             <section className={styles.cover} aria-labelledby="home-title">
-              <CoverDotGrid />
+              <HeroCode variant="desktop" className={styles.coverArt} inkClassName={styles.coverArtInk} />
               <div className={styles.coverTitle}>
                 <h1 id="home-title">ANABADA.</h1>
                 <p>충남대학교 ANA 알고리즘 커뮤니티</p>
@@ -56,9 +58,7 @@ export default async function HomePage() {
           </section>
         </div>
 
-        <div className={styles.draw}>
-          <LastMonthRanking initialEntries={draw} />
-        </div>
+        <DesktopRecentSolves hardest={hardest} entries={recent} capturedAt={Date.now()} />
 
         <section className={styles.section} aria-labelledby="contests-title">
           <header className={styles.sectionHeading}>
@@ -68,7 +68,7 @@ export default async function HomePage() {
           <ContestArchiveCards />
         </section>
 
-        <div className={styles.legacySection}><ActivitySection initialActivity={data.initialActivity} /></div>
+        <div className={styles.legacySection}><ActivitySection initialActivity={data.initialActivity} draw={draw} /></div>
         <div className={styles.legacySection}><StatsSection initialTotal={total} /></div>
         <div className={styles.legacySection}><EventSection initialEvents={events} /></div>
 

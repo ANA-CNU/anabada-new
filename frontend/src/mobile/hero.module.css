@@ -64,12 +64,9 @@
 }
 
 .codeInk {
-  margin: 0;
   color: var(--mobile-accent);
-  font: 650 min(3.95cqi, .75rem) / 1 ui-monospace, "SFMono-Regular", Menlo, monospace;
-  font-variant-ligatures: none;
-  white-space: pre;
-  user-select: none;
+  font-size: min(3.95cqi, .75rem);
+  font-weight: 650;
 }
 
 .codeDrawing[data-hero-scene="globe"] .codeInk { color: var(--mobile-cover-lavender); }
