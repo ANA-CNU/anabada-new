@@ -32,6 +32,6 @@ export function solveTime(entry: RecentSolve) {
 export function formatRelativeSolveTime(timestamp: number, now: number) {
   const minutes = Math.floor((now - timestamp) / 60_000);
   if (minutes < 1) return "방금 전";
-  if (minutes <= 300) return `${minutes}분 전`;
+  if (minutes < 60) return `${minutes}분 전`;
   return `${Math.floor(minutes / 60)}시간 전`;
 }
