@@ -1,0 +1,250 @@
+.space {
+  --planet-ink: var(--tier-ink);
+  --deep: color-mix(in srgb, var(--planet-ink) 30%, var(--paper));
+  --bright: color-mix(in srgb, var(--planet-ink) 76%, white);
+  --light: color-mix(in srgb, var(--planet-ink) 64%, var(--paper));
+  --play: paused;
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 auto;
+  inline-size: calc(var(--preview-art-width) + 12px);
+  overflow: hidden;
+  pointer-events: none;
+  mask-image: linear-gradient(90deg, transparent, #000 32%);
+  opacity: .9;
+}
+
+[data-drift="playing"] .space { --play: running; }
+[data-tier]:is(:hover, :focus-visible) > .space { opacity: 1; }
+
+.haze, .stars, .system, .sphere, .moon, .dust { position: absolute; }
+
+.haze {
+  inset: -12px;
+  background: radial-gradient(ellipse at var(--haze-x, 68%) var(--planet-top, 57%), var(--light), transparent 61%);
+  opacity: .55;
+}
+
+.stars {
+  inset: -3px;
+  background:
+    radial-gradient(circle at 37% 23%, var(--bright) .55px, transparent 1.6px),
+    radial-gradient(circle at 33% 69%, var(--planet-ink) .7px, transparent 1.8px),
+    radial-gradient(circle at 52% 46%, var(--bright) .6px, transparent 1.7px),
+    radial-gradient(circle at 72% 18%, var(--bright) .75px, transparent 1.9px),
+    radial-gradient(circle at 87% 27%, var(--bright) .9px, transparent 2px),
+    radial-gradient(circle at 90% 71%, var(--planet-ink) .55px, transparent 1.7px);
+  opacity: .74;
+}
+
+.system {
+  inset: var(--planet-top, 57%) var(--planet-right, 27px) auto auto;
+  inline-size: var(--planet-size, 30px);
+  aspect-ratio: 1;
+  translate: 0 -50%;
+}
+
+.sphere {
+  inset: 0;
+  border-radius: 50%; /* squircle-exception: planet silhouette */
+  overflow: hidden;
+  background: radial-gradient(circle at 28% 24%, var(--bright), var(--planet-ink) 53%, var(--deep) 80%);
+  box-shadow: -2px -1px 8px color-mix(in srgb, var(--planet-ink) 35%, transparent);
+}
+
+.sphere::before, .sphere::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.sphere::before { background: var(--texture, none); }
+.sphere::after {
+  background: radial-gradient(ellipse at var(--shadow-origin, 77% 79%), var(--paper) 10%, transparent 73%);
+}
+
+.system::before, .system::after {
+  position: absolute;
+  inset: 18% -41%;
+  rotate: var(--ring-angle, -23deg);
+  background: radial-gradient(
+    ellipse closest-side,
+    transparent 60%, var(--deep) 65%, var(--planet-ink) 74%, transparent 77% 81%,
+    var(--bright) 85%, transparent 89%
+  );
+  opacity: var(--rings, 0);
+  content: "";
+}
+
+.system::after { clip-path: inset(52% 0 0); }
+
+.moon {
+  inset: var(--moon-top, 29%) var(--moon-right, 14px) auto auto;
+  inline-size: var(--moon-size, 9px);
+  aspect-ratio: 1;
+  border-radius: 50%; /* squircle-exception: moon silhouette */
+  background: radial-gradient(circle at 31% 30%, var(--bright), var(--deep) 76%);
+  opacity: var(--moon, 0);
+}
+
+.dust {
+  inset: 0;
+  background:
+    radial-gradient(ellipse 6px 1px at 36% 63%, var(--bright), transparent 94%),
+    radial-gradient(ellipse 8px 1px at 50% 27%, var(--planet-ink), transparent 94%),
+    radial-gradient(ellipse 5px 1px at 63% 76%, var(--planet-ink), transparent 94%),
+    radial-gradient(circle at 78% 18%, var(--planet-ink) 1px, transparent 2px),
+    radial-gradient(circle at 89% 57%, var(--bright) .8px, transparent 2px);
+  opacity: var(--dust, 0);
+  rotate: -14deg;
+}
+
+[data-tier="unrated"] .space {
+  --planet-ink: color-mix(in srgb, var(--tier-ink) 62%, var(--paper));
+  --haze-x: 73%;
+  --planet-top: 62%;
+  --planet-right: 21px;
+  --planet-size: 29px;
+  --planet-duration: 10s;
+  --dust: .19;
+}
+
+[data-tier="bronze"] .space {
+  --planet-top: 26%;
+  --planet-right: 7px;
+  --planet-size: 62px;
+  --planet-duration: 7.8s;
+  --haze-x: 77%;
+  --planet-x: -3px;
+  --dust: .39;
+  --texture:
+    radial-gradient(circle at 45% 40%, var(--deep) 8%, var(--bright) 10%, transparent 14%),
+    radial-gradient(circle at 66% 28%, var(--deep) 5%, transparent 9%),
+    radial-gradient(circle at 27% 59%, var(--deep) 10%, var(--planet-ink) 12%, transparent 15%),
+    radial-gradient(circle at 60% 65%, var(--deep) 6%, transparent 10%);
+}
+
+[data-tier="silver"] .space {
+  --planet-top: 65%;
+  --planet-right: 48px;
+  --planet-size: 48px;
+  --planet-duration: 9.2s;
+  --haze-x: 51%;
+  --planet-x: -4px;
+  --moon: .88;
+  --moon-top: 28%;
+  --moon-size: 14px;
+  --moon-duration: 6.9s;
+  --texture:
+    radial-gradient(circle at 36% 34%, var(--deep) 9%, var(--bright) 11%, transparent 14%),
+    radial-gradient(circle at 60% 45%, var(--deep) 7%, transparent 10%),
+    radial-gradient(circle at 24% 63%, var(--deep) 8%, transparent 12%);
+}
+
+[data-tier="gold"] .space {
+  --planet-top: 68%;
+  --planet-right: -11px;
+  --planet-size: 77px;
+  --planet-duration: 11s;
+  --haze-x: 75%;
+  --planet-y: -5px;
+  --surface-rate: 6.6s;
+  --dust: .23;
+  --texture: repeating-linear-gradient(
+    168deg, var(--deep) 0 4%, var(--planet-ink) 10% 14%, var(--bright) 20% 22%, var(--planet-ink) 27% 30%
+  );
+}
+
+[data-tier="platinum"] .space {
+  --planet-top: 46%;
+  --planet-right: 29px;
+  --planet-size: 43px;
+  --planet-duration: 8.4s;
+  --haze-x: 60%;
+  --rings: .78;
+  --ring-angle: -32deg;
+  --texture: linear-gradient(150deg, var(--bright) 8%, var(--planet-ink) 42%, var(--deep) 47%, var(--bright) 60%, var(--deep) 75%);
+}
+
+[data-tier="diamond"] .space {
+  --planet-top: 33%;
+  --planet-right: 47px;
+  --planet-size: 43px;
+  --planet-duration: 7.3s;
+  --haze-x: 49%;
+  --moon: .96;
+  --moon-top: 65%;
+  --moon-size: 13px;
+  --moon-duration: 5.3s;
+  --texture:
+    radial-gradient(ellipse at 32% 24%, var(--bright), transparent 34%),
+    radial-gradient(ellipse at 60% 45%, var(--deep) 15%, transparent 28%),
+    linear-gradient(129deg, var(--planet-ink), var(--deep) 78%);
+}
+
+[data-tier="ruby"] .space {
+  --planet-ink: color-mix(in srgb, var(--tier-ink) 58%, #ff543d);
+  --planet-top: 49%;
+  --planet-right: 4px;
+  --planet-size: 58px;
+  --planet-duration: 6.8s;
+  --haze-x: 78%;
+  --planet-y: -5px;
+  --surface-rate: 7.1s;
+  --dust: .86;
+  --texture:
+    radial-gradient(ellipse at 47% 41%, var(--bright), transparent 17%),
+    repeating-linear-gradient(128deg, var(--deep) 0 12%, var(--planet-ink) 16%, var(--bright) 18%, var(--deep) 22% 27%);
+}
+
+@keyframes float-planet {
+  from { transform: translate(0, 2px) rotate(-4deg); }
+  to { transform: translate(var(--planet-x, 3px), var(--planet-y, -4px)) rotate(4deg); }
+}
+
+@keyframes drift-moon {
+  from { transform: translate(-3px, 2px); }
+  to { transform: translate(4px, -3px); }
+}
+
+@keyframes drift-stars {
+  from { transform: translate(-2px, 3px); opacity: .5; }
+  to { transform: translate(3px, -2px); opacity: .86; }
+}
+
+@keyframes breathe-haze {
+  from { transform: scale(.95); opacity: .38; }
+  to { transform: scale(1.08); opacity: .62; }
+}
+
+@keyframes scatter-dust {
+  from { transform: translate(-4px, 2px); opacity: calc(var(--dust, 0) * .42); }
+  to { transform: translate(5px, -4px); opacity: var(--dust, 0); }
+}
+
+@keyframes flow-surface {
+  from { transform: translateY(-2px) scale(1.17); }
+  to { transform: translateY(4px) scale(1.17); }
+}
+
+@keyframes tilt-rings {
+  from { transform: rotate(-4deg); }
+  to { transform: rotate(4deg); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .space { transition: opacity 180ms ease-out; }
+  .haze { animation: breathe-haze 11.4s -4s ease-in-out infinite alternate var(--play); }
+  .stars { animation: drift-stars 13.1s -3s ease-in-out infinite alternate var(--play); }
+  .system { animation: float-planet var(--planet-duration, 8s) -1.5s ease-in-out infinite alternate var(--play); }
+  [data-tier="silver"] .moon, [data-tier="diamond"] .moon {
+    animation: drift-moon var(--moon-duration) -2s ease-in-out infinite alternate var(--play);
+  }
+  .dust { animation: scatter-dust 5.1s -2.8s ease-in-out infinite alternate var(--play); }
+  [data-tier="platinum"] .system::before, [data-tier="platinum"] .system::after {
+    animation: tilt-rings 6.4s -2s ease-in-out infinite alternate var(--play);
+  }
+  [data-tier="gold"] .sphere::before, [data-tier="ruby"] .sphere::before {
+    animation: flow-surface var(--surface-rate) -1s ease-in-out infinite alternate var(--play);
+  }
+}

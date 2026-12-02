@@ -29,20 +29,23 @@
     #f5e9d8;
   color: #181521;
 }
-.coverGrid {
-  --cover-dot-spacing: 28px;
-  --cover-dot-radius: 1.25px;
-  --cover-dot-ink: rgb(255 255 255 / 60%);
+.coverArt {
   position: absolute;
-  inset: 0;
-  inline-size: 100%;
-  block-size: 100%;
+  inset: 2% 3% 32%;
+  display: grid;
+  place-items: center;
+  container-type: size;
+  contain: layout paint;
+  overflow: hidden;
   pointer-events: none;
-  background-image: radial-gradient(circle, var(--cover-dot-ink) var(--cover-dot-radius), transparent calc(var(--cover-dot-radius) + .4px));
-  background-size: var(--cover-dot-spacing) var(--cover-dot-spacing);
-  background-position: center;
 }
-.coverGrid[data-ready] { background-image: none; }
+.coverArtInk {
+  inline-size: 76ch;
+  block-size: 32em;
+  color: rgb(255 255 255 / 78%);
+  font-size: min(2.13cqi, 3.08cqb, .75rem);
+  font-weight: 650;
+}
 .coverTitle { position: relative; min-width: 0; }
 .cover h1 {
   margin: 0;
@@ -53,7 +56,6 @@
 }
 .cover p { margin: 16px 0 0; font-size: 14px; font-weight: 600; }
 .ranking { min-width: 0; display: flex; flex-direction: column; align-items: center; }
-.draw { margin-block: 16px 32px; }
 .section, .legacySection { margin-block-end: 80px; }
 .main > :last-child { margin-block-end: 0; }
 .sectionHeading { display: flex; justify-content: space-between; gap: 16px; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 16px; margin-bottom: 24px; }

@@ -1,0 +1,229 @@
+.scene {
+  --light: var(--tier-ink);
+  --shade: color-mix(in srgb, var(--light) 19%, var(--paper));
+  --halo: color-mix(in srgb, var(--light) var(--halo-strength, 24%), var(--paper));
+  --rim: color-mix(in srgb, var(--light) var(--rim-strength, 100%), transparent);
+  --rim-core: color-mix(in srgb, var(--rim) 80%, white);
+  --spark: color-mix(in srgb, var(--light) 30%, white);
+  position: absolute;
+  z-index: -2;
+  inset: 0 0 0 36%;
+  overflow: hidden;
+  pointer-events: none;
+  mask-image: linear-gradient(90deg, transparent, #000 24%);
+  background: radial-gradient(ellipse at 70% 43%, var(--halo), transparent 65%);
+}
+
+.eclipse, .disc, .corona, .terrain, .trace { position: absolute; }
+.eclipse { inset: 13% 9% auto auto; inline-size: 43%; aspect-ratio: 1; }
+
+.disc {
+  inset: 0;
+  border-radius: 50%; /* squircle-exception: celestial disc */
+  background: conic-gradient(from var(--rim-angle, 14deg), transparent 24%, var(--shade) 49%, var(--rim) 66%, var(--rim-core) 76%, var(--rim) 87%, transparent);
+  filter: drop-shadow(-5px -2px var(--rim-blur, 10px) var(--rim));
+}
+
+.disc::after {
+  position: absolute;
+  inset: var(--rim-width, 2px) -1px -1px calc(var(--rim-width, 2px) + 1px);
+  border-radius: inherit; /* squircle-exception: celestial disc */
+  background: radial-gradient(ellipse at 14% 69%, var(--shade), var(--paper) 66%);
+  content: "";
+}
+
+.corona {
+  inset: -22%;
+  background: radial-gradient(circle closest-side, transparent 62%, var(--halo) 70%, transparent 96%);
+  opacity: var(--corona-opacity, 0);
+}
+.corona::before, .corona::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.corona::before {
+  background: var(--flare-pattern, conic-gradient(
+    from var(--flare-angle, 0deg),
+    transparent, var(--rim) 13%, transparent 20% 32%,
+    var(--flare-color, var(--rim-core)) 38%, transparent 46% 62%,
+    var(--rim) 73%, transparent 85% 89%, var(--flare-color, var(--rim-core)) 94%, transparent
+  ));
+  mask-image: radial-gradient(circle closest-side, transparent 60%, #000 70%, rgb(0 0 0 / var(--flare-tail, 38%)) 84%, transparent 99%);
+  opacity: var(--flare-opacity, 0);
+}
+
+.corona::after {
+  background: radial-gradient(
+    ellipse closest-side,
+    transparent 69%, var(--rim) 69.8%, transparent 71% 83%,
+    var(--flare-color, var(--rim)) 83.6%, transparent 85% 92%, var(--rim) 92.6%, transparent 94%
+  );
+  mask-image: conic-gradient(from 55deg, transparent 13%, #000 34%, transparent 50% 69%, #000 88%, transparent);
+  opacity: var(--orbit-opacity, 0);
+  transform: rotate(var(--orbit-angle, -25deg)) scaleY(.78);
+}
+
+[data-tier]:is(:hover, :focus-visible) > .scene .corona {
+  opacity: min(1, calc(var(--corona-opacity, 0) * 1.18));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .corona { transition: opacity 220ms ease-out; }
+}
+
+.scene::before {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 43% 53%, var(--light) .75px, transparent 2px),
+    radial-gradient(circle at 50% 25%, var(--spark) .9px, transparent 2px),
+    radial-gradient(circle at 55% 40%, var(--light) .65px, transparent 1.8px),
+    radial-gradient(circle at 66% 10%, var(--light) .8px, transparent 2.1px),
+    radial-gradient(circle at 82% 14%, var(--spark) .9px, transparent 2.5px),
+    radial-gradient(circle at 89% 32%, var(--light) .75px, transparent 2px),
+    radial-gradient(circle at 94% 48%, var(--spark) .8px, transparent 2.2px),
+    radial-gradient(circle at 72% 77%, var(--light) .6px, transparent 1.9px),
+    radial-gradient(circle at 58% 74%, var(--spark) .7px, transparent 1.9px);
+  opacity: var(--stars, 0);
+  content: "";
+}
+
+.scene::after {
+  position: absolute;
+  z-index: 1;
+  inset: var(--glint-position, 22% 15% auto auto);
+  inline-size: var(--glint-size, 18px);
+  aspect-ratio: 1;
+  background:
+    linear-gradient(90deg, transparent, var(--spark), transparent) center / 100% 1px no-repeat,
+    linear-gradient(transparent, var(--spark), transparent) center / 1px 100% no-repeat,
+    radial-gradient(circle, var(--spark), transparent 41%);
+  filter: drop-shadow(0 0 4px var(--light));
+  opacity: var(--glint-opacity, 0);
+  content: "";
+}
+
+.terrain, .trace { inset: 0; }
+
+.terrain {
+  background: linear-gradient(149deg, var(--shade), var(--paper) 90%);
+  clip-path: polygon(12% 100%, 31% 77%, 54% 88%, 78% 44%, 100% 65%, 100% 100%);
+}
+
+.trace {
+  filter: drop-shadow(0 0 var(--trace-blur, 6px) var(--light));
+  opacity: var(--trace-opacity, 1);
+}
+
+.trace::before {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(104deg, transparent 12%, var(--light) 48%, var(--spark) 58%, var(--light) 68%, transparent 82%);
+  clip-path: polygon(15% 100%, 32% 85%, 43% 79%, 47% 68%, 50% 62%, 58.2% 69%, 78% 44%, 58.2% 69.6%, 50% 62.8%, 47% 69%, 43.2% 80.2%, 32% 86%, 16% 100%);
+  content: "";
+}
+
+.trace::after {
+  position: absolute;
+  inset: 62% auto auto 50%;
+  inline-size: var(--spark-size, 14px);
+  aspect-ratio: 1;
+  border-radius: 50%; /* squircle-exception: luminous point */
+  background: var(--spark);
+  box-shadow: 0 0 18px var(--light);
+  transform: translate(-50%, -50%);
+  content: "";
+}
+
+[data-tier="unrated"] .scene {
+  --halo-strength: 9%;
+  --rim-strength: 21%;
+  --rim-width: 1px;
+  --rim-blur: 3px;
+  --trace-opacity: .2;
+  --spark-size: 4px;
+}
+
+[data-tier="bronze"] .scene {
+  --halo-strength: 14%;
+  --rim-strength: 56%;
+  --rim-blur: 5px;
+  --corona-opacity: .2;
+  --trace-opacity: .46;
+  --spark-size: 6px;
+  --stars: .18;
+}
+
+[data-tier="silver"] .scene {
+  --halo-strength: 19%;
+  --rim-strength: 78%;
+  --rim-blur: 8px;
+  --corona-opacity: .44;
+  --trace-opacity: .67;
+  --spark-size: 9px;
+  --stars: .28;
+}
+
+[data-tier="gold"] .scene {
+  --rim-core: color-mix(in srgb, var(--light) 28%, white);
+  --spark: #fff0d6;
+}
+
+[data-tier="platinum"] .scene {
+  --halo-strength: 27%;
+  --rim-angle: -2deg;
+  --corona-opacity: .64;
+  --flare-opacity: .5;
+  --flare-angle: 34deg;
+  --orbit-opacity: .45;
+  --orbit-angle: -36deg;
+  --trace-opacity: .82;
+  --spark-size: 12px;
+  --stars: .47;
+}
+
+[data-tier="diamond"] .scene {
+  --halo-strength: 32%;
+  --rim-width: 3px;
+  --rim-angle: 28deg;
+  --corona-opacity: .78;
+  --flare-opacity: .72;
+  --flare-tail: 72%;
+  --flare-pattern: conic-gradient(
+    from 11deg,
+    transparent 14%, var(--rim-core) 16%, transparent 18% 36%, var(--rim) 39%, transparent 42% 63%,
+    var(--rim-core) 66%, transparent 68% 76%, var(--rim-core) 77%, transparent 79% 90%,
+    var(--rim-core) 94%, transparent 96%
+  );
+  --orbit-opacity: .55;
+  --orbit-angle: 28deg;
+  --stars: .57;
+  --glint-position: 24% 9% auto auto;
+  --glint-opacity: .76;
+}
+
+[data-tier="ruby"] .scene {
+  --light: color-mix(in srgb, var(--tier-ink) 60%, #ff415b);
+  --halo-strength: 35%;
+  --rim-width: 3px;
+  --rim-blur: 12px;
+  --rim-angle: 4deg;
+  --corona-opacity: .92;
+  --flare-color: color-mix(in srgb, var(--light) 64%, #ffad69);
+  --flare-opacity: .87;
+  --flare-tail: 67%;
+  --flare-pattern: conic-gradient(
+    from 72deg,
+    transparent 8%, var(--flare-color) 19%, var(--rim-core) 23%, transparent 29% 42%,
+    var(--rim) 47%, transparent 51% 70%, var(--flare-color) 77%, var(--rim-core) 80%,
+    transparent 83% 89%, var(--rim) 93%, transparent 97%
+  );
+  --orbit-opacity: .67;
+  --orbit-angle: -31deg;
+  --trace-blur: 9px;
+  --stars: .74;
+  --glint-position: 14% 41% auto auto;
+  --glint-opacity: .79;
+}

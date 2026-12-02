@@ -40,7 +40,7 @@ const stages = {
       node(["scripts/problem-reason-links.test.mjs"], "frontend");
       node(["scripts/contest-landing.test.mjs"], "frontend");
       node(["--experimental-strip-types", "--test", "scripts/admin-dashboard.test.mjs", "scripts/board/board.test.ts", "scripts/last-update-time.test.mjs"], "frontend");
-      command("bun", ["test", "scripts/hero/sequence.test.ts"], "frontend");
+      command("bun", ["test", "scripts/hero/sequence.test.ts", "src/home/recent-solves/spotlight-selection.test.ts"], "frontend");
     },
   },
   static: {

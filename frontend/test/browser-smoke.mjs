@@ -274,10 +274,25 @@ async function checkSSR() {
     });
     assert.match(fallbackShape, /^polygon\(/u);
     await serverPage.evaluate(() => document.documentElement.removeAttribute("data-squircle-fallback"));
-    const draw = await readApi(serverPage.request.get(`${baseUrl}/api/ranking/selected-month-board`));
-    assert.ok(draw.data.length > 0);
-    const drawRegion = serverPage.getByRole("region", { name: "지난 달 최종 추첨 결과" });
-    await drawRegion.getByText(draw.data[0].display_name, { exact: true }).waitFor();
+    const solves = await readApi(serverPage.request.get(`${baseUrl}/api/statistics/recently-solved?page=1&limit=30`));
+    assert.ok(solves.data.length > 0);
+    const recentSolves = serverPage.getByRole("region", { name: "최근 풀이", exact: true });
+    const cards = recentSolves.locator("[data-solve-slide] > a");
+    const previews = recentSolves.getByRole("group", { name: "다른 최근 풀이" }).getByRole("button");
+    const members = new Set(solves.data.map((entry) => entry.jungol_name.toLowerCase()));
+    assert.equal(await cards.count(), 1);
+    assert.equal(await previews.count(), Math.min(3, members.size) - 1);
+    const featureHref = await cards.first().getAttribute("href");
+    assert.ok(solves.data.some((entry) => featureHref === `https://www.acmicpc.net/problem/${entry.problem}`));
+    assert.equal(await recentSolves.getByRole("link", { name: "도전해 보세요!" }).getAttribute("href"), await cards.first().getAttribute("href"));
+    assert.equal(await recentSolves.getByRole("link", { name: "전체 보기" }).getAttribute("href"), "/activity");
+    assert.equal(await serverPage.getByRole("heading", { name: "지난 달 최종 추첨 결과", exact: true }).count(), 0);
+    assert.equal(await serverPage.getByRole("heading", { name: "실시간 활동 현황", exact: true }).count(), 0);
+    const draws = await readApi(serverPage.request.get(`${baseUrl}/api/ranking/selected-month-board`));
+    const drawPanel = serverPage.getByRole("region", { name: "지난달 추첨 현황", exact: true });
+    assert.ok(draws.data.length > 0);
+    assert.equal(await drawPanel.getByRole("link").count(), draws.data.length);
+    await drawPanel.getByRole("link", { name: draws.data[0].display_name, exact: true }).waitFor();
     const ranking = serverPage.getByRole("region", { name: "월간 랭킹" });
     await ranking.getByRole("button", { name: /^마지막 업데이트: (방금 전|\d+(분|시간|일) 전)$/u }).waitFor();
     await ranking.getByText(/^월간 풀이:/u).first().waitFor();
@@ -285,7 +300,7 @@ async function checkSSR() {
     const rankingPosition = await ranking.boundingBox();
     assert.ok(rankingPosition);
     const headings = [
-      "지난 달 최종 추첨 결과", "대회", "실시간 활동 현황", "전체 문제 수", "이전 이벤트", "최신 글",
+      "최근 풀이", "대회", "지난달 추첨 현황", "전체 문제 수", "이전 이벤트", "최신 글",
     ];
     let previousY = rankingPosition.y;
     for (const name of headings) {
@@ -768,6 +783,31 @@ try {
   await checkSSR();
   await open("/", "ANABADA.");
   await capture("landing");
+  const homeSolves = page.getByRole("region", { name: "최근 풀이", exact: true });
+  const homeCards = homeSolves.locator("[data-solve-slide=current] > a");
+  const homePreviews = homeSolves.getByRole("group", { name: "다른 최근 풀이" }).getByRole("button");
+  const firstHomeCard = homeCards.first();
+  const startProblem = await firstHomeCard.getAttribute("href");
+  const bounds = await firstHomeCard.boundingBox();
+  assert.ok(bounds && bounds.width / bounds.height > 2.5, "The desktop solve card should be wide and shallow");
+  assert.deepEqual(await homeSolves.evaluate((section) => {
+    const style = getComputedStyle(section);
+    return [style.borderBlockStartWidth, style.borderBlockEndWidth];
+  }), ["0px", "0px"]);
+  if (await homePreviews.count() > 0) {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await homeSolves.getByRole("button", { name: "이전 풀이", exact: true }).focus();
+    const lastTitle = await homePreviews.last().locator("strong").innerText();
+    await homeSolves.getByRole("button", { name: "이전 풀이", exact: true }).click();
+    assert.equal(await firstHomeCard.locator("strong").innerText(), lastTitle);
+    await homeSolves.getByRole("button", { name: "다음 풀이", exact: true }).click();
+    assert.equal(await firstHomeCard.getAttribute("href"), startProblem);
+    const previewTitle = await homePreviews.first().locator("strong").innerText();
+    await homePreviews.first().click();
+    assert.equal(await firstHomeCard.locator("strong").innerText(), previewTitle);
+    assert.equal(await homeCards.count(), 1);
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+  }
   await checkFooter();
   const navigation = page.getByRole("navigation", { name: "주요 메뉴" });
   const frame = await navigation.boundingBox();
@@ -818,8 +858,7 @@ try {
   await capture("membership-guide");
   await checkAccountMenu();
   await checkBoard();
-  await open("/", "실시간 활동 현황");
-  await page.getByText("최근 해결한 문제", { exact: true }).waitFor();
+  await open("/", "지난달 추첨 현황");
   await page.getByText("최근 점수 획득", { exact: true }).waitFor();
   await page.getByText("이번 달 문제 해결", { exact: true }).waitFor();
   await capture("home-ranking-activity");
@@ -1097,7 +1136,7 @@ try {
   await capturePage(mobilePage, "narrow-contest-2025");
   await openMobile("/contest/2026", "2026");
   await capturePage(mobilePage, "narrow-contest-2026");
-  await openMobile("/", "실시간 활동 현황");
+  await openMobile("/", "지난달 추첨 현황");
   await capturePage(mobilePage, "mobile-home-ranking-activity");
   await captureViewportForPage(
     mobilePage,

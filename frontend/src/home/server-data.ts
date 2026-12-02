@@ -28,16 +28,17 @@ export async function loadRecentSolves(pagination?: { readonly page: number; rea
   return { entries: data, hasMore: summary?.has_more ?? data.length === pagination?.limit };
 }
 
+export type RecentSolve = Awaited<ReturnType<typeof loadRecentSolves>>["entries"][number];
+
 export async function loadHomeEventList(status: "ongoing" | "past") {
   const response = await backendJson<unknown>(`/api/events/${status}`);
   return homeEventResponse.parse(response).data;
 }
 
 export async function loadDashboard() {
-  const [ranking, scores, recent, monthly, initialUpdateTime] = await Promise.all([
+  const [ranking, scores, monthly, initialUpdateTime] = await Promise.all([
     loadRanking(),
     backendJson<unknown>("/api/statistics/recently-score?page=1&limit=10").then(value => recentScoreResponse.parse(value)),
-    loadRecentSolves(),
     backendJson<unknown>("/api/ranking/monthly-solved").then(value => monthlyResponse.parse(value)),
     backendJson<unknown>("/api/board/recently-date")
       .then(value => parseUpdateTime(value, Date.now()))
@@ -49,7 +50,6 @@ export async function loadDashboard() {
     initialActivity: {
       capturedAt: Date.now(),
       scores: scores.data.map((entry, index) => ({ id: `1-${index}-${entry.id}-${entry.created_at}`, user: entry.display_name, reason: entry.desc ?? "", score: entry.bias, time: entry.created_at })),
-      recent: recent.entries.map((entry, index) => ({ id: String(index + 1), user: entry.display_name, problemNumber: entry.problem, solvedAt: entry.submitted_at })),
       monthly: monthly.data.map((entry, index) => ({ id: String(index + 1), user: entry.display_name, problemCount: entry.solved, totalSolved: entry.total_solved })),
     },
   };
