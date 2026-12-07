@@ -840,6 +840,29 @@ test("skips unlinked group handles and rediscovers them from the roster after re
   expect(restarted.observe([]).size).toBe(0);
 });
 
+test("releases the solved.ac lock when the browser hangs", async () => {
+  await openSolvedAcSlot();
+  let browserSignal: AbortSignal | undefined;
+  const options = {
+    profileCheckTimeoutMs: 50,
+    checkProfile(_handle: string, signal: AbortSignal) {
+      browserSignal = signal;
+      return new Promise<never>(() => {});
+    },
+  };
+  const collector = new SolvedAcCollector(database, options);
+  collector.observe(["stalled_browser_user"]);
+
+  await collector.refreshOne(signal);
+
+  expect(browserSignal?.aborted).toBe(true);
+  expect(
+    await rows(
+      "SELECT CAST(IS_FREE_LOCK('boj_bada:solved-ac') AS CHAR) AS available",
+    ),
+  ).toEqual([{ available: "1" }]);
+}, 1_500);
+
 test("shares a two-second slot across the browser, history API, and live tier lookup", async () => {
   await rows(
     "UPDATE user SET solved_ac_history_next_at=UTC_TIMESTAMP(3)+INTERVAL 1 HOUR WHERE solved_ac_history_page IS NOT NULL",

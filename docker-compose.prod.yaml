@@ -51,6 +51,7 @@ services:
 
   anabada-backend:
     # 내부 MySQL DNS와 boj_bada 스키마를 고정하고, 선택 Webhook으로 긴급 장애만 알린다.
+    init: true
     build:
       context: ./backend
       dockerfile: Dockerfile.prod
