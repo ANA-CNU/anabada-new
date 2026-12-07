@@ -1,3 +1,4 @@
+import { setTimeout } from "node:timers/promises";
 import type { InitializedDatabase } from "../infrastructure/mysql/pool-factory.js";
 import { logger } from "../logger.js";
 import { withBojLease } from "./mysql-lease.js";
@@ -22,6 +23,8 @@ import {
 
 const jobIntervalMs = 30_000;
 const missingRetryMs = 3_600_000;
+const profileCheckTimeoutMs = 25_000;
+const profileTimeout = { kind: "retry", delay: 300 } as const;
 type Candidate = {
   readonly handle: string;
   nextAt: number;
@@ -43,6 +46,7 @@ export class SolvedAcSettlementError extends Error {
 
 export type SolvedAcCollectorOptions = {
   readonly credentials?: SolvedAcCredentials;
+  readonly profileCheckTimeoutMs?: number;
   readonly checkProfile?: (
     handle: string,
     signal: AbortSignal,
@@ -56,6 +60,7 @@ export class SolvedAcCollector {
   private readonly checkProfile: NonNullable<
     SolvedAcCollectorOptions["checkProfile"]
   >;
+  private readonly profileCheckTimeoutMs: number;
   private readonly client?: SolvedAcClient;
   private readonly history?: BojSolvedHistory;
   private nextHistoryAttempt = 0;
@@ -71,6 +76,8 @@ export class SolvedAcCollector {
     this.client = client;
     if (client) this.history = new BojSolvedHistory(database.pool, client);
     this.checkProfile = options.checkProfile ?? checkSolvedProfile;
+    this.profileCheckTimeoutMs =
+      options.profileCheckTimeoutMs ?? profileCheckTimeoutMs;
   }
 
   observe(handles: readonly string[]): ReadonlyMap<string, string> {
@@ -177,7 +184,22 @@ export class SolvedAcCollector {
       return next;
     });
     if (!candidate) return;
-    const result = await this.checkProfile(candidate.handle, signal);
+    const controller = new AbortController();
+    const browserSignal = AbortSignal.any([signal, controller.signal]);
+    let result: ProfileCheck;
+    try {
+      browserSignal.throwIfAborted();
+      // Browser shutdown can hang even after an abort. Bound the lock owner's wait.
+      result = await Promise.race([
+        this.checkProfile(candidate.handle, browserSignal),
+        setTimeout<ProfileCheck>(this.profileCheckTimeoutMs, profileTimeout, {
+          signal: browserSignal,
+        }),
+      ]);
+    } finally {
+      controller.abort();
+    }
+    signal.throwIfAborted();
     await this.database.pool.withSession((db) =>
       finishSolvedAcRequest(db, result),
     );
@@ -187,7 +209,9 @@ export class SolvedAcCollector {
       candidate.nextAt = Date.now() + missingRetryMs;
     if (result.kind === "retry" || result.kind === "cooldown")
       candidate.nextAt = Date.now() + result.delay * 1_000;
-    if (result.kind === "retry") logger.warn("boj.solved_ac_profile_retry");
+    if (result === profileTimeout) logger.warn("boj.solved_ac_profile_timeout");
+    else if (result.kind === "retry")
+      logger.warn("boj.solved_ac_profile_retry");
     return result.kind;
   }
 

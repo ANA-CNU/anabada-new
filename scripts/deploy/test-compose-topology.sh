@@ -64,6 +64,7 @@ for mode in stage prod; do
         ($root.services | all(.[]; .networks | keys == ["default"])) and
         ($root.services | with_entries(select((.value.ports // []) | length > 0)) | keys == ["bada-nginx"]) and
         ($root.services["bada-nginx"].ports | length == 1 and all(.[]; .published == "80" and .target == 80 and .protocol == "tcp")) and
+        ($root.services["anabada-backend"].init == true) and
         ($root.services["anabada-backend"].environment.ALLOWED_ORIGIN == "https://bada.anacnu.com") and
         ($root.services["anabada-frontend"].environment.APP_ORIGIN == "https://bada.anacnu.com")
       else

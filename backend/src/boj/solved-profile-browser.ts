@@ -54,12 +54,18 @@ export function linkedSolvedProfile(
   return retry;
 }
 
-export async function openSingleDocument(page: Page, url: URL) {
+export async function openSingleDocument(
+  page: Page,
+  url: URL,
+  signal: AbortSignal,
+) {
+  signal.throwIfAborted();
   const session = await page.context().newCDPSession(page);
   let documentRequested = false;
   // Playwright's page.route only sees the first URL of a redirect chain.
   session.on("Fetch.requestPaused", ({ requestId, request, resourceType }) => {
     const allowed =
+      !signal.aborted &&
       !documentRequested &&
       resourceType === "Document" &&
       request.method === "GET" &&
@@ -74,6 +80,7 @@ export async function openSingleDocument(page: Page, url: URL) {
     void action.catch(() => {});
   });
   await session.send("Fetch.enable");
+  signal.throwIfAborted();
   return page.goto(url.href, { timeout, waitUntil: "domcontentloaded" });
 }
 
@@ -100,7 +107,7 @@ export async function checkSolvedProfile(
         javaScriptEnabled: false,
         serviceWorkers: "block",
       });
-      const response = await openSingleDocument(page, url);
+      const response = await openSingleDocument(page, url, signal);
       if (!response) return retry;
       const status = response.status();
       if (status === 429) {
