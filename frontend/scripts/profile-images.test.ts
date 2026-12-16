@@ -27,7 +27,7 @@ mock.module('../src/server/db', () => ({
         });
         return [{ affectedRows: 1 }];
       }
-      if (sql.includes('FROM user\n      WHERE ignored = 0')) {
+      if (sql.includes('profile_image_updated_at IS NOT NULL')) {
         return [freshRows];
       }
       return [dbMember ? [dbMember] : []];
