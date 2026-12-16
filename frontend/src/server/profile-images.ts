@@ -9,6 +9,7 @@ import { BackendHttpError, fetchBackend } from './backend';
 import { db } from './db';
 import { readObject, removeObject, writeObject } from './object-storage';
 
+const profileImageCacheDays = 10;
 const browserImageCacheSeconds = 24 * 60 * 60;
 const missingImageCacheSeconds = 300;
 const maxProfileImageBytes = 5 * 1024 * 1024;
@@ -114,6 +115,13 @@ async function cacheThumbnail(key: string, source: URL, maxAge: number, signal: 
   return { bytes, maxAge };
 }
 
+async function touchProfileImageTimestamp(member: Member): Promise<void> {
+  await db.execute(
+    'UPDATE user SET profile_image_updated_at = UTC_TIMESTAMP(3) WHERE id = ? AND handle = ? AND ignored = 0',
+    [member.id, member.handle],
+  );
+}
+
 async function refreshImage(member: Member, key: string, original: boolean, signal: AbortSignal): Promise<ProfileImage> {
   signal.throwIfAborted();
   const query = new URLSearchParams({ solvedHandle: member.solvedHandle });
@@ -123,24 +131,29 @@ async function refreshImage(member: Member, key: string, original: boolean, sign
   const { url } = profileImageResponse.parse(await response.json());
   const sourceKey = `${key}.url`;
   const source = url === null ? null : trustedImageUrl(url);
+  if (source && !original) {
+    const thumbnail = await cacheThumbnail(key, source, browserImageCacheSeconds, signal);
+    await writeObject(sourceKey, Buffer.from(source.href), 'text/plain; charset=utf-8');
+    await touchProfileImageTimestamp(member);
+    return thumbnail;
+  }
   if (source) {
     const previousSource = await readOriginalUrl(key);
     if (previousSource?.href !== source.href) await deleteCachedObject(key);
     await writeObject(sourceKey, Buffer.from(source.href), 'text/plain; charset=utf-8');
-  } else {
-    await deleteCachedObject(key);
-    await deleteCachedObject(sourceKey);
+    await touchProfileImageTimestamp(member);
+    return { bytes: null, originalUrl: source.href, maxAge: browserImageCacheSeconds };
   }
-  await db.execute('UPDATE user SET profile_image_updated_at = UTC_TIMESTAMP(3) WHERE id = ? AND handle = ? AND ignored = 0', [member.id, member.handle]);
-  if (source && !original) return cacheThumbnail(key, source, browserImageCacheSeconds, signal);
-  if (source) return { bytes: null, originalUrl: source.href, maxAge: browserImageCacheSeconds };
+  await deleteCachedObject(key);
+  await deleteCachedObject(sourceKey);
+  await touchProfileImageTimestamp(member);
   return { bytes: null, maxAge: missingImageCacheSeconds };
 }
 
 export async function loadProfileImage(handle: string, original = false): Promise<ProfileImage> {
   const [rows] = await db.execute<Member[]>(`
     SELECT u.id, u.handle, COALESCE(a.solved_ac_handle, u.solved_ac_handle, u.handle) AS solvedHandle,
-      COALESCE(TIMESTAMPDIFF(SECOND, UTC_TIMESTAMP(3), u.profile_image_updated_at + INTERVAL 5 DAY), 0) AS freshFor
+      COALESCE(TIMESTAMPDIFF(SECOND, UTC_TIMESTAMP(3), u.profile_image_updated_at + INTERVAL ${profileImageCacheDays} DAY), 0) AS freshFor
     FROM user u LEFT JOIN solved_ac_accounts a ON a.user_id = u.id
     WHERE u.handle = ? AND u.ignored = 0 LIMIT 1
   `, [handle]);

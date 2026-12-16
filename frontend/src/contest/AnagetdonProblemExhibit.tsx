@@ -36,7 +36,7 @@ export function AnagetdonProblemExhibit() {
                   alt=""
                   width={width}
                   height={height}
-                  unoptimized
+                  sizes="(max-width: 960px) 80vw, 360px"
                 />
               </div>
             ))}
