@@ -12,7 +12,7 @@ let freshRows: Array<{ handle: string; profileImageUrl: string | null }> = [];
 let updateCalls: Array<{ url: string | null; id: number; handle: string }> = [];
 let backendCalls = 0;
 let backendStatus = 200;
-let backendUrl: string | null = 'https://static.solved.ac/uploads/profile/sample.png';
+let backendUrl: string | null = 'https://cdn.solved.ac/profile-image/71821/e10643f0d3a7d794.webp';
 
 mock.module('server-only', () => ({}));
 mock.module('../src/server/db', () => ({
@@ -57,7 +57,7 @@ beforeEach(() => {
   updateCalls = [];
   backendCalls = 0;
   backendStatus = 200;
-  backendUrl = 'https://static.solved.ac/uploads/profile/sample.png';
+  backendUrl = 'https://cdn.solved.ac/profile-image/71821/e10643f0d3a7d794.webp';
   invalidateProfileImageMapCache();
 });
 
@@ -66,20 +66,20 @@ test('returns DB profile_image_url directly without calling backend within 5-day
     id: 7,
     handle: 'alice',
     solvedHandle: 'alice',
-    profileImageUrl: 'https://static.solved.ac/uploads/profile/alice-123.png',
+    profileImageUrl: 'https://cdn.solved.ac/profile-image/7/avatar.webp',
     freshFor: 4 * 24 * 60 * 60,
   };
 
   const result = await loadProfileImage('alice');
 
-  expect(result.originalUrl).toBe('https://static.solved.ac/uploads/profile/alice-123.png');
+  expect(result.originalUrl).toBe('https://cdn.solved.ac/profile-image/7/avatar.webp');
   expect(result.maxAge).toBe(24 * 60 * 60);
   expect(sqlCalls[0]?.sql).toContain('INTERVAL 5 DAY');
   expect(backendCalls).toBe(0);
   expect(updateCalls).toHaveLength(0);
 });
 
-test('refreshes URL from backend and stores profile_image_url + updated_at once 5-day TTL expires', async () => {
+test('refreshes cdn.solved.ac WebP URL from backend and stores it in DB once 5-day TTL expires', async () => {
   dbMember = {
     id: 8,
     handle: 'bob',
@@ -87,14 +87,14 @@ test('refreshes URL from backend and stores profile_image_url + updated_at once 
     profileImageUrl: 'https://static.solved.ac/uploads/profile/bob-old.png',
     freshFor: 0,
   };
-  backendUrl = 'https://static.solved.ac/uploads/profile/bob-new.png';
+  backendUrl = 'https://cdn.solved.ac/profile-image/71821/e10643f0d3a7d794.webp';
 
   const result = await loadProfileImage('bob');
 
-  expect(result.originalUrl).toBe('https://static.solved.ac/uploads/profile/bob-new.png');
+  expect(result.originalUrl).toBe('https://cdn.solved.ac/profile-image/71821/e10643f0d3a7d794.webp');
   expect(backendCalls).toBe(1);
   expect(updateCalls).toEqual([
-    { url: 'https://static.solved.ac/uploads/profile/bob-new.png', id: 8, handle: 'bob' },
+    { url: 'https://cdn.solved.ac/profile-image/71821/e10643f0d3a7d794.webp', id: 8, handle: 'bob' },
   ]);
 });
 
@@ -116,9 +116,10 @@ test('falls back to stale profile_image_url without updating DB when backend fai
   expect(updateCalls).toHaveLength(0);
 });
 
-test('loads fresh profile image map in one query, caches it, and filters untrusted URLs', async () => {
+test('loads fresh profile image map accepting both cdn.solved.ac and static.solved.ac while filtering untrusted URLs', async () => {
   freshRows = [
-    { handle: 'alice', profileImageUrl: 'https://static.solved.ac/uploads/profile/alice.png' },
+    { handle: 'alice', profileImageUrl: 'https://cdn.solved.ac/profile-image/1/a.webp' },
+    { handle: 'dave', profileImageUrl: 'https://static.solved.ac/uploads/profile/dave.png' },
     { handle: 'bob', profileImageUrl: null },
     { handle: 'evil', profileImageUrl: 'https://evil.example/a.png' },
   ];
@@ -127,7 +128,8 @@ test('loads fresh profile image map in one query, caches it, and filters untrust
   const second = await loadFreshProfileImageMap();
 
   expect(first).toEqual({
-    alice: 'https://static.solved.ac/uploads/profile/alice.png',
+    alice: 'https://cdn.solved.ac/profile-image/1/a.webp',
+    dave: 'https://static.solved.ac/uploads/profile/dave.png',
     bob: null,
     evil: null,
   });
