@@ -31,6 +31,8 @@ export function invalidateProfileImageMapCache(): void {
   mapCacheExpiresAt = 0;
 }
 
+// solved.ac 이미지 CDN은 서버 측 직접 다운로드를 Cloudflare 403 챌린지로 차단하므로,
+// 서버는 검증된 URL만 DB에 5일 주기로 캐싱하고 브라우저가 직접 이미지를 로드하도록 전달한다.
 export async function loadFreshProfileImageMap(): Promise<ProfileImageMap> {
   const now = Date.now();
   if (mapCache && now < mapCacheExpiresAt) return mapCache;
