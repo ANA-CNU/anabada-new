@@ -1,49 +1,34 @@
 import { beforeEach, expect, mock, test } from 'bun:test';
-import { Readable } from 'node:stream';
-import { S3Error } from 'minio';
-import sharp from 'sharp';
 
-const objects = new Map<string, Buffer>();
-const sqlQueries: string[] = [];
-let dbMember: { id: number; handle: string; solvedHandle: string; freshFor: number } | null = null;
-let updateCount = 0;
+const sqlCalls: Array<{ sql: string; params?: unknown[] }> = [];
+let dbMember: {
+  id: number;
+  handle: string;
+  solvedHandle: string;
+  profileImageUrl: string | null;
+  freshFor: number;
+} | null = null;
+let freshRows: Array<{ handle: string; profileImageUrl: string | null }> = [];
+let updateCalls: Array<{ url: string | null; id: number; handle: string }> = [];
 let backendCalls = 0;
+let backendStatus = 200;
 let backendUrl: string | null = 'https://static.solved.ac/uploads/profile/sample.png';
-let externalDownloads = 0;
-let externalShouldFail = false;
-
-const samplePng = await sharp({
-  create: { width: 32, height: 32, channels: 4, background: { r: 80, g: 140, b: 255, alpha: 1 } },
-}).png().toBuffer();
-
-function noSuchKey(): S3Error {
-  const error = Object.create(S3Error.prototype) as S3Error;
-  error.name = 'S3Error';
-  error.message = 'NoSuchKey';
-  error.code = 'NoSuchKey';
-  return error;
-}
 
 mock.module('server-only', () => ({}));
-mock.module('ky', () => ({
-  default: {
-    get: async () => {
-      externalDownloads += 1;
-      if (externalShouldFail) throw new Error('network error');
-      return new Response(new Uint8Array(samplePng), {
-        status: 200,
-        headers: { 'content-length': String(samplePng.length) },
-      });
-    },
-  },
-}));
 mock.module('../src/server/db', () => ({
   db: {
-    execute: async (sql: string) => {
-      sqlQueries.push(sql);
-      if (sql.includes('UPDATE user SET profile_image_updated_at')) {
-        updateCount += 1;
+    execute: async (sql: string, params?: unknown[]) => {
+      sqlCalls.push({ sql, params });
+      if (sql.includes('UPDATE user SET profile_image_url')) {
+        updateCalls.push({
+          url: (params?.[0] as string | null) ?? null,
+          id: params?.[1] as number,
+          handle: params?.[2] as string,
+        });
         return [{ affectedRows: 1 }];
+      }
+      if (sql.includes('profile_image_updated_at IS NOT NULL')) {
+        return [freshRows];
       }
       return [dbMember ? [dbMember] : []];
     },
@@ -57,77 +42,96 @@ mock.module('../src/server/backend', () => ({
   },
   fetchBackend: async () => {
     backendCalls += 1;
+    if (backendStatus !== 200) return new Response(null, { status: backendStatus });
     return Response.json({ url: backendUrl });
   },
 }));
-mock.module('../src/server/object-storage', () => ({
-  readObject: async (key: string) => {
-    const value = objects.get(key);
-    if (!value) throw noSuchKey();
-    return Readable.from([value]);
-  },
-  writeObject: async (key: string, bytes: Buffer) => {
-    objects.set(key, Buffer.from(bytes));
-  },
-  removeObject: async (key: string) => {
-    objects.delete(key);
-  },
-}));
 
-const { loadProfileImage } = await import('../src/server/profile-images');
+const { invalidateProfileImageMapCache, loadFreshProfileImageMap, loadProfileImage } =
+  await import('../src/server/profile-images');
 
 beforeEach(() => {
-  objects.clear();
-  sqlQueries.length = 0;
+  sqlCalls.length = 0;
   dbMember = null;
-  updateCount = 0;
+  freshRows = [];
+  updateCalls = [];
   backendCalls = 0;
+  backendStatus = 200;
   backendUrl = 'https://static.solved.ac/uploads/profile/sample.png';
-  externalDownloads = 0;
-  externalShouldFail = false;
+  invalidateProfileImageMapCache();
 });
 
-test('serves cached MinIO WebP without hitting backend or external origin within 10-day TTL', async () => {
-  const cachedWebp = Buffer.from('cached-webp-bytes');
-  objects.set('avatars/7.webp', cachedWebp);
-  dbMember = { id: 7, handle: 'alice', solvedHandle: 'alice', freshFor: 8 * 24 * 60 * 60 };
+test('returns DB profile_image_url directly without calling backend within 5-day TTL', async () => {
+  dbMember = {
+    id: 7,
+    handle: 'alice',
+    solvedHandle: 'alice',
+    profileImageUrl: 'https://static.solved.ac/uploads/profile/alice-123.png',
+    freshFor: 4 * 24 * 60 * 60,
+  };
 
   const result = await loadProfileImage('alice');
 
-  expect(result.bytes?.equals(cachedWebp)).toBe(true);
-  expect(result.originalUrl).toBeUndefined();
-  expect(sqlQueries[0]).toContain('INTERVAL 10 DAY');
+  expect(result.originalUrl).toBe('https://static.solved.ac/uploads/profile/alice-123.png');
+  expect(result.maxAge).toBe(24 * 60 * 60);
+  expect(sqlCalls[0]?.sql).toContain('INTERVAL 5 DAY');
   expect(backendCalls).toBe(0);
-  expect(externalDownloads).toBe(0);
-  expect(updateCount).toBe(0);
+  expect(updateCalls).toHaveLength(0);
 });
 
-test('re-downloads, caches WebP thumbnail, and updates DB timestamp once 10-day TTL expires', async () => {
-  dbMember = { id: 8, handle: 'bob', solvedHandle: 'bob', freshFor: 0 };
+test('refreshes URL from backend and stores profile_image_url + updated_at once 5-day TTL expires', async () => {
+  dbMember = {
+    id: 8,
+    handle: 'bob',
+    solvedHandle: 'bob',
+    profileImageUrl: 'https://static.solved.ac/uploads/profile/bob-old.png',
+    freshFor: 0,
+  };
+  backendUrl = 'https://static.solved.ac/uploads/profile/bob-new.png';
 
   const result = await loadProfileImage('bob');
 
-  expect(result.bytes).not.toBeNull();
-  const meta = await sharp(result.bytes!).metadata();
-  expect(meta.format).toBe('webp');
-  expect(meta.width).toBe(128);
-  expect(meta.height).toBe(128);
-  expect(objects.has('avatars/8.webp')).toBe(true);
-  expect(objects.get('avatars/8.webp.url')?.toString('utf8')).toBe('https://static.solved.ac/uploads/profile/sample.png');
+  expect(result.originalUrl).toBe('https://static.solved.ac/uploads/profile/bob-new.png');
   expect(backendCalls).toBe(1);
-  expect(externalDownloads).toBe(1);
-  expect(updateCount).toBe(1);
+  expect(updateCalls).toEqual([
+    { url: 'https://static.solved.ac/uploads/profile/bob-new.png', id: 8, handle: 'bob' },
+  ]);
 });
 
-test('does not update DB freshness timestamp when external avatar download fails', async () => {
-  dbMember = { id: 9, handle: 'charlie', solvedHandle: 'charlie', freshFor: 0 };
-  externalShouldFail = true;
+test('falls back to stale profile_image_url without updating DB when backend fails', async () => {
+  dbMember = {
+    id: 9,
+    handle: 'charlie',
+    solvedHandle: 'charlie',
+    profileImageUrl: 'https://static.solved.ac/uploads/profile/charlie-old.png',
+    freshFor: 0,
+  };
+  backendStatus = 503;
 
   const result = await loadProfileImage('charlie');
 
-  expect(result.bytes).toBeNull();
+  expect(result.originalUrl).toBe('https://static.solved.ac/uploads/profile/charlie-old.png');
+  expect(result.maxAge).toBe(60);
   expect(backendCalls).toBe(1);
-  expect(externalDownloads).toBe(1);
-  expect(updateCount).toBe(0);
-  expect(objects.has('avatars/9.webp')).toBe(false);
+  expect(updateCalls).toHaveLength(0);
+});
+
+test('loads fresh profile image map in one query, caches it, and filters untrusted URLs', async () => {
+  freshRows = [
+    { handle: 'alice', profileImageUrl: 'https://static.solved.ac/uploads/profile/alice.png' },
+    { handle: 'bob', profileImageUrl: null },
+    { handle: 'evil', profileImageUrl: 'https://evil.example/a.png' },
+  ];
+
+  const first = await loadFreshProfileImageMap();
+  const second = await loadFreshProfileImageMap();
+
+  expect(first).toEqual({
+    alice: 'https://static.solved.ac/uploads/profile/alice.png',
+    bob: null,
+    evil: null,
+  });
+  expect(second).toBe(first);
+  expect(sqlCalls).toHaveLength(1);
+  expect(sqlCalls[0]?.sql).toContain('INTERVAL 5 DAY');
 });
