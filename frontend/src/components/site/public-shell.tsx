@@ -5,16 +5,22 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import Footer from "@/home/components/Footer";
+import { ProfileImageProvider } from "@/home/components/ProfileAvatar";
 import { getSession } from "@/server/auth/session";
+import { loadFreshProfileImageMap } from "@/server/profile-images";
 import { AccountMenu, SiteNavigation } from "./site-navigation";
 
 const badaLogo = readFileSync(join(process.cwd(), "public/images/bada-logo.webp"), "base64");
 const badaLogoSrc = `data:image/webp;base64,${badaLogo}`;
 
 export async function PublicShell({ children }: Readonly<{ children: ReactNode }>) {
-  const session = await getSession();
+  const [session, profileImages] = await Promise.all([
+    getSession(),
+    loadFreshProfileImageMap(),
+  ]);
   return (
-    <div className="public-site public-shell">
+    <ProfileImageProvider urls={profileImages}>
+      <div className="public-site public-shell">
       <a className="site-skip" href="#site-content">본문 바로가기</a>
       <header className="site-header">
         <div className="site-frame site-header-inner">
@@ -36,6 +42,7 @@ export async function PublicShell({ children }: Readonly<{ children: ReactNode }
         <div className="desktop-site">{children}</div>
       </div>
       <Footer />
-    </div>
+      </div>
+    </ProfileImageProvider>
   );
 }

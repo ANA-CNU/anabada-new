@@ -3,7 +3,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import type { ReactNode } from "react";
+import { ProfileImageProvider } from "@/home/components/ProfileAvatar";
 import { getSession } from "@/server/auth/session";
+import { loadFreshProfileImageMap } from "@/server/profile-images";
 import { MobileFooter } from "./footer";
 import styles from "./mobile.module.css";
 import { MobileTabBar } from "./tab-bar";
@@ -17,10 +19,12 @@ async function MobileAccountLink() {
   </Link>;
 }
 
-export function MobileShell({ children }: { readonly children: ReactNode }) {
+export async function MobileShell({ children }: { readonly children: ReactNode }) {
+  const profileImages = await loadFreshProfileImageMap();
 
   return (
-    <MobileTouchSurface className={styles.shell}>
+    <ProfileImageProvider urls={profileImages}>
+      <MobileTouchSurface className={styles.shell}>
       <a className={styles.skip} href="#mobile-content">본문 바로가기</a>
       <header className={styles.topBar}>
         <Link href="/" prefetch={false} className={styles.brand} aria-label="BADA 홈">
@@ -35,6 +39,7 @@ export function MobileShell({ children }: { readonly children: ReactNode }) {
       <main id="mobile-content" className={styles.content} tabIndex={-1}>{children}</main>
       <MobileFooter />
       <MobileTabBar />
-    </MobileTouchSurface>
+      </MobileTouchSurface>
+    </ProfileImageProvider>
   );
 }
