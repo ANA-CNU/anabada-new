@@ -247,11 +247,15 @@ async function authenticate(target, memberId = 1) {
 
 async function assertImageSize(image, expected) {
   await image.scrollIntoViewIfNeeded();
-  const size = await image.evaluate(async (element) => {
+  const [naturalWidth, naturalHeight] = await image.evaluate(async (element) => {
     await element.decode();
     return [element.naturalWidth, element.naturalHeight];
   });
-  assert.deepEqual(size, expected);
+  assert.ok(naturalWidth > 0 && naturalWidth <= expected[0], `Expected width <= ${expected[0]}, got ${naturalWidth}`);
+  assert.ok(naturalHeight > 0 && naturalHeight <= expected[1], `Expected height <= ${expected[1]}, got ${naturalHeight}`);
+  const expectedRatio = expected[0] / expected[1];
+  const actualRatio = naturalWidth / naturalHeight;
+  assert.ok(Math.abs(actualRatio - expectedRatio) <= 0.03, `Expected ratio ~${expectedRatio.toFixed(3)}, got ${actualRatio.toFixed(3)}`);
 }
 
 async function checkSSR() {
@@ -851,7 +855,8 @@ try {
     const problemLink = anagetdon.getByRole("link", { name: `${title} 문제 보기 (AOJ)`, exact: true });
     assert.equal(await problemLink.getAttribute("href"), `https://aoj.anacnu.kr/problems/${id}`);
     const problemImage = problemLink.locator('[data-position="front"] img');
-    assert.equal(await problemImage.getAttribute("src"), `/images/contests/${image}`);
+    const problemSrc = await problemImage.getAttribute("src");
+    assert.ok(problemSrc && decodeURIComponent(problemSrc).includes(`/images/contests/${image}`), `Unexpected image src: ${problemSrc}`);
     await assertImageSize(problemImage, [1120, 1720]);
   }
   await anagetdon.getByRole("button", { name: "하이퍼그리드", exact: true }).click();

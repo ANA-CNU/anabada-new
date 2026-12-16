@@ -20,7 +20,7 @@ export function SolveArtwork({ tier, className }: { readonly tier: TierFamily; r
   const art = tierArt[tier];
   return <span className={`${className} ${"src" in art ? metals.art : art.className}`} data-art-tier={tier} aria-hidden="true">
     {"src" in art ? (
-      <Image src={art.src} alt="" width={512} height={512} unoptimized draggable={false} />
+      <Image src={art.src} alt="" width={512} height={512} sizes="(max-width: 768px) 160px, 240px" draggable={false} />
     ) : <>
       <span data-art-layer="primary" />
       <span data-art-layer="secondary" />

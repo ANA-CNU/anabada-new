@@ -1,3 +1,4 @@
+import Image from "next/image"
 import { SquircleSurface } from "@/components/ui/squircle"
 import { ProfileAvatar } from "../ProfileAvatar"
 import type { MonthlyDrawEntry } from "./data"
@@ -17,7 +18,7 @@ export function DrawWinnerCard({ entry, variant }: DrawWinnerCardProps): React.J
     <div className={hoverClassName}>
       <SquircleSurface asChild radius="surface">
         <article className={className}>
-          {podium && <img alt="" className={styles.crown} height={entry.rank === 1 ? 78 : 66} src="/images/monthly-draw/crown-gold.png" width={entry.rank === 1 ? 78 : 66} />}
+          {podium && <Image alt="" className={styles.crown} height={entry.rank === 1 ? 78 : 66} src="/images/monthly-draw/crown-gold.png" width={entry.rank === 1 ? 78 : 66} />}
           <p className={styles.rank}>{entry.rank}등</p>
           {podium && <div className={styles.rule} />}
           <h3 className={styles.name}>

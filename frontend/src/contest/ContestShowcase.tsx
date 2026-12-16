@@ -24,8 +24,8 @@ function ProblemPrint({ problem, eager = false }: {
         alt=""
         width={problem.width}
         height={problem.height}
+        sizes="(max-width: 960px) 100vw, 480px"
         loading={eager ? "eager" : "lazy"}
-        unoptimized
       />
     </a>
   );

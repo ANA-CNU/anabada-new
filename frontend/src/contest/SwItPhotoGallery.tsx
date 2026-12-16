@@ -21,7 +21,7 @@ export function SwItPhotoGallery() {
           key={photo.src}
           className={styles.printImage}
           {...photo}
-          unoptimized
+          sizes="(max-width: 960px) 100vw, 720px"
         />
       </div>
       <div className={styles.galleryBar}>

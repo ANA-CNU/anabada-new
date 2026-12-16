@@ -1,6 +1,7 @@
 "use client";
 
 import { Triangle } from "lucide-react";
+import Image from "next/image";
 import { SquircleSurface } from "@/components/ui/squircle";
 import { useAnimate, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
@@ -108,9 +109,11 @@ export default function UnifiedRankList({ ranking, initialUpdateTime }: {
               <div className={leftSlotClass}>
                 {isTop ? (
                   (!failedTrophyImages[u.rank] && trophy) ? (
-                    <img
+                    <Image
                       src={trophy.src}
                       alt={trophy.alt}
+                      width={40}
+                      height={40}
                       className={trophyImgClass}
                       onError={() => setFailedTrophyImages((previous) => ({ ...previous, [u.rank]: true }))}
                     />
